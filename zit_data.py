@@ -157,7 +157,7 @@ HAIR_STATES = [
         "dense, springy athletic", "rich cascading heavyweight", "sculpted high-fashion runway",
         "soft, touchable air-dried", "lush and deeply coiled", "asymmetrical swept", "regal halo-framed"
     ]
-    for highlight in ["electric indigo", "deep cobalt", "subtle midnight-violet", "luminous sapphire-blue", "radiant deep cyan"]
+    for highlight in ["electric indigo", "subtle electric-indigo", "fine electric-indigo reflex", "luminous electric-indigo accents", "electric-indigo highlights"]
     for placement in [
         "tumbling loosely over one eye and bare shoulders",
         "clinging to her neck and collarbone with subtle wet shine",

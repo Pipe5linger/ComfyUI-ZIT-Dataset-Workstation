@@ -1,0 +1,1578 @@
+{
+  "id": "e5294d88-f2b2-4b34-a09d-11e3043324a3",
+  "revision": 0,
+  "last_node_id": 91,
+  "last_link_id": 907,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        -920,
+        550
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "unet_name",
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "weight_dtype",
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "UNETLoader",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "z_image_turbo_bf16.safetensors",
+        "default"
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [
+        -920,
+        628
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip_name",
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "type",
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "device",
+          "name": "device",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "CLIPLoader",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "qwen_3_4b_fp8_mixed.safetensors",
+        "lumina2",
+        "default"
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        -920,
+        316
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "vae_name",
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 0,
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "VAELoader",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "ae.safetensors"
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 90,
+      "type": "PrimitiveNode",
+      "pos": [
+        250,
+        140
+      ],
+      "size": [
+        319.984375,
+        109.984375
+      ],
+      "flags": {
+        "collapsed": false,
+        "pinned": true
+      },
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "widget": {
+            "name": "master_seed"
+          },
+          "slot_index": 0,
+          "links": [
+            901,
+            902,
+            903
+          ]
+        }
+      ],
+      "title": "\ud83c\udfb2 Master Seed (Canvas Sync)",
+      "properties": {
+        "Run widget replace on values": false,
+        "Node name for S&R": "PrimitiveNode",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1301,
+        "increment"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 4,
+      "type": "ZITHyperLoRALoader",
+      "pos": [
+        -190,
+        140
+      ],
+      "size": [
+        419.984375,
+        1179.984375
+      ],
+      "flags": {
+        "collapsed": false,
+        "pinned": true
+      },
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        },
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        },
+        {
+          "localized_name": "phase_config",
+          "name": "phase_config",
+          "shape": 7,
+          "type": "PHASE_CONFIG",
+          "link": null
+        },
+        {
+          "localized_name": "active_tier_tag",
+          "name": "active_tier_tag",
+          "type": "STRING",
+          "widget": {
+            "name": "active_tier_tag"
+          },
+          "link": 15
+        },
+        {
+          "localized_name": "tier_override",
+          "name": "tier_override",
+          "type": "COMBO",
+          "widget": {
+            "name": "tier_override"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "master_identity_weight",
+          "name": "master_identity_weight",
+          "type": "FLOAT",
+          "widget": {
+            "name": "master_identity_weight"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "tier_stack_multiplier",
+          "name": "tier_stack_multiplier",
+          "type": "FLOAT",
+          "widget": {
+            "name": "tier_stack_multiplier"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "anti_burn_limiter",
+          "name": "anti_burn_limiter",
+          "type": "COMBO",
+          "widget": {
+            "name": "anti_burn_limiter"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_recipe_path",
+          "name": "custom_recipe_path",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "custom_recipe_path"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "live_recipe_json",
+          "name": "live_recipe_json",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "live_recipe_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "stack_report",
+          "name": "stack_report",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": [
+            14
+          ]
+        },
+        {
+          "localized_name": "trigger_tags",
+          "name": "trigger_tags",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
+        "Node name for S&R": "ZITHyperLoRALoader",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "active_tier_tag": true,
+            "custom_recipe_path": true,
+            "live_recipe_json": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "T1",
+        "Auto (From Tag)",
+        1.0,
+        1.0,
+        "Auto Normalization (1.5 max)",
+        "D:\\AI\\Projects\\ComfyUI\\custom_nodes\\ComfyUI-Vespera-ZIT\\data\\tier_lora_recipes_amy_phase1.json",
+        "{\"_description\": \"Phase 1 Amy Foundation Synthesis Recipes (Calibrated for baseline anatomical sliders, photorealistic dermal skin textures, and 50-pose Tier sweeps)\", \"master_identity\": {\"lora\": \"\", \"default_strength_model\": 0.0, \"default_strength_clip\": 0.0, \"enabled\": false, \"role\": \"Phase 1 Foundation Synthesis: Identity LoRA disabled. The 50-pose sweep generates the base identity images.\"}, \"tiers\": {\"T1\": {\"name\": \"Tier 1: Identity Anchors & Macro Facial Portraits\", \"description\": \"Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.\", \"loras\": [{\"lora\": \"Detailer_EyeDetail_Z_Turbo.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"gentle iris clarity and natural sclera moisture\"}, {\"lora\": \"Skin_skin texture Photorealistic style v4.5.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"fine epidermal micro-pores and realistic dermis\"}, {\"lora\": \"Skin_AntiPlastic_AnalogTexture_v1.safetensors\", \"strength_model\": 0.4, \"strength_clip\": 0.2, \"enabled\": true, \"role\": \"biological subsurface scattering and analog acutance\"}, {\"lora\": \"Body_PAWG.safetensors\", \"strength_model\": 0.5, \"strength_clip\": 0.25, \"enabled\": true, \"role\": \"subtle shoulder and clavicle contouring\"}]}, \"T2\": {\"name\": \"Tier 2: Raw Anatomy, Torso & Proportions\", \"description\": \"Mid-shots and cowboy framing: Voluptuous hourglass silhouette, natural waist-to-hip ratio, and soft skin roll-off.\", \"loras\": [{\"lora\": \"Body_PAWG.safetensors\", \"strength_model\": 0.92, \"strength_clip\": 0.46, \"enabled\": true, \"role\": \"voluptuous feminine hourglass waist-hip curves\"}, {\"lora\": \"ZIB_SkinnyVoluptousSlider_v5.1.safetensors\", \"strength_model\": 0.85, \"strength_clip\": 0.85, \"enabled\": true, \"role\": \"calibrated waist cinching and bust-hip volume\"}, {\"lora\": \"Z-Hip-Slider.safetensors\", \"strength_model\": 0.7, \"strength_clip\": 0.7, \"enabled\": true, \"role\": \"curved hip contour and natural pelvic line\"}, {\"lora\": \"Skin_AntiPlastic_AnalogTexture_v1.safetensors\", \"strength_model\": 0.35, \"strength_clip\": 0.18, \"enabled\": true, \"role\": \"subsurface scattering and skin elasticity\"}, {\"lora\": \"Skin_skin texture Photorealistic style v4.5.safetensors\", \"strength_model\": 0.25, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"natural torso skin texture without plastic smoothing\"}]}, \"T3\": {\"name\": \"Tier 3: Wardrobe Agnosticism & Editorial Styling\", \"description\": \"Varied outfits, jackets, and textiles: Clean drape, fabric acutance, avoiding clothing burn-in into identity.\", \"loras\": [{\"lora\": \"Body_PAWG.safetensors\", \"strength_model\": 0.85, \"strength_clip\": 0.42, \"enabled\": true, \"role\": \"natural silhouette under tailored clothing\"}, {\"lora\": \"Skin_skin texture Photorealistic style v4.5.safetensors\", \"strength_model\": 0.25, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"visible skin texture on exposed arms and neck\"}, {\"lora\": \"Skin_AntiPlastic_AnalogTexture_v1.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"textile weave fidelity and analog dynamic range\"}, {\"lora\": \"Lighting_zit_realistic_twisted_light.safetensors\", \"strength_model\": 0.22, \"strength_clip\": 0.11, \"enabled\": true, \"role\": \"clean editorial studio lighting roll-off\"}]}, \"T4\": {\"name\": \"Tier 4: 3D Spatial Awareness & Dynamic Movement\", \"description\": \"Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.\", \"loras\": [{\"lora\": \"Body_PAWG.safetensors\", \"strength_model\": 0.88, \"strength_clip\": 0.44, \"enabled\": true, \"role\": \"full-body posture, leg tone and silhouette balance\"}, {\"lora\": \"Skin_AntiPlastic_AnalogTexture_v1.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"full-length depth and anti-plastic shading\"}, {\"lora\": \"Lighting_zit_realistic_twisted_light.safetensors\", \"strength_model\": 0.25, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"environmental light integration and floor shadows\"}, {\"lora\": \"Skin_skin texture Photorealistic style v4.5.safetensors\", \"strength_model\": 0.25, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"resolving distant skin highlights cleanly\"}]}}}"
+      ],
+      "color": "#233",
+      "bgcolor": "#355",
+      "title": "\u26a1 ZIT Hyper LoRA Loader (Amy Phase 1 Foundation)"
+    },
+    {
+      "id": 5,
+      "type": "PoseActionNode",
+      "pos": [
+        250,
+        290
+      ],
+      "size": [
+        319.984375,
+        219.984375
+      ],
+      "flags": {
+        "collapsed": false,
+        "pinned": true
+      },
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "custom_pose_override",
+          "name": "custom_pose_override",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "master_seed",
+          "name": "master_seed",
+          "type": "INT",
+          "widget": {
+            "name": "master_seed"
+          },
+          "link": 901
+        },
+        {
+          "localized_name": "pose_action_mode",
+          "name": "pose_action_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "pose_action_mode"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "pose_prompt",
+          "name": "pose_prompt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        },
+        {
+          "localized_name": "active_tier_tag",
+          "name": "active_tier_tag",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            15,
+            904
+          ]
+        },
+        {
+          "localized_name": "camera_framing",
+          "name": "camera_framing",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "wardrobe_prompt",
+          "name": "wardrobe_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "scene_lighting_prompt",
+          "name": "scene_lighting_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "expression_prompt",
+          "name": "expression_prompt",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
+        "Node name for S&R": "PoseActionNode",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "master_seed": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1301,
+        "\ud83d\udd04 Legacy 4-Tier Master Sweep (1 Round: Tier 1 to Tier 4 - 50 Poses)"
+      ],
+      "color": "#223",
+      "bgcolor": "#335",
+      "title": "\ud83e\udd38 Pose & Action Engine (50 Poses: T1-T4 Sweep)"
+    },
+    {
+      "id": 6,
+      "type": "PromptWorkstation",
+      "pos": [
+        -640,
+        140
+      ],
+      "size": [
+        429.984375,
+        1179.984375
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "pose_prompt",
+          "name": "pose_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": 6
+        },
+        {
+          "localized_name": "active_tier_tag",
+          "name": "active_tier_tag",
+          "shape": 7,
+          "type": "STRING",
+          "link": 904
+        },
+        {
+          "localized_name": "wardrobe_prompt",
+          "name": "wardrobe_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "scene_lighting_prompt",
+          "name": "scene_lighting_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "eye_makeup_prompt",
+          "name": "eye_makeup_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "hair_prompt",
+          "name": "hair_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "lip_prompt",
+          "name": "lip_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "nail_prompt",
+          "name": "nail_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "expression_prompt",
+          "name": "expression_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "master_seed",
+          "name": "master_seed",
+          "type": "INT",
+          "widget": {
+            "name": "master_seed"
+          },
+          "link": 902
+        },
+        {
+          "localized_name": "subject_core",
+          "name": "subject_core",
+          "type": "STRING",
+          "widget": {
+            "name": "subject_core"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "eye_makeup_override",
+          "name": "eye_makeup_override",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "eye_makeup_override"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "hair_override",
+          "name": "hair_override",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "hair_override"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "lip_override",
+          "name": "lip_override",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "lip_override"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "nail_override",
+          "name": "nail_override",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "nail_override"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "expression_override",
+          "name": "expression_override",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "expression_override"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_prompt",
+          "name": "custom_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "custom_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_negative",
+          "name": "custom_negative",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "custom_negative"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "fused_prompt",
+          "name": "fused_prompt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "negative_prompt",
+          "name": "negative_prompt",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "face_detailer_prompt",
+          "name": "face_detailer_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "image_filename_prefix",
+          "name": "image_filename_prefix",
+          "type": "STRING",
+          "links": [
+            905
+          ]
+        },
+        {
+          "localized_name": "mask_filename_prefix",
+          "name": "mask_filename_prefix",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "upscale_filename_prefix",
+          "name": "upscale_filename_prefix",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "telemetry",
+          "name": "telemetry",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
+        "Node name for S&R": "PromptWorkstation",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "master_seed": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1301,
+        "photorealistic 8k portrait of Amy, stunning woman in her mid-30s, luminous warm-neutral porcelain skin with authentic micro-pores and golden subcutaneous warmth, dewy peach-rose flush high on sculpted cheekbones, soft heart-oval face with full sensual cheeks and elegant jawline contour, high smooth forehead, cute refined button nose with delicate bridge and soft-tapered tip, deep-set almond-shaped hazel eyes with amber-gold striations, dark limbal rings, positive feline canthal tilt, heavy-lidded seductive gaze, arched dark sable brows, sharply defined philtral columns and carved curved cupid's bow, full plush naturally contoured lips with subtle natural moisture, knowing sensual smirk revealing ivory teeth, wet-look glossy jet-black 3B/3C spiral corkscrew curls with vibrant electric-indigo and violet reflex framing cheekbones and bare shoulders, athletic voluptuous hourglass figure with toned feminine curves",
+        "\ud83c\udfb2 Dynamic Rotation",
+        "\ud83c\udfb2 Dynamic Rotation",
+        "\ud83c\udfb2 Dynamic Rotation",
+        "\ud83c\udfb2 Dynamic Rotation",
+        "\u2728 Pose Engine Matched",
+        "captured on 35mm full-frame cinema sensor with 50mm f/1.4 prime lens, crisp edge-to-edge optical acutance, authentic human dermal micro-texture with zero specular clipping, balanced ambient fill with soft directional key lighting, authentic tonal gradation, clean shadow roll-off, zero plastic CGI smoothing",
+        "beach, sand, ocean, sea, coastline, seashore, waves, shoreline, palm trees, tropical, resort, pool, outdoor water, orange skin, bronzer, oversaturated skin, sunburn, spray tan, artificial red tint, jaundiced yellow skin, terracotta skin, chubby face, round face, fat face, puffy cheeks, double chin, bloated face, fleshy neck, soft round jawline, overfilled lips, duck lips, lip filler, swollen lips, water droplets on skin, sweat beads, specular beads, skin glitter, white dots on skin, stretch marks, thigh striations, white lines on skin, facial hair, beard, stubble, jawline fuzz, peach fuzz, vellus hair, excessive coarse pores, pitted acne scars, diseased skin, hair dust, dandruff, white specks in hair, gold flecks in hair, hair pins, floating dust particles, dappled light spots on skin, blotchy skin shadows, oily skin, greasy sheen, hip crease, double hip line, phantom thong, leotard, bodysuit, booty shorts, cutout clothing, butt cutout, exposed buttocks, torn pants, missing trousers, multiple people, duplicate person, deformed anatomy, poorly rendered, cartoon, 3d render, illustration, anime, low quality, blurry, text, watermark"
+      ],
+      "color": "#223",
+      "bgcolor": "#335",
+      "title": "\ud83d\udc51 Prompt Workstation (Amy Forensic Face / Vespera Body)"
+    },
+    {
+      "id": 7,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -920,
+        472
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 5
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 906
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "CLIPTextEncode",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "text": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        ""
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -920,
+        238
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 5
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "CLIPTextEncode",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "text": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        ""
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 9,
+      "type": "EmptySD3LatentImage",
+      "pos": [
+        -920,
+        706
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "batch_size",
+          "name": "batch_size",
+          "type": "INT",
+          "widget": {
+            "name": "batch_size"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "EmptySD3LatentImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 10,
+      "type": "KSampler",
+      "pos": [
+        580,
+        140
+      ],
+      "size": [
+        559.984375,
+        1179.984375
+      ],
+      "flags": {
+        "collapsed": false,
+        "pinned": true
+      },
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 4
+        },
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 9
+        },
+        {
+          "localized_name": "negative",
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 10
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 11
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 903
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "cfg",
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sampler_name",
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scheduler",
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "denoise",
+          "name": "denoise",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "KSampler",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "seed": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1301,
+        "randomize",
+        8,
+        1,
+        "euler",
+        "FlowMatchEulerDiscreteScheduler",
+        1
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 11,
+      "type": "VAEDecode",
+      "pos": [
+        -920,
+        394
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 12
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "VAEDecode",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 12,
+      "type": "SaveImage",
+      "pos": [
+        1160,
+        140
+      ],
+      "size": [
+        959.984375,
+        1179.984375
+      ],
+      "flags": {
+        "collapsed": false,
+        "pinned": true
+      },
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": 907
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.31.0",
+        "Node name for S&R": "SaveImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "Amy_Phase1_Studio/amy_p1"
+      ],
+      "color": "#223",
+      "bgcolor": "#335",
+      "title": "\ud83d\udcbe Save Standard Render (Amy Phase 1)"
+    },
+    {
+      "id": 13,
+      "type": "ShowText|pysssss",
+      "pos": [
+        -920,
+        160
+      ],
+      "size": [
+        225,
+        0
+      ],
+      "flags": {
+        "collapsed": true,
+        "pinned": true
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "shape": 6,
+          "type": "STRING",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
+        "Node name for S&R": "ShowText|pysssss",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "### \u26a1 ZIT Hyper LoRA Loader Report\n**Active Tier**: `Tier 1: Identity Anchors & High-End Editorial Portraits` [T1]\n**Master Identity**: `1.05` | **Tier Multiplier**: `0.95` (\u26a0\ufe0f Anti-Burn scaled total from 2.61 to 1.50)\n\n- **Vespera_ZIT_Phase_2_.safetensors** [Master Identity Anchor] -> Model: `0.60`, CLIP: `0.60` | *Triggers: None*\n- **Detailer_EyeDetail_Z_Turbo.safetensors** [gentle iris clarity without over-driving skin pore coarseness] -> Model: `0.05`, CLIP: `0.05` | *Triggers: None*\n- **Body_PAWG.safetensors** [custom tier modifier] -> Model: `0.48`, CLIP: `0.24` | *Triggers: p0wgstyle*\n- **Skin_skin texture Photorealistic style v4.5.safetensors** [gentle natural dermal micro-pores and fine skin fidelity] -> Model: `0.14`, CLIP: `0.07` | *Triggers: None*\n- **Skin_AntiPlastic_AnalogTexture_v1.safetensors** [biological subsurface scattering, material physics & natural melanin tone] -> Model: `0.22`, CLIP: `0.11` | *Triggers: None*\n\n**Harvested Trigger Words**: `p0wgstyle`"
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 14,
+      "type": "ZITManualPromptBypassNode",
+      "pos": [
+        250,
+        560
+      ],
+      "size": [
+        309.984375,
+        749.984375
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "generator_prompt",
+          "name": "generator_prompt",
+          "shape": 7,
+          "type": "STRING",
+          "link": 7
+        },
+        {
+          "localized_name": "generator_filename_prefix",
+          "name": "generator_filename_prefix",
+          "shape": 7,
+          "type": "STRING",
+          "link": 905
+        },
+        {
+          "localized_name": "mode",
+          "name": "mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "manual_positive_prompt",
+          "name": "manual_positive_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "manual_positive_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "manual_filename_prefix",
+          "name": "manual_filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "manual_filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "positive_prompt",
+          "name": "positive_prompt",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            906
+          ]
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            907
+          ]
+        }
+      ],
+      "title": "\u270d\ufe0f Manual Positive Prompt & Bypass Switch (Amy)",
+      "properties": {
+        "cnr_id": "comfyui-workflow-encrypt",
+        "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
+        "Node name for S&R": "ZITManualPromptBypassNode",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "\u26a1 Automated Generator (PromptWorkstation)",
+        "photorealistic 8k portrait of Amy, stunning woman in her mid-30s with soft heart-oval face, deep-set hazel almond eyes, cute button nose, and natural glossy satin lips, athletic hourglass curves, in a minimalist editorial studio with soft directional key lighting, natural dermal texture, subsurface scattering, authentic skin fidelity",
+        "Amy_Phase1_Studio/Manual/amy_manual"
+      ],
+      "color": "#322",
+      "bgcolor": "#533"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      4,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "CLIP"
+    ],
+    [
+      3,
+      3,
+      0,
+      11,
+      1,
+      "VAE"
+    ],
+    [
+      4,
+      4,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      5,
+      4,
+      1,
+      7,
+      0,
+      "CLIP"
+    ],
+    [
+      6,
+      5,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      6,
+      0,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      6,
+      1,
+      8,
+      1,
+      "STRING"
+    ],
+    [
+      9,
+      7,
+      0,
+      10,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      8,
+      0,
+      10,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      11,
+      9,
+      0,
+      10,
+      3,
+      "LATENT"
+    ],
+    [
+      12,
+      10,
+      0,
+      11,
+      0,
+      "LATENT"
+    ],
+    [
+      13,
+      11,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      4,
+      2,
+      13,
+      0,
+      "STRING"
+    ],
+    [
+      15,
+      5,
+      1,
+      4,
+      3,
+      "STRING"
+    ],
+    [
+      901,
+      90,
+      0,
+      5,
+      1,
+      "INT"
+    ],
+    [
+      902,
+      90,
+      0,
+      6,
+      9,
+      "INT"
+    ],
+    [
+      903,
+      90,
+      0,
+      10,
+      4,
+      "INT"
+    ],
+    [
+      904,
+      5,
+      1,
+      6,
+      1,
+      "STRING"
+    ],
+    [
+      905,
+      6,
+      3,
+      14,
+      1,
+      "STRING"
+    ],
+    [
+      906,
+      14,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      907,
+      14,
+      1,
+      12,
+      1,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Phase 3: Tiered Production Studio (Golden Convergence Router)",
+      "bounding": [
+        -930,
+        70,
+        3059.984375,
+        1259.984375
+      ],
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ue_links": [],
+    "ds": {
+      "scale": 0.45892062138474327,
+      "offset": [
+        1438.4140423536803,
+        496.85784812284277
+      ]
+    },
+    "links_added_by_ue": []
+  },
+  "version": 0.4
+}

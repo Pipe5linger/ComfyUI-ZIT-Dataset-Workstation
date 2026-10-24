@@ -218,7 +218,8 @@ class ZITCharacterOverrideNode:
             "blurry", "low quality", "deformed", "extra limbs", "bad anatomy", 
             "mutated fingers", "poorly drawn hands", "missing fingers",
             "duplicate", "watermark", "signature", "anime", "cartoon", "3d render", "illustration",
-            "plastic skin", "oversaturated", "airbrushed", "instagram filter", "heavy makeup", "contouring", "cinematic color grading", "dramatic shadows", "glossy skin"
+            "plastic skin", "oversaturated", "airbrushed", "instagram filter", "heavy makeup", "contouring", "cinematic color grading", "dramatic shadows", "glossy skin",
+            "blonde hair", "brown hair", "auburn hair", "red hair", "blue hair", "purple hair", "green hair", "white hair", "dyed hair", "bangs", "straight hair", "hair color bleed"
         ]
         if negative_prompt_additions.strip():
             base_negatives.append(negative_prompt_additions.strip())

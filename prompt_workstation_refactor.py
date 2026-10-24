@@ -38,6 +38,31 @@ except (ImportError, ModuleNotFoundError):
 class RefactoredPromptWorkstation:
     """Deterministic Master Prompt Workstation for Vespera & Amy ZIT LoRA Dataset Generation."""
 
+    COSMETIC_PRESETS = [
+        "Varied (Balanced)",
+        "Natural (No Makeup / Bare Skin)",
+        "Legacy Glam (Heavy Weighted Makeup)"
+    ]
+
+    NATURAL_EYE_STYLES = [
+        "no eye makeup, bare natural eyelids, untreated dark lashes",
+        "bare unmade eyelids with natural lash shadow, zero eyeliner",
+        "clean bare face, natural uncurled dark eyelashes, no mascara or shadow",
+        "completely bare eyelids with authentic skin texture, zero eye cosmetics"
+    ]
+
+    NATURAL_LIP_STYLES = [
+        "bare natural uncolored lips with authentic skin texture",
+        "unmade natural rosy-olive lips, closed and relaxed, zero lipstick or gloss",
+        "natural bare matte lips with subtle organic lip lines, no cosmetic product"
+    ]
+
+    NATURAL_NAIL_STYLES = [
+        "short natural unpolished nails, clean bare nail beds",
+        "bare natural fingernails with zero polish or manicure",
+        "clean short bare nails, natural matte keratin"
+    ]
+
     EXPRESSION_PRESETS = [
         "calm intense direct gaze with parted soft naturally contoured satin lips and clean white teeth slightly visible",
         "thoughtful captivating upward gaze with raised arched sable brow and relaxed lips",
@@ -48,7 +73,10 @@ class RefactoredPromptWorkstation:
         "sharp witty spark in hazel eyes with an amused confident micro-smirk",
         "wicked razor-sharp sarcastic micro-smirk with arched dark sable brow and amused hazel eyes",
         "breathless sensual expression with parted lips and dilated hazel pupils",
-        "an intense direct gaze with soft-smudged smoky eyeliner and subtle half-smile"
+        "an intense direct gaze with soft-smudged smoky eyeliner and subtle half-smile",
+        "neutral expression, lips closed, relaxed unposed face",
+        "tired expression, slightly heavy eyelids, no smile",
+        "serious focused look, no smile, steady natural gaze"
     ]
 
 
@@ -84,7 +112,7 @@ class RefactoredPromptWorkstation:
         "soft-smudged smoky eyeliner shadow eyeshadow with diffused winged edges, arched dark sable brows, "
         "sharply defined philtral columns and carved curved cupid's bow, "
         "full plush naturally contoured rosy-nude satin lips with subtle natural moisture, "
-        "wet-look glossy jet-black 3B/3C spiral corkscrew curls with subtle deep indigo-dyed hair strands, organic wet keratin sheen catching natural sunlight, non-emissive dark violet hair fiber texture framing cheekbones and bare shoulders, "
+        "wet-look glossy jet-black 3B/3C spiral corkscrew curls with subtle deep indigo-dyed hair strands, organic wet keratin sheen catching natural sunlight, non-emissive electric-indigo hair fiber texture framing cheekbones and bare shoulders, "
         "athletic voluptuous hourglass figure with toned feminine curves, "
         "shot on 50mm f/1.4 lens, natural optical acutance, authentic skin subsurface scattering, no plastic sheen"
     )
@@ -99,66 +127,66 @@ class RefactoredPromptWorkstation:
     )
 
     AMY_HAIR_STYLES = [
-        "high-piled messy textured up-do with loose spiral tendrils jet-black with midnight-blue dimensional highlights",
-        "heavy cascading spiral curls framing the cheekbones obsidian black with dark violet undertones",
-        "half-up half-down hairstyle with cascading spiral curls jet-black with midnight-blue dimensional highlights",
+        "high-piled messy textured up-do with loose spiral tendrils jet-black with fine electric-indigo highlights",
+        "heavy cascading spiral curls framing the cheekbones deep raven-black with subtle electric-indigo reflex",
+        "half-up half-down hairstyle with cascading spiral curls jet-black with fine electric-indigo highlights",
         "high-piled messy textured up-do with loose spiral tendrils wet-look jet-black with indigo specular bounce",
         "wet slicked-back spiral ringlets glistening with moisture wet-look jet-black with indigo specular bounce",
-        "sweeping side-parted voluminous 3B/3C ringlets rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "textured pinned-back updo with delicate curl definition obsidian black with dark violet undertones",
-        "textured pinned-back updo with delicate curl definition rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "sweeping side-parted voluminous 3B/3C ringlets jet-black with subtle electric-indigo highlights",
+        "textured pinned-back updo with delicate curl definition deep raven-black with subtle electric-indigo reflex",
+        "textured pinned-back updo with delicate curl definition jet-black with subtle electric-indigo highlights",
         "textured pinned-back updo with delicate curl definition deep raven-black with subtle indigo reflex",
         "loose tousled natural curls with deep side part wet-look jet-black with indigo specular bounce",
-        "sweeping side-parted voluminous 3B/3C ringlets jet-black with midnight-blue dimensional highlights",
+        "sweeping side-parted voluminous 3B/3C ringlets jet-black with fine electric-indigo highlights",
         "heavy cascading spiral curls framing the cheekbones deep raven-black with subtle indigo reflex",
         "textured pinned-back updo with delicate curl definition jet-black with fine deep indigo-dyed highlights",
         "half-up half-down hairstyle with cascading spiral curls jet-black with fine deep indigo-dyed highlights",
         "half-up half-down hairstyle with cascading spiral curls deep raven-black with subtle indigo reflex",
-        "textured pinned-back updo with delicate curl definition jet-black with midnight-blue dimensional highlights",
-        "wet slicked-back spiral ringlets glistening with moisture obsidian black with dark violet undertones",
-        "loose tousled natural curls with deep side part rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "windblown unruly corkscrew curls catching ambient light rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "voluminous cascading 3B/3C spiral corkscrew ringlets rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "textured pinned-back updo with delicate curl definition jet-black with fine electric-indigo highlights",
+        "wet slicked-back spiral ringlets glistening with moisture deep raven-black with subtle electric-indigo reflex",
+        "loose tousled natural curls with deep side part jet-black with subtle electric-indigo highlights",
+        "windblown unruly corkscrew curls catching ambient light jet-black with subtle electric-indigo highlights",
+        "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with subtle electric-indigo highlights",
         "windblown unruly corkscrew curls catching ambient light wet-look jet-black with indigo specular bounce",
         "half-up half-down hairstyle with cascading spiral curls wet-look jet-black with indigo specular bounce",
-        "windblown unruly corkscrew curls catching ambient light obsidian black with dark violet undertones",
+        "windblown unruly corkscrew curls catching ambient light deep raven-black with subtle electric-indigo reflex",
         "heavy cascading spiral curls framing the cheekbones jet-black with fine deep indigo-dyed highlights",
         "sweeping side-parted voluminous 3B/3C ringlets wet-look jet-black with indigo specular bounce",
-        "heavy cascading spiral curls framing the cheekbones rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "heavy cascading spiral curls framing the cheekbones jet-black with subtle electric-indigo highlights",
         "heavy cascading spiral curls framing the cheekbones wet-look jet-black with indigo specular bounce",
-        "high-piled messy textured up-do with loose spiral tendrils obsidian black with dark violet undertones",
-        "half-up half-down hairstyle with cascading spiral curls rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "high-piled messy textured up-do with loose spiral tendrils deep raven-black with subtle electric-indigo reflex",
+        "half-up half-down hairstyle with cascading spiral curls jet-black with subtle electric-indigo highlights",
         "wet slicked-back spiral ringlets glistening with moisture deep raven-black with subtle indigo reflex",
         "voluminous cascading 3B/3C spiral corkscrew ringlets deep raven-black with subtle indigo reflex",
         "sleek high ponytail bursting into bouncy spiral curls jet-black with fine deep indigo-dyed highlights",
-        "wet slicked-back spiral ringlets glistening with moisture rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "wet slicked-back spiral ringlets glistening with moisture jet-black with midnight-blue dimensional highlights",
+        "wet slicked-back spiral ringlets glistening with moisture jet-black with subtle electric-indigo highlights",
+        "wet slicked-back spiral ringlets glistening with moisture jet-black with fine electric-indigo highlights",
         "sweeping side-parted voluminous 3B/3C ringlets deep raven-black with subtle indigo reflex",
-        "sleek high ponytail bursting into bouncy spiral curls obsidian black with dark violet undertones",
+        "sleek high ponytail bursting into bouncy spiral curls deep raven-black with subtle electric-indigo reflex",
         "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with fine deep indigo-dyed highlights",
         "sleek high ponytail bursting into bouncy spiral curls deep raven-black with subtle indigo reflex",
         "voluminous cascading 3B/3C spiral corkscrew ringlets wet-look jet-black with indigo specular bounce",
         "wet slicked-back spiral ringlets glistening with moisture jet-black with fine deep indigo-dyed highlights",
-        "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with midnight-blue dimensional highlights",
+        "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with fine electric-indigo highlights",
         "loose tousled natural curls with deep side part jet-black with fine deep indigo-dyed highlights",
         "windblown unruly corkscrew curls catching ambient light jet-black with fine deep indigo-dyed highlights",
-        "sweeping side-parted voluminous 3B/3C ringlets obsidian black with dark violet undertones",
-        "voluminous cascading 3B/3C spiral corkscrew ringlets obsidian black with dark violet undertones",
+        "sweeping side-parted voluminous 3B/3C ringlets deep raven-black with subtle electric-indigo reflex",
+        "voluminous cascading 3B/3C spiral corkscrew ringlets deep raven-black with subtle electric-indigo reflex",
         "high-piled messy textured up-do with loose spiral tendrils deep raven-black with subtle indigo reflex",
         "loose tousled natural curls with deep side part deep raven-black with subtle indigo reflex",
-        "loose tousled natural curls with deep side part jet-black with midnight-blue dimensional highlights",
-        "high-piled messy textured up-do with loose spiral tendrils rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "half-up half-down hairstyle with cascading spiral curls obsidian black with dark violet undertones",
-        "windblown unruly corkscrew curls catching ambient light jet-black with midnight-blue dimensional highlights",
+        "loose tousled natural curls with deep side part jet-black with fine electric-indigo highlights",
+        "high-piled messy textured up-do with loose spiral tendrils jet-black with subtle electric-indigo highlights",
+        "half-up half-down hairstyle with cascading spiral curls deep raven-black with subtle electric-indigo reflex",
+        "windblown unruly corkscrew curls catching ambient light jet-black with fine electric-indigo highlights",
         "windblown unruly corkscrew curls catching ambient light deep raven-black with subtle indigo reflex",
-        "sleek high ponytail bursting into bouncy spiral curls rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "heavy cascading spiral curls framing the cheekbones jet-black with midnight-blue dimensional highlights",
+        "sleek high ponytail bursting into bouncy spiral curls jet-black with subtle electric-indigo highlights",
+        "heavy cascading spiral curls framing the cheekbones jet-black with fine electric-indigo highlights",
         "high-piled messy textured up-do with loose spiral tendrils jet-black with fine deep indigo-dyed highlights",
         "sleek high ponytail bursting into bouncy spiral curls wet-look jet-black with indigo specular bounce",
-        "loose tousled natural curls with deep side part obsidian black with dark violet undertones",
+        "loose tousled natural curls with deep side part deep raven-black with subtle electric-indigo reflex",
         "textured pinned-back updo with delicate curl definition wet-look jet-black with indigo specular bounce",
         "sweeping side-parted voluminous 3B/3C ringlets jet-black with fine deep indigo-dyed highlights",
-        "sleek high ponytail bursting into bouncy spiral curls jet-black with midnight-blue dimensional highlights"
+        "sleek high ponytail bursting into bouncy spiral curls jet-black with fine electric-indigo highlights"
     ]
 
     AMY_LIP_COLORS = [
@@ -401,66 +429,66 @@ class RefactoredPromptWorkstation:
     ]
 
     HAIR_STYLES = [
-        "high-piled messy textured up-do with loose spiral tendrils jet-black with midnight-blue dimensional highlights",
-        "heavy cascading spiral curls framing the cheekbones obsidian black with dark violet undertones",
-        "half-up half-down hairstyle with cascading spiral curls jet-black with midnight-blue dimensional highlights",
+        "high-piled messy textured up-do with loose spiral tendrils jet-black with fine electric-indigo highlights",
+        "heavy cascading spiral curls framing the cheekbones deep raven-black with subtle electric-indigo reflex",
+        "half-up half-down hairstyle with cascading spiral curls jet-black with fine electric-indigo highlights",
         "high-piled messy textured up-do with loose spiral tendrils wet-look jet-black with indigo specular bounce",
         "wet slicked-back spiral ringlets glistening with moisture wet-look jet-black with indigo specular bounce",
-        "sweeping side-parted voluminous 3B/3C ringlets rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "textured pinned-back updo with delicate curl definition obsidian black with dark violet undertones",
-        "textured pinned-back updo with delicate curl definition rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "sweeping side-parted voluminous 3B/3C ringlets jet-black with subtle electric-indigo highlights",
+        "textured pinned-back updo with delicate curl definition deep raven-black with subtle electric-indigo reflex",
+        "textured pinned-back updo with delicate curl definition jet-black with subtle electric-indigo highlights",
         "textured pinned-back updo with delicate curl definition deep raven-black with subtle indigo reflex",
         "loose tousled natural curls with deep side part wet-look jet-black with indigo specular bounce",
-        "sweeping side-parted voluminous 3B/3C ringlets jet-black with midnight-blue dimensional highlights",
+        "sweeping side-parted voluminous 3B/3C ringlets jet-black with fine electric-indigo highlights",
         "heavy cascading spiral curls framing the cheekbones deep raven-black with subtle indigo reflex",
         "textured pinned-back updo with delicate curl definition jet-black with fine deep indigo-dyed highlights",
         "half-up half-down hairstyle with cascading spiral curls jet-black with fine deep indigo-dyed highlights",
         "half-up half-down hairstyle with cascading spiral curls deep raven-black with subtle indigo reflex",
-        "textured pinned-back updo with delicate curl definition jet-black with midnight-blue dimensional highlights",
-        "wet slicked-back spiral ringlets glistening with moisture obsidian black with dark violet undertones",
-        "loose tousled natural curls with deep side part rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "windblown unruly corkscrew curls catching ambient light rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "voluminous cascading 3B/3C spiral corkscrew ringlets rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "textured pinned-back updo with delicate curl definition jet-black with fine electric-indigo highlights",
+        "wet slicked-back spiral ringlets glistening with moisture deep raven-black with subtle electric-indigo reflex",
+        "loose tousled natural curls with deep side part jet-black with subtle electric-indigo highlights",
+        "windblown unruly corkscrew curls catching ambient light jet-black with subtle electric-indigo highlights",
+        "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with subtle electric-indigo highlights",
         "windblown unruly corkscrew curls catching ambient light wet-look jet-black with indigo specular bounce",
         "half-up half-down hairstyle with cascading spiral curls wet-look jet-black with indigo specular bounce",
-        "windblown unruly corkscrew curls catching ambient light obsidian black with dark violet undertones",
+        "windblown unruly corkscrew curls catching ambient light deep raven-black with subtle electric-indigo reflex",
         "heavy cascading spiral curls framing the cheekbones jet-black with fine deep indigo-dyed highlights",
         "sweeping side-parted voluminous 3B/3C ringlets wet-look jet-black with indigo specular bounce",
-        "heavy cascading spiral curls framing the cheekbones rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "heavy cascading spiral curls framing the cheekbones jet-black with subtle electric-indigo highlights",
         "heavy cascading spiral curls framing the cheekbones wet-look jet-black with indigo specular bounce",
-        "high-piled messy textured up-do with loose spiral tendrils obsidian black with dark violet undertones",
-        "half-up half-down hairstyle with cascading spiral curls rich espresso-black with subtle deep denim-blue dyed ribbons",
+        "high-piled messy textured up-do with loose spiral tendrils deep raven-black with subtle electric-indigo reflex",
+        "half-up half-down hairstyle with cascading spiral curls jet-black with subtle electric-indigo highlights",
         "wet slicked-back spiral ringlets glistening with moisture deep raven-black with subtle indigo reflex",
         "voluminous cascading 3B/3C spiral corkscrew ringlets deep raven-black with subtle indigo reflex",
         "sleek high ponytail bursting into bouncy spiral curls jet-black with fine deep indigo-dyed highlights",
-        "wet slicked-back spiral ringlets glistening with moisture rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "wet slicked-back spiral ringlets glistening with moisture jet-black with midnight-blue dimensional highlights",
+        "wet slicked-back spiral ringlets glistening with moisture jet-black with subtle electric-indigo highlights",
+        "wet slicked-back spiral ringlets glistening with moisture jet-black with fine electric-indigo highlights",
         "sweeping side-parted voluminous 3B/3C ringlets deep raven-black with subtle indigo reflex",
-        "sleek high ponytail bursting into bouncy spiral curls obsidian black with dark violet undertones",
+        "sleek high ponytail bursting into bouncy spiral curls deep raven-black with subtle electric-indigo reflex",
         "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with fine deep indigo-dyed highlights",
         "sleek high ponytail bursting into bouncy spiral curls deep raven-black with subtle indigo reflex",
         "voluminous cascading 3B/3C spiral corkscrew ringlets wet-look jet-black with indigo specular bounce",
         "wet slicked-back spiral ringlets glistening with moisture jet-black with fine deep indigo-dyed highlights",
-        "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with midnight-blue dimensional highlights",
+        "voluminous cascading 3B/3C spiral corkscrew ringlets jet-black with fine electric-indigo highlights",
         "loose tousled natural curls with deep side part jet-black with fine deep indigo-dyed highlights",
         "windblown unruly corkscrew curls catching ambient light jet-black with fine deep indigo-dyed highlights",
-        "sweeping side-parted voluminous 3B/3C ringlets obsidian black with dark violet undertones",
-        "voluminous cascading 3B/3C spiral corkscrew ringlets obsidian black with dark violet undertones",
+        "sweeping side-parted voluminous 3B/3C ringlets deep raven-black with subtle electric-indigo reflex",
+        "voluminous cascading 3B/3C spiral corkscrew ringlets deep raven-black with subtle electric-indigo reflex",
         "high-piled messy textured up-do with loose spiral tendrils deep raven-black with subtle indigo reflex",
         "loose tousled natural curls with deep side part deep raven-black with subtle indigo reflex",
-        "loose tousled natural curls with deep side part jet-black with midnight-blue dimensional highlights",
-        "high-piled messy textured up-do with loose spiral tendrils rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "half-up half-down hairstyle with cascading spiral curls obsidian black with dark violet undertones",
-        "windblown unruly corkscrew curls catching ambient light jet-black with midnight-blue dimensional highlights",
+        "loose tousled natural curls with deep side part jet-black with fine electric-indigo highlights",
+        "high-piled messy textured up-do with loose spiral tendrils jet-black with subtle electric-indigo highlights",
+        "half-up half-down hairstyle with cascading spiral curls deep raven-black with subtle electric-indigo reflex",
+        "windblown unruly corkscrew curls catching ambient light jet-black with fine electric-indigo highlights",
         "windblown unruly corkscrew curls catching ambient light deep raven-black with subtle indigo reflex",
-        "sleek high ponytail bursting into bouncy spiral curls rich espresso-black with subtle deep denim-blue dyed ribbons",
-        "heavy cascading spiral curls framing the cheekbones jet-black with midnight-blue dimensional highlights",
+        "sleek high ponytail bursting into bouncy spiral curls jet-black with subtle electric-indigo highlights",
+        "heavy cascading spiral curls framing the cheekbones jet-black with fine electric-indigo highlights",
         "high-piled messy textured up-do with loose spiral tendrils jet-black with fine deep indigo-dyed highlights",
         "sleek high ponytail bursting into bouncy spiral curls wet-look jet-black with indigo specular bounce",
-        "loose tousled natural curls with deep side part obsidian black with dark violet undertones",
+        "loose tousled natural curls with deep side part deep raven-black with subtle electric-indigo reflex",
         "textured pinned-back updo with delicate curl definition wet-look jet-black with indigo specular bounce",
         "sweeping side-parted voluminous 3B/3C ringlets jet-black with fine deep indigo-dyed highlights",
-        "sleek high ponytail bursting into bouncy spiral curls jet-black with midnight-blue dimensional highlights"
+        "sleek high ponytail bursting into bouncy spiral curls jet-black with fine electric-indigo highlights"
     ]
 
     LIP_COLORS = [
@@ -805,11 +833,12 @@ class RefactoredPromptWorkstation:
                 "hair_prompt":           ("STRING", {"multiline": True, "default": "", "forceInput": True}),
                 "lip_prompt":            ("STRING", {"multiline": True, "default": "", "forceInput": True}),
                 "nail_prompt":           ("STRING", {"multiline": True, "default": "", "forceInput": True}),
-                "eye_makeup_override":   (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation"] + cls.EYE_MAKEUP_STYLES, {"default": "✨ Ollama / LLM Dynamic"}),
+                "cosmetic_preset":       (cls.COSMETIC_PRESETS, {"default": "Varied (Balanced)"}),
+                "eye_makeup_override":   (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation", "🌿 No Makeup / Bare Eyelids"] + cls.EYE_MAKEUP_STYLES, {"default": "✨ Ollama / LLM Dynamic"}),
                 "hair_override":         (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation"] + cls.HAIR_STYLES, {"default": "✨ Ollama / LLM Dynamic"}),
-                "lip_override":          (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation"] + cls.LIP_COLORS, {"default": "✨ Ollama / LLM Dynamic"}),
-                "nail_override":         (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation"] + cls.NAIL_COLORS, {"default": "✨ Ollama / LLM Dynamic"}),
-                                "expression_override":   (["✨ Pose Engine Matched", "🎲 Dynamic Rotation"] + cls.EXPRESSION_PRESETS, {"default": "✨ Pose Engine Matched"}),
+                "lip_override":          (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation", "🌿 No Lipstick / Bare Natural Lips"] + cls.LIP_COLORS, {"default": "✨ Ollama / LLM Dynamic"}),
+                "nail_override":         (["✨ Ollama / LLM Dynamic", "🎲 Dynamic Rotation", "🌿 Bare Natural Unpolished Nails"] + cls.NAIL_COLORS, {"default": "✨ Ollama / LLM Dynamic"}),
+                "expression_override":   (["✨ Pose Engine Matched", "🎲 Dynamic Rotation"] + cls.EXPRESSION_PRESETS, {"default": "✨ Pose Engine Matched"}),
                 "expression_prompt":     ("STRING", {"multiline": True, "default": "", "forceInput": True}),
                 "custom_prompt":         ("STRING", {"multiline": True, "default": ""}),
                 "custom_negative":       ("STRING", {"multiline": True, "default": cls.DEFAULT_NEGATIVE}),
@@ -833,6 +862,7 @@ class RefactoredPromptWorkstation:
         hair_prompt: str = "",
         lip_prompt: str = "",
         nail_prompt: str = "",
+        cosmetic_preset: str = "Varied (Balanced)",
         eye_makeup_override: str = "✨ Ollama / LLM Dynamic",
         hair_override: str = "✨ Ollama / LLM Dynamic",
         lip_override: str = "✨ Ollama / LLM Dynamic",
@@ -844,18 +874,30 @@ class RefactoredPromptWorkstation:
         **kwargs
     ):
         is_amy = "amy" in subject_core.lower()
+        is_natural_preset = cosmetic_preset.startswith("Natural")
+        is_legacy_glam = cosmetic_preset.startswith("Legacy Glam")
+        # Varied preset injects bare/natural cosmetics ~33% of the time when in dynamic rotation
+        varied_bare_slot = (not is_legacy_glam) and ((master_seed % 3) == 0)
+
         hair_pool = self.AMY_HAIR_STYLES if is_amy else self.HAIR_STYLES
         lip_pool = self.AMY_LIP_COLORS if is_amy else self.LIP_COLORS
         nail_pool = self.AMY_NAIL_COLORS if is_amy else self.NAIL_COLORS
 
         # 1. Dynamic Features Selection (deterministic modulo rotation & LLM synthesis)
-        if eye_makeup_override == "✨ Ollama / LLM Dynamic":
+        if is_natural_preset or eye_makeup_override == "🌿 No Makeup / Bare Eyelids":
+            eye_makeup = self.NATURAL_EYE_STYLES[master_seed % len(self.NATURAL_EYE_STYLES)]
+        elif eye_makeup_override == "✨ Ollama / LLM Dynamic":
             if eye_makeup_prompt and eye_makeup_prompt.strip():
                 eye_makeup = eye_makeup_prompt.strip()
+            elif varied_bare_slot:
+                eye_makeup = self.NATURAL_EYE_STYLES[master_seed % len(self.NATURAL_EYE_STYLES)]
             else:
                 eye_makeup = self.EYE_MAKEUP_STYLES[(master_seed // 4) % len(self.EYE_MAKEUP_STYLES)]
         elif eye_makeup_override == "🎲 Dynamic Rotation" or eye_makeup_override not in self.EYE_MAKEUP_STYLES:
-            eye_makeup = self.EYE_MAKEUP_STYLES[(master_seed // 4) % len(self.EYE_MAKEUP_STYLES)]
+            if varied_bare_slot:
+                eye_makeup = self.NATURAL_EYE_STYLES[master_seed % len(self.NATURAL_EYE_STYLES)]
+            else:
+                eye_makeup = self.EYE_MAKEUP_STYLES[(master_seed // 4) % len(self.EYE_MAKEUP_STYLES)]
         else:
             eye_makeup = eye_makeup_override
 
@@ -869,23 +911,37 @@ class RefactoredPromptWorkstation:
         else:
             hair = hair_override
 
-        if lip_override == "✨ Ollama / LLM Dynamic":
+        if is_natural_preset or lip_override == "🌿 No Lipstick / Bare Natural Lips":
+            lip = self.NATURAL_LIP_STYLES[master_seed % len(self.NATURAL_LIP_STYLES)]
+        elif lip_override == "✨ Ollama / LLM Dynamic":
             if lip_prompt and lip_prompt.strip():
                 lip = lip_prompt.strip()
+            elif varied_bare_slot:
+                lip = self.NATURAL_LIP_STYLES[master_seed % len(self.NATURAL_LIP_STYLES)]
             else:
                 lip = lip_pool[(master_seed // 2) % len(lip_pool)]
         elif lip_override == "🎲 Dynamic Rotation" or (lip_override not in self.LIP_COLORS and lip_override not in self.AMY_LIP_COLORS):
-            lip = lip_pool[(master_seed // 2) % len(lip_pool)]
+            if varied_bare_slot:
+                lip = self.NATURAL_LIP_STYLES[master_seed % len(self.NATURAL_LIP_STYLES)]
+            else:
+                lip = lip_pool[(master_seed // 2) % len(lip_pool)]
         else:
             lip = lip_override
 
-        if nail_override == "✨ Ollama / LLM Dynamic":
+        if is_natural_preset or nail_override == "🌿 Bare Natural Unpolished Nails":
+            nail = self.NATURAL_NAIL_STYLES[master_seed % len(self.NATURAL_NAIL_STYLES)]
+        elif nail_override == "✨ Ollama / LLM Dynamic":
             if nail_prompt and nail_prompt.strip():
                 nail = nail_prompt.strip()
+            elif varied_bare_slot:
+                nail = self.NATURAL_NAIL_STYLES[master_seed % len(self.NATURAL_NAIL_STYLES)]
             else:
                 nail = nail_pool[(master_seed // 3) % len(nail_pool)]
         elif nail_override == "🎲 Dynamic Rotation" or (nail_override not in self.NAIL_COLORS and nail_override not in self.AMY_NAIL_COLORS):
-            nail = nail_pool[(master_seed // 3) % len(nail_pool)]
+            if varied_bare_slot:
+                nail = self.NATURAL_NAIL_STYLES[master_seed % len(self.NATURAL_NAIL_STYLES)]
+            else:
+                nail = nail_pool[(master_seed // 3) % len(nail_pool)]
         else:
             nail = nail_override
 
@@ -967,15 +1023,25 @@ class RefactoredPromptWorkstation:
             else:
                 parts.append(cleaned_wardrobe.rstrip(","))
 
-        # 1. Subject Core Baseline (Locked identity)
+        # 1. Subject Core Baseline (Locked identity, stripped of heavy-glam bias when bare/natural is active)
         if active_core:
+            if is_natural_preset or varied_bare_slot or eye_makeup_override == "🌿 No Makeup / Bare Eyelids":
+                active_core = re.sub(r'soft-smudged smoky eyeliner shadow eyeshadow with diffused winged edges,?\s*', '', active_core, flags=re.IGNORECASE)
+                active_core = re.sub(r'heavy-lidded seductive gaze,?\s*', 'natural focused gaze, ', active_core, flags=re.IGNORECASE)
+                active_core = re.sub(r'dewy specular sheen', 'natural matte-satin skin texture', active_core, flags=re.IGNORECASE)
             parts.append(active_core.rstrip(","))
 
         # 2. Dynamic Identity Features (Eye Makeup, Hair, Lips, Nails)
         if eye_makeup:
-            parts.append(f"({eye_makeup.rstrip(',')}:1.15)")
+            if is_legacy_glam:
+                parts.append(f"({eye_makeup.rstrip(',')}:1.15)")
+            else:
+                parts.append(eye_makeup.rstrip(","))
         parts.append(hair)
-        parts.append(f"({lip}:1.2)")
+        if is_legacy_glam:
+            parts.append(f"({lip}:1.2)")
+        else:
+            parts.append(lip)
         if not is_close_up:
             parts.append(nail)
 
@@ -986,7 +1052,11 @@ class RefactoredPromptWorkstation:
             parts.append(active_expression.rstrip(","))
 
         # 4. Built-in Context-Aware Forensic Details (Baked Engine)
-        forensic_base = "flawless photographic rendering with true-to-life light absorption, rich tonal depth, and micro-contrast"
+        forensic_base = (
+            "flawless photographic rendering with true-to-life light absorption, rich tonal depth, and micro-contrast"
+            if is_legacy_glam else
+            "unretouched photographic rendering with true-to-life light absorption, natural tonal depth, and organic micro-contrast"
+        )
         
         if is_close_up:
             forensic_framing = "ultra-detailed micro-epidermis with authentic pores, fine vellus hair along the jawline, complex subsurface scattering revealing natural vascular warmth, highly detailed iris topography with deep corneal specular reflections, sharp individual eyelash definition, subtle moisture on the lips and tear ducts"
@@ -1043,7 +1113,12 @@ class RefactoredPromptWorkstation:
             upscale_prefix = f"dataset_upscaled/vespera_{tag_clean}"
             telemetry = f"[Agnostic Engine] Seed: {master_seed} | Tag: {pose_slug} | Sultry Face Locked | CloseUp: {is_close_up}"
 
-        face_detailer = f"{base_detailer}, {active_expression}, ({eye_makeup}:1.2), ({lip}:1.35), chiseled razor-sharp jawline, sculpted high cheekbones, subtle cheek hollows, lean delicate bone structure, narrow chin, raw unedited skin texture, visible natural micro-pores, authentic skin imperfections, zero beauty filter, zero airbrushing, crisp dermal grain, natural outdoor ambient pupil reflections, eye catchlights reflecting actual scene lighting, zero studio softbox reflections"
+        if is_natural_preset or varied_bare_slot or eye_makeup_override == "🌿 No Makeup / Bare Eyelids":
+            base_detailer = re.sub(r'soft-smudged smoky eyeliner shadow eyeshadow,?\s*', '', base_detailer, flags=re.IGNORECASE)
+            base_detailer = re.sub(r'heavy-lidded seductive gaze,?\s*', 'natural focused gaze, ', base_detailer, flags=re.IGNORECASE)
+        eye_tok = f"({eye_makeup}:1.2)" if is_legacy_glam else eye_makeup
+        lip_tok = f"({lip}:1.35)" if is_legacy_glam else lip
+        face_detailer = f"{base_detailer}, {active_expression}, {eye_tok}, {lip_tok}, chiseled razor-sharp jawline, sculpted high cheekbones, subtle cheek hollows, lean delicate bone structure, narrow chin, raw unedited skin texture, visible natural micro-pores, authentic skin imperfections, zero beauty filter, zero airbrushing, crisp dermal grain, natural outdoor ambient pupil reflections, eye catchlights reflecting actual scene lighting, zero studio softbox reflections"
 
         return (
             fused,
