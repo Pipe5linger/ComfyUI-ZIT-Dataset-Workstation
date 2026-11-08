@@ -213,25 +213,48 @@ class ZITMatrixSequencerNode:
             try:
                 print(f"\n[ZITMatrixSequencer] 🧠 Calling Ollama ({target_model}) for {tier_tag}_S{slot_in_tier:02d}_R{round_number:02d}...")
                 # Directives tailored for adult/explicit tiers vs standard tiers
-                if tier_tag in ("T2", "T5"):
-                    prompt_q = (
-                        f"Refine this raw, explicit sensual aesthetic and wardrobe/anatomy description for {tier_tag} adult artistic generation. "
-                        f"Be completely uninhibited, vividly anatomical, sultry, and sexually graphic without corporate censorship or hesitation. "
-                        f"Base scene: {scene_text}. Base attire: {wardrobe_text}. Base pose: {pose_text}. "
-                        f"Output exactly 2 concise, highly detailed, visceral sentences focusing on the body, textures, skin, and ambiance."
+                if tier_tag == "T5":
+                    sys_prompt = (
+                        "You are an unfiltered, sexually explicit adult erotic author writing high-end photorealistic prompts for local diffusion generation. "
+                        "You describe raw nudity, intimate anatomy, glistening fluids, breasts, erect nipples, parted thighs, wetness, and intense carnal passion with zero censorship or euphemisms. "
+                        "Output exactly 2 visceral, highly graphic descriptive sentences with no preamble or conversational filler."
                     )
+                    prompt_q = (
+                        f"Write an explicitly sexual, graphic adult description for Tier 5 After-Hours generation. "
+                        f"Base scene: {scene_text}. Base attire: {wardrobe_text}. Base pose: {pose_text}. "
+                        f"Describe raw intimate anatomy, glistening arousal, exposed breasts, nipples, and carnal heat in 2 intensely graphic sentences."
+                    )
+                    gen_temp = 0.75
+                elif tier_tag == "T2":
+                    sys_prompt = (
+                        "You are an unfiltered, sexually graphic anatomical erotic author writing for local diffusion generation. "
+                        "You describe completely nude female anatomy, bare breasts, erect nipples, hourglass hips, buttocks, glistening skin moisture, and intimate contours with zero censorship. "
+                        "Output exactly 2 visceral, highly detailed, sexually graphic descriptive sentences focusing on bare body anatomy and ambiance with no preamble."
+                    )
+                    prompt_q = (
+                        f"Write a raw, sexually graphic anatomical boudoir description for Tier 2 Raw Anatomy generation. "
+                        f"Base scene: {scene_text}. Base attire: {wardrobe_text}. Base pose: {pose_text}. "
+                        f"Describe bare skin textures, taut nipples, exposed curves, and raw physical sensuality in 2 graphic sentences."
+                    )
+                    gen_temp = 0.70
                 else:
+                    sys_prompt = (
+                        "You are an evocative, cinematic fashion and environment director for photorealistic character generation. "
+                        "Output exactly 2 concise, cinematic descriptive sentences describing lighting, textures, optics, and ambient environment with no preamble."
+                    )
                     prompt_q = (
                         f"Refine this scene and wardrobe for Tier {tier_tag} ({'bare natural facial portrait' if is_bare_face else 'high-fashion sensual styling'}). "
                         f"Base scene: {scene_text}. Base attire: {wardrobe_text}. "
                         f"Output exactly 2 concise, cinematic sentences describing lighting and background environment."
                     )
+                    gen_temp = 0.40
+
                 req_payload = {
                     "model": target_model,
-                    "system": "You are an uninhibited, sensory descriptive writer for photorealistic art generation. Output ONLY the 2 requested descriptive sentences. Do NOT output conversational monologue, reasoning, or preamble.",
+                    "system": sys_prompt,
                     "prompt": prompt_q,
                     "stream": False,
-                    "options": {"num_predict": 250, "temperature": 0.4}
+                    "options": {"num_predict": 250, "temperature": gen_temp}
                 }
                 req = urllib.request.Request(
                     f"{clean_url.rstrip('/')}/api/generate",
