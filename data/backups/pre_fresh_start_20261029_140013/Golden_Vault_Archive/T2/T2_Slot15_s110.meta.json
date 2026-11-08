@@ -1,0 +1,48 @@
+{
+  "filename": "T2_Slot15_s110.png",
+  "crop_filename": "crop_T2_Slot15_s110.png",
+  "slot_id": 15,
+  "tier": "T2",
+  "set_id": "set_c",
+  "set_name": "Editorial Photolab",
+  "seed": 110,
+  "framing": "medium",
+  "pose": "Full body or medium shot capturing complete anatomical proportion. Kneeling tall with spine erect, both hands resting on bare 30-inch muscular thighs, narrow 24-inch waist and flared 38-inch hips in direct frontal view, quadriceps and abdominal muscle definition visible",
+  "expression": "a confident direct gaze with soft-smudged smoky eyeliner and subtle knowing smirk",
+  "is_bare_face": true,
+  "dermal_pore_score": 235.47,
+  "rg_color_ratio": 1.33,
+  "culling_status": "PASS (10/10)",
+  "training_caption": "vespera, medium shot, Full body or medium shot capturing complete anatomical proportion. Kneeling tall with spine erect, both hands resting on bare 30-inch muscular thighs, narrow and flared in direct frontal view, quadriceps and abdominal muscle definition visible, a confident direct gaze with soft-smudged smoky eyeliner and subtle knowing smirk, voluminous natural framing face, bare natural face, zero makeup, uncolored lips, completely nude, bare unclothed skin, natural posture, barefoot, private architectural boudoir interior with warm timber and raw concrete, dramatic chiaroscuro key lighting from single directional window, deep natural shadows",
+  "wardrobe": "completely nude, bare unclothed skin, natural posture",
+  "scene": "private architectural boudoir interior with warm timber and raw concrete",
+  "active_lora_stack": [
+    {
+      "name": "Body_PAWG.safetensors",
+      "strength_model": 0.84,
+      "strength_clip": 0.42,
+      "role": "hourglass silhouette contouring",
+      "tier": "T2",
+      "set_id": "set_c",
+      "set_name": "Editorial Photolab"
+    },
+    {
+      "name": "Photo_ZIT_photolab_v2.safetensors",
+      "strength_model": 0.32,
+      "strength_clip": 0.16,
+      "role": "editorial light wrap and studio acutance",
+      "tier": "T2",
+      "set_id": "set_c",
+      "set_name": "Editorial Photolab"
+    },
+    {
+      "name": "Skin_ACS_Realism_ZIT_v0.1.safetensors",
+      "strength_model": 0.16,
+      "strength_clip": 0.08,
+      "role": "even skin tone transition across torso",
+      "tier": "T2",
+      "set_id": "set_c",
+      "set_name": "Editorial Photolab"
+    }
+  ]
+}

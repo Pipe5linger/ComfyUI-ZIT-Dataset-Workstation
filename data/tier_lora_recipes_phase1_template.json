@@ -150,6 +150,114 @@
           "role": "resolving distant skin highlights cleanly"
         }
       ]
+    },
+    "T5": {
+      "name": "Tier 5: Explicit After-Hours, Haute Bondage & Uninhibited Poses",
+      "description": "Explicit after-hours tier: anatomy fidelity, harness/restraint wardrobe, low-key cinematic rigs, intact identity and natural dermal texture.",
+      "loras": [
+        {
+          "lora": "Body_PAWG.safetensors",
+          "strength_model": 0.92,
+          "strength_clip": 0.46,
+          "enabled": true,
+          "role": "voluptuous feminine hourglass waist-hip curves"
+        },
+        {
+          "lora": "ZIB_SkinnyVoluptousSlider_v5.1.safetensors",
+          "strength_model": 0.85,
+          "strength_clip": 0.85,
+          "enabled": true,
+          "role": "calibrated waist cinching and bust-hip volume"
+        },
+        {
+          "lora": "XXX_Mystic-XXX-ZIT-V7.safetensors",
+          "strength_model": 0.22,
+          "strength_clip": 0.11,
+          "enabled": true,
+          "role": "explicit-tier intimate modifier"
+        }
+      ],
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "After-Hours Primary",
+          "loras": [
+            {
+              "lora": "Body_PAWG.safetensors",
+              "strength_model": 0.92,
+              "strength_clip": 0.46,
+              "enabled": true,
+              "role": "voluptuous feminine hourglass waist-hip curves"
+            },
+            {
+              "lora": "ZIB_SkinnyVoluptousSlider_v5.1.safetensors",
+              "strength_model": 0.85,
+              "strength_clip": 0.85,
+              "enabled": true,
+              "role": "calibrated waist cinching and bust-hip volume"
+            },
+            {
+              "lora": "XXX_Mystic-XXX-ZIT-V7.safetensors",
+              "strength_model": 0.22,
+              "strength_clip": 0.11,
+              "enabled": true,
+              "role": "explicit-tier intimate modifier"
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Chiaroscuro Intimate",
+          "loras": [
+            {
+              "lora": "Body_PAWG.safetensors",
+              "strength_model": 0.92,
+              "strength_clip": 0.46,
+              "enabled": true,
+              "role": "voluptuous feminine hourglass waist-hip curves"
+            },
+            {
+              "lora": "ZIB_SkinnyVoluptousSlider_v5.1.safetensors",
+              "strength_model": 0.85,
+              "strength_clip": 0.85,
+              "enabled": true,
+              "role": "calibrated waist cinching and bust-hip volume"
+            },
+            {
+              "lora": "XXX_NSFW_master_ZIT_000008766.safetensors",
+              "strength_model": 0.22,
+              "strength_clip": 0.11,
+              "enabled": true,
+              "role": "explicit-tier intimate modifier"
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Haute Bondage Editorial",
+          "loras": [
+            {
+              "lora": "Body_PAWG.safetensors",
+              "strength_model": 0.92,
+              "strength_clip": 0.46,
+              "enabled": true,
+              "role": "voluptuous feminine hourglass waist-hip curves"
+            },
+            {
+              "lora": "ZIB_SkinnyVoluptousSlider_v5.1.safetensors",
+              "strength_model": 0.85,
+              "strength_clip": 0.85,
+              "enabled": true,
+              "role": "calibrated waist cinching and bust-hip volume"
+            },
+            {
+              "lora": "XXX_NSFW_master_ZIT_000017532.safetensors",
+              "strength_model": 0.22,
+              "strength_clip": 0.11,
+              "enabled": true,
+              "role": "explicit-tier intimate modifier"
+            }
+          ]
+        }
+      }
     }
   }
 }

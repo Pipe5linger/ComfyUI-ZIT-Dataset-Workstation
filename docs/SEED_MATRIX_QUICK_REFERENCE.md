@@ -368,3 +368,12 @@ If a render suffers from a random diffusion fluke (e.g. merged fingers, extra li
 | **T5_148** | `147` | Padded Leather Head Harness | Close portrait wearing an intricate high-fashion leather head harness framing jaw and cheekbones with silver b... | Sculpted black calfskin head harness, silver buckles, and bare collarbone | Helmut Newton |
 | **T5_149** | `148` | Chainmail Hip Draped Arch | Standing in three-quarter profile wearing draped sterling silver chainmail across hips and glutes, chains sway... | Sterling silver chainmail skirt, matching micro-bralette, and bare Natural Skin | Roger Deakins |
 | **T5_150** | `149` | Velvet Leash Kneeling Present | Kneeling on heels holding the handle of her own crimson velvet leash, offering the loop toward the camera with... | Wearing a crimson velvet and brass bondage collar with matching leash, bare breasts | Quentin Tarantino |
+
+---
+
+## 5. ZITMatrixSequencerNode Modes (v2 sequencer)
+* **Full 65-Pose Master Matrix** — slot = seed % 65. T5 block = (seed // 65) % 10.
+* **Tier 5 sweep** — slot = 50 + seed % 15, block = (seed // 15) % 10; 150 consecutive seeds visit all 150 poses once.
+* **Single Slot Direct Index** (0–64) — for slots 50–64 the archetype block is seed % 10.
+* The legacy **Full 50-Pose** mode is unchanged and never emits T5.
+

@@ -14,11 +14,12 @@ A Vision-Language Model (VLM) evaluates images with human-level aesthetic and an
   - Recognizes true photographic framing (Close-up Macro vs Cowboy/Torso vs Full-Length)
   - Scores flattery, lighting quality, and facial expression naturally
   - Understands wardrobe styling and posture dynamics
-  - Sorts cleanly into the 4 ZIT Pose & Action Engine Tiers:
+  - Sorts cleanly into the 5 ZIT Pose & Action Engine Tiers:
       * Tier 1: Identity Anchors (Macro & Close-Up Face Portraits)
       * Tier 2: Raw Anatomy (Torso, Mid-shots, Curves, Natural Proportions)
       * Tier 3: Wardrobe Agnosticism (Diverse Outfits, Fabrics, Styling)
       * Tier 4: 3D Spatial Awareness (Full-Length Head-to-Toe, Motion, Perspective)
+      * Tier 5: Explicit After-Hours (Haute Bondage, Restraints, Uninhibited Poses)
 
 Usage:
 ------
@@ -45,7 +46,7 @@ Evaluate the subject and return ONLY a valid JSON object matching this schema:
 {
   "subject_visible": true,
   "framing": "close_up" | "bust" | "half_body" | "full_body",
-  "tier": "Tier 1: Identity Anchor" | "Tier 2: Raw Anatomy" | "Tier 3: Wardrobe" | "Tier 4: 3D Spatial",
+  "tier": "Tier 1: Identity Anchor" | "Tier 2: Raw Anatomy" | "Tier 3: Wardrobe" | "Tier 4: 3D Spatial" | "Tier 5: Explicit",
   "flattery_score": <float 1.0 to 10.0, evaluating beauty, focus, and lighting>,
   "sharpness": "high" | "medium" | "low",
   "angle": "frontal" | "3/4 left" | "3/4 right" | "profile" | "back",
@@ -60,6 +61,7 @@ Tier Guidance:
 - Tier 2: Mid-range cowboy/torso shots highlighting natural body proportions, waist-to-hip ratio, bust, or posture.
 - Tier 3: Outfits, jackets, dresses, distinct clothing styles and textures.
 - Tier 4: Full-length head-to-toe shots, dynamic movement, environmental depth, or full silhouette.
+- Tier 5: Explicit after-hours imagery: restraint/harness wardrobe, uninhibited poses, low-key cinematic lighting.
 
 Output strictly raw JSON without markdown code fences or conversational text."""
 
@@ -70,7 +72,7 @@ class VLMTierCurator:
         self.output_dir = os.path.abspath(output_dir)
         self.model = model
         self.ollama_url = ollama_url.rstrip("/")
-        self.quotas = quotas or {"tier1": 15, "tier2": 10, "tier3": 15, "tier4": 10}
+        self.quotas = quotas or {"tier1": 15, "tier2": 10, "tier3": 15, "tier4": 10, "tier5": 15}
 
     def encode_image(self, fpath, max_dim=768):
         """Downscales image to max_dim for rapid VLM inference and returns base64 string."""
@@ -163,7 +165,8 @@ class VLMTierCurator:
             "Tier 1: Identity Anchor": ("Tier1_Identity_Anchors", self.quotas["tier1"]),
             "Tier 2: Raw Anatomy": ("Tier2_Raw_Anatomy", self.quotas["tier2"]),
             "Tier 3: Wardrobe": ("Tier3_Wardrobe_Agnosticism", self.quotas["tier3"]),
-            "Tier 4: 3D Spatial": ("Tier4_3D_Spatial", self.quotas["tier4"])
+            "Tier 4: 3D Spatial": ("Tier4_3D_Spatial", self.quotas["tier4"]),
+            "Tier 5: Explicit": ("Tier5_Explicit", self.quotas["tier5"])
         }
 
         print("\nHarvesting Golden Selections into Tier Vaults:")

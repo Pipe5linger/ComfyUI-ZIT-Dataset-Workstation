@@ -1,0 +1,39 @@
+{
+  "filename": "T1_Slot09_s354.png",
+  "crop_filename": "crop_T1_Slot09_s354.png",
+  "slot_id": 9,
+  "tier": "T1",
+  "set_id": "set_a",
+  "set_name": "Analog Naturalist",
+  "seed": 354,
+  "framing": "medium",
+  "pose": "Extreme macro photography with tight focal framing on the face. Torso rotated 45 degrees away to the left, head turned back over right shoulder, right deltoid and cheekbone in sharp relief, looking back toward viewer. Hyper-detailed iris with amber-gold flecks, individual eyelashes, and authentic epidermal pores",
+  "expression": "a sharp, witty spark in her eyes paired with an amused confident micro-smirk",
+  "is_bare_face": true,
+  "dermal_pore_score": 729.93,
+  "rg_color_ratio": 1.29,
+  "culling_status": "PASS (10/10)",
+  "training_caption": "vespera, medium shot, Extreme macro photography with tight focal framing on the face. Torso rotated 45 degrees away to the left, head turned back over right shoulder, right deltoid and cheekbone in sharp relief, looking back toward viewer. Hyper-detailed iris with , individual eyelashes, and authentic epidermal pores, a sharp, witty spark in her eyes paired with an amused confident micro-smirk, voluminous natural framing face, bare natural face, zero makeup, uncolored lips, wearing minimalist fitted black square-neck tank top, minimalist clinical editorial portrait studio with neutral seamless cyclorama, soft diffused 85mm key light with subtle wrap fill and clean eye catchlights",
+  "wardrobe": "wearing minimalist fitted black square-neck tank top",
+  "scene": "minimalist clinical editorial portrait studio with neutral seamless cyclorama",
+  "active_lora_stack": [
+    {
+      "name": "Skin_skin texture Photorealistic style v4.5.safetensors",
+      "strength_model": 0.21,
+      "strength_clip": 0.09,
+      "role": "fine epidermal micro-pores and natural dermal texture",
+      "tier": "T1",
+      "set_id": "set_a",
+      "set_name": "Analog Naturalist"
+    },
+    {
+      "name": "Skin_AntiPlastic_AnalogTexture_v1.safetensors",
+      "strength_model": 0.3,
+      "strength_clip": 0.13,
+      "role": "biological subsurface scattering and analog acutance",
+      "tier": "T1",
+      "set_id": "set_a",
+      "set_name": "Analog Naturalist"
+    }
+  ]
+}

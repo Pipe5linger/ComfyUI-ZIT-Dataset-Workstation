@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import json
 import urllib.request
 import time
@@ -67,7 +68,7 @@ class OllamaLoRACriticNode:
                 "active": ("BOOLEAN", {"default": True}),
                 "prompt": ("STRING", {"multiline": True, "forceInput": True}),
                 "current_loras": ("STRING", {"multiline": True, "default": "ZIB_SkinnyVoluptousSlider_v5.1 (1.5)\nZ-Hip-Slider (1.5)\nAntiPlastic_AnalogTexture_v1 (1.0)\nafterdark_v2 (0.8)\nZ-Detail-Slider (0.5)"}),
-                "ollama_model": ("STRING", {"default": "qwen2.5:7b-instruct"}),
+                "ollama_model": ("STRING", {"default": "hermes3:8b"}),
             }
         }
 
@@ -126,7 +127,8 @@ class OllamaLoRACriticNode:
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-                result = body.get("response", "").strip()
+                raw = body.get("response", "").strip()
+                result = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
                 # Purge from VRAM
                 try:
                     purge_req = urllib.request.Request(OLLAMA_URL, data=json.dumps({"model": ollama_model, "keep_alive": 0}).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")

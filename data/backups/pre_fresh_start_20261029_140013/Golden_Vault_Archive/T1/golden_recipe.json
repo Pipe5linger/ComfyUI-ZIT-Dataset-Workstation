@@ -1,0 +1,25 @@
+{
+  "tier": "T1",
+  "saved_at": "2026-10-29 12:09:07",
+  "winning_set": "set_c",
+  "calibrated_sliders": [
+    {
+      "set": "set_c",
+      "lora": "Photo_ZIT_photolab_v2.safetensors",
+      "old_strength": 0.28,
+      "new_strength": 0.31,
+      "action": "BOOST",
+      "rationale": "Boosted to eliminate the waxy dermal smoothing seen in rejected candidate."
+    }
+  ],
+  "biometric_scorecard": {
+    "eye_geometry": 85,
+    "dermal_pore_acutance": 90,
+    "lip_and_expression": 85,
+    "bone_structure": 88,
+    "hair_fidelity": 82,
+    "skin_undertones": 87,
+    "hourglass_silhouette": 89
+  },
+  "body_evolution_notes": "Voluptuous Mediterranean hourglass silhouette, plush skin softness with natural dermal elasticity, toned-down athletic striations, fuller feminine hips and waist with substantial weight."
+}

@@ -8,6 +8,7 @@ Purpose : Ollama-powered Scene & Lighting node for the Refactored pipeline.
 """
 
 import os
+import re
 import json
 import random
 import time
@@ -130,7 +131,10 @@ def _call_ollama(model: str, user_prompt: str) -> str | None:
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-            result = body.get("response", "").strip() or None
+            raw = body.get("response", "").strip()
+            if raw:
+                raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
+            result = raw or None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
         result = None
     finally:
@@ -160,7 +164,7 @@ class OllamaSceneLightingNode:
         return {
             "required": {
                 "master_seed":  ("INT",    {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
-                "ollama_model": ("STRING", {"default": "qwen2.5:7b-instruct"}),
+                "ollama_model": ("STRING", {"default": "hermes3:8b"}),
                 "scene_mode":   (SCENE_OPTIONS, {"default": "🎲 Dynamic / Random Scene"}),
             },
             "optional": {

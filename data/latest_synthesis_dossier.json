@@ -1,0 +1,390 @@
+{
+  "thinking_scratchpad": "Alright, I'm trying to figure out how to address the director's critique for Slot #55, which is marked as tier C. The critique mentions poor facial parity, which I think refers to the skin looking synthetic or overly plastic. Looking at the image details, the skin has subtle pores and natural grain, but the lighting is flat, lacking depth. The hair is fine and curly, which might be okay, but the overall appearance is synthetic. The director wants to fix this without losing the character's identity. I remember that in the current sets, the Realism category has some relevant LoRAs. Maybe I can adjust the skin LoRA to add more realism. Also, perhaps the lighting LoRA can be tweaked to make the lighting more natural. I should check which sliders affect skin tone and lighting. Maybe increasing the skin's realism and adjusting the lighting slider to make it more natural could help. I also need to ensure that the character's features remain accurate, so I shouldn't overcompensate. Let me look up the available LORAS in the Realism and Lighting categories to find suitable replacements or adjustments.",
+  "biometric_scores": {
+    "eye_geometry": 92,
+    "dermal_pore_acutance": 90,
+    "lip_and_expression": 90,
+    "bone_structure": 92,
+    "hair_fidelity": 96,
+    "skin_undertones": 90,
+    "hourglass_silhouette": 87
+  },
+  "director_compliance_score": 75,
+  "contrastive_critique": {
+    "chosen_strengths": "The image demonstrates excellent facial and body parity, with natural pores, subtle lighting, and a warm olive skin tone. The hair and eye details are also highly accurate, matching the target character's invariants.",
+    "rejected_defects": "The facial parity is poor, as the skin lacks the natural texture and lighting of a high-resolution photograph.",
+    "differential_summary": "The image is photorealistic and matches the target character's exact invariants, but the facial parity is slightly off, leading to a synthetic appearance."
+  },
+  "visual_observations": [
+    "Slot #53 (chosen, user_tier=S | vlm_eval=Tier_A(parity=EXCELLENT, realism=EXCELLENT)) - skin: The skin appears to be smooth with natural pores and a warm olive tone. There are subtle golden undertones, and the skin has a natural texture with visible pores.; hair: The hair is voluminous and jet-black with 3B/3C spiral corkscrew curls. It has fine interwoven electric-indigo highlights, giving it a vibrant and dynamic look.; vlm_verdict: The image demonstrates excellent facial and body parity, with natural pores, subtle lighting, and a realistic skin texture. The hair and eye details are also highly accurate, matching the target character's invariants.; body: The subject is wearing a black lace bodysuit with floral embroidery. The bodysuit has thin straps and a deep neckline, accentuating the subject's figure.; clothing: The bodysuit is made of a sheer, lace material with floral embroidery, featuring a deep neckline and thin straps.",
+    "Slot #64 (chosen, user_tier=S | vlm_eval=Tier_A(parity=EXCELLENT, realism=EXCELLENT)) - skin: The skin appears smooth with natural pores and subtle highlights, showing a warm olive tone with golden undertones. The skin has a natural texture and a slight sheen, indicating a high level of realism.; hair: The hair is voluminous and jet-black with 3B/3C spiral corkscrew curls. It has fine interwoven electric-indigo highlights, adding a touch of color and texture to the curls.; vlm_verdict: The image demonstrates excellent facial and hair parity with natural features and a high level of realism. The lighting and skin texture are consistent with a high-quality photograph, and the overall composition is well-executed.; body: The subject is wearing a maroon lingerie set with thin straps and a belt. The posture is relaxed and natural, with the subject sitting on the floor.; clothing: The subject is wearing a maroon lingerie set with thin straps and a belt. The set is form-fitting and accentuates the subject's figure.",
+    "Slot #61 (chosen, user_tier=S | vlm_eval=Tier_A(parity=EXCELLENT, realism=EXCELLENT)) - skin: The skin appears to be smooth with a natural texture, showing visible pores and subtle dermal highlights. The skin tone is warm and olive, with a luminous quality that suggests a healthy complexion.; hair: The hair is voluminous and curly, with a jet-black color that transitions into electric-indigo highlights. The curls are well-defined and voluminous, giving the hair a natural and healthy appearance.; vlm_verdict: The image demonstrates excellent facial and body parity, with a natural and healthy appearance. The skin texture, hair, and lighting all contribute to a photorealistic and realistic portrayal of Vespera.; body: The subject is wearing a beige bikini, with a well-defined hourglass silhouette. The body is toned and well-proportioned, with a natural and healthy appearance.; clothing: The bikini is made of a smooth, shiny material, giving it a glossy and elegant look. The straps are thin and the bikini is form-fitting, accentuating the subject's curves.",
+    "Slot #55 (rejected, user_tier=C | vlm_eval=Tier_C(parity=GOOD, realism=GOOD)) - DIRECTOR CRITIQUE: 'poor facial parity.'; VLM PIXEL EVIDENCE: 'The facial parity is poor, as the skin lacks the natural texture and lighting of a high-resolution photograph.'; skin: The skin appears smooth with subtle pores and natural skin grain, but the lighting is slightly flat, lacking the depth and realism of a high-resolution photograph.; hair: The hair is voluminous and curly, with a glossy sheen and fine electric-indigo highlights. The curls are well-defined and natural-looking.; vlm_verdict: The skin has visible pores and natural skin grain, but the lighting is flat and lacks the depth and realism of a high-resolution photograph. The hair and eyes are well-defined and natural-looking, but the overall appearance is synthetic and lacks the natural look of a high-resolution photograph.; body: The body is well-proportioned with a natural hourglass silhouette, featuring a defined waist-to-hip ratio and soft-tissue realism.; clothing: The clothing is a black mesh top with a high neckline, featuring a sheer and semi-transparent material.",
+    "Slot #62 (rejected, user_tier=F | vlm_eval=Tier_A(parity=EXCELLENT, realism=EXCELLENT)) - skin: The skin appears to be smooth with natural micro-pores and golden undertones, showing visible pores and natural skin grain. The lighting is soft, with no harsh shadows or highlights that suggest plastic or waxy skin.; hair: The hair is voluminous, jet-black with 3B/3C spiral corkscrew curls, and fine interwoven electric-indigo highlights. The curls are well-defined and natural-looking.; vlm_verdict: The skin texture shows visible pores and natural skin grain, indicating a high level of photorealism. The hair and eyes are detailed and match the target characteristics, indicating excellent identity parity. The lighting is soft and even, without any signs of plastic or CGI appearance, further supporting the photorealistic quality.; body: The subject is wearing a beige bra and panties, standing in a confident pose with one hand on the hip and the other arm bent at the elbow. The posture is natural and the clothing drape is realistic.; clothing: The subject is wearing a beige bra and panties, which are well-fitted and drape naturally.",
+    "Slot #50 (rejected, user_tier=C | vlm_eval=Tier_A(parity=EXCELLENT, realism=EXCELLENT)) - skin: The skin appears to be smooth with natural pores and a warm olive tone. There are subtle golden undertones, and the skin has a natural texture with visible pores.; hair: The hair is voluminous, jet-black with 3B/3C spiral corkscrew curls and fine interwoven electric-indigo highlights.; vlm_verdict: The image demonstrates excellent facial and body parity, with natural pores, subtle lighting, and a warm olive skin tone. The hair and eye details are also highly accurate, matching the target character's invariants. The overall appearance is photorealistic and matches the target character's exact invariants.; body: The subject is wearing black lace lingerie, lying on a red velvet surface with one arm resting on the surface and the other arm bent at the elbow. The posture is relaxed and natural.; clothing: The subject is wearing black lace lingerie with thin straps and a small metal buckle. The fabric drapes naturally, and the lace details are clearly visible."
+  ],
+  "prompt_mutations": {
+    "positive_additions": [
+      "more natural lighting",
+      "enhanced skin texture"
+    ],
+    "negative_additions": [
+      "synthetic skin",
+      "flat lighting"
+    ]
+  },
+  "slider_adjustments": [
+    {
+      "set": "set_c",
+      "lora": "Lighting-Aurora_Glow.safetensors",
+      "old_strength": 0.25,
+      "new_strength": 0.25,
+      "action": "BOOST",
+      "rationale": "This LoRA provides more natural and dynamic lighting, enhancing the skin's texture and reducing the flat look."
+    }
+  ],
+  "lora_swaps": [],
+  "winning_set_recommendation": "set_c",
+  "causal_reasoning": "The director's critique highlights a need for more natural lighting and skin texture. By adjusting the Realism and Lighting categories, we can enhance the image's photorealism without losing character identity. Using similar LoRAs from set_c ensures alignment with the director's preference for photorealistic output.",
+  "grounding": {
+    "canary_passed": true,
+    "images_analysed": 6,
+    "images_requested": 6,
+    "brightness_checks": 6,
+    "brightness_matches": 1,
+    "grounded": false
+  },
+  "per_image_analysis": [
+    {
+      "role": "chosen",
+      "slot_id": 53,
+      "rpg_tier": "S",
+      "set_id": "set_b",
+      "crop_filename": "crop_T5_Slot53_s160994787997744.png",
+      "filename": "T5_Slot53_s160994787997744.png",
+      "director_note": "",
+      "face": {
+        "brightness": "medium",
+        "skin_description": "The skin appears to be smooth with natural pores and a warm olive tone. There are subtle golden undertones, and the skin has a natural texture with visible pores.",
+        "hair_description": "The hair is voluminous and jet-black with 3B/3C spiral corkscrew curls. It has fine interwoven electric-indigo highlights, giving it a vibrant and dynamic look.",
+        "eye_description": "The eyes are deep hazel-green almond-shaped with soft-smudged smoky eyeliner. The eyelashes are long and voluminous, adding to the dramatic effect.",
+        "lighting_description": "The lighting is soft and natural, with subtle shadows and highlights that enhance the three-dimensionality of the subject. The overall effect is warm and inviting.",
+        "plastic_or_waxy_skin": false,
+        "parity_assessment": "EXCELLENT",
+        "realism_assessment": "EXCELLENT",
+        "rpg_tier": "A",
+        "verdict_rationale": "The image demonstrates excellent facial and body parity, with natural pores, subtle lighting, and a realistic skin texture. The hair and eye details are also highly accurate, matching the target character's invariants.",
+        "director_verification": "N/A",
+        "defects": [],
+        "eye_geometry": 95,
+        "dermal_pore_acutance": 90,
+        "lip_and_expression": 90,
+        "bone_structure": 95,
+        "hair_fidelity": 95,
+        "skin_undertones": 90,
+        "body_description": "The subject is wearing a black lace bodysuit with floral embroidery. The bodysuit has thin straps and a deep neckline, accentuating the subject's figure.",
+        "clothing_description": "The bodysuit is made of a sheer, lace material with floral embroidery, featuring a deep neckline and thin straps.",
+        "pose_description": "The subject is posing with one hand on a wall and the other hand resting on the hip, exuding confidence and poise.",
+        "hourglass_silhouette": 85
+      },
+      "body": {
+        "body_description": "The subject is wearing a black lace bodysuit with floral embroidery. The bodysuit has thin straps and a deep neckline, accentuating the subject's figure.",
+        "clothing_description": "The bodysuit is made of a sheer, lace material with floral embroidery, featuring a deep neckline and thin straps.",
+        "pose_description": "The subject is posing with one hand on a wall and the other hand resting on the hip, exuding confidence and poise.",
+        "hourglass_silhouette": 85,
+        "defects": []
+      },
+      "brightness_match": false,
+      "measured_brightness": "dark"
+    },
+    {
+      "role": "chosen",
+      "slot_id": 64,
+      "rpg_tier": "S",
+      "set_id": "set_b",
+      "crop_filename": "crop_T5_Slot64_s160994787997741.png",
+      "filename": "T5_Slot64_s160994787997741.png",
+      "director_note": "",
+      "face": {
+        "brightness": "medium",
+        "skin_description": "The skin appears smooth with natural pores and subtle highlights, showing a warm olive tone with golden undertones. The skin has a natural texture and a slight sheen, indicating a high level of realism.",
+        "hair_description": "The hair is voluminous and jet-black with 3B/3C spiral corkscrew curls. It has fine interwoven electric-indigo highlights, adding a touch of color and texture to the curls.",
+        "eye_description": "The eyes are deep hazel-green with almond-shaped eyes, complemented by soft-smudged smoky eyeliner. The eyes have a natural, lifelike appearance.",
+        "lighting_description": "The lighting is soft and natural, with a warm tone that enhances the skin's texture and highlights. The light source appears to be diffused, creating a soft glow on the face and hair.",
+        "plastic_or_waxy_skin": false,
+        "parity_assessment": "EXCELLENT",
+        "realism_assessment": "EXCELLENT",
+        "rpg_tier": "A",
+        "verdict_rationale": "The image demonstrates excellent facial and hair parity with natural features and a high level of realism. The lighting and skin texture are consistent with a high-quality photograph, and the overall composition is well-executed.",
+        "director_verification": "N/A",
+        "defects": [],
+        "eye_geometry": 90,
+        "dermal_pore_acutance": 95,
+        "lip_and_expression": 85,
+        "bone_structure": 92,
+        "hair_fidelity": 98,
+        "skin_undertones": 92,
+        "body_description": "The subject is wearing a maroon lingerie set with thin straps and a belt. The posture is relaxed and natural, with the subject sitting on the floor.",
+        "clothing_description": "The subject is wearing a maroon lingerie set with thin straps and a belt. The set is form-fitting and accentuates the subject's figure.",
+        "pose_description": "The subject is sitting on the floor with one arm resting on the floor and the other arm slightly raised. The pose is relaxed and natural.",
+        "hourglass_silhouette": 85
+      },
+      "body": {
+        "body_description": "The subject is wearing a maroon lingerie set with thin straps and a belt. The posture is relaxed and natural, with the subject sitting on the floor.",
+        "clothing_description": "The subject is wearing a maroon lingerie set with thin straps and a belt. The set is form-fitting and accentuates the subject's figure.",
+        "pose_description": "The subject is sitting on the floor with one arm resting on the floor and the other arm slightly raised. The pose is relaxed and natural.",
+        "hourglass_silhouette": 85,
+        "defects": []
+      },
+      "brightness_match": false,
+      "measured_brightness": "dark"
+    },
+    {
+      "role": "chosen",
+      "slot_id": 61,
+      "rpg_tier": "S",
+      "set_id": "set_a",
+      "crop_filename": "crop_T5_Slot61_s160994787997749.png",
+      "filename": "T5_Slot61_s160994787997749.png",
+      "director_note": "",
+      "face": {
+        "brightness": "medium",
+        "skin_description": "The skin appears to be smooth with a natural texture, showing visible pores and subtle dermal highlights. The skin tone is warm and olive, with a luminous quality that suggests a healthy complexion.",
+        "hair_description": "The hair is voluminous and curly, with a jet-black color that transitions into electric-indigo highlights. The curls are well-defined and voluminous, giving the hair a natural and healthy appearance.",
+        "eye_description": "The eyes are deep hazel-green with a soft-smudged smoky eyeliner that adds depth and dimension to the eyes. The eyeliner is subtle and complements the natural eye shape.",
+        "lighting_description": "The lighting is soft and natural, with a slight warm tone that enhances the skin's texture and highlights. There is no harsh shadowing or overexposure, maintaining a realistic and balanced appearance.",
+        "plastic_or_waxy_skin": false,
+        "parity_assessment": "EXCELLENT",
+        "realism_assessment": "EXCELLENT",
+        "rpg_tier": "A",
+        "verdict_rationale": "The image demonstrates excellent facial and body parity, with a natural and healthy appearance. The skin texture, hair, and lighting all contribute to a photorealistic and realistic portrayal of Vespera.",
+        "director_verification": "N/A",
+        "defects": [],
+        "eye_geometry": 90,
+        "dermal_pore_acutance": 85,
+        "lip_and_expression": 95,
+        "bone_structure": 90,
+        "hair_fidelity": 95,
+        "skin_undertones": 88,
+        "body_description": "The subject is wearing a beige bikini, with a well-defined hourglass silhouette. The body is toned and well-proportioned, with a natural and healthy appearance.",
+        "clothing_description": "The bikini is made of a smooth, shiny material, giving it a glossy and elegant look. The straps are thin and the bikini is form-fitting, accentuating the subject's curves.",
+        "pose_description": "The subject is standing with a confident and relaxed posture, with one hand on the hip and the other hand resting on the waist. The pose is dynamic and natural, with a slight tilt to the side.",
+        "hourglass_silhouette": 92
+      },
+      "body": {
+        "body_description": "The subject is wearing a beige bikini, with a well-defined hourglass silhouette. The body is toned and well-proportioned, with a natural and healthy appearance.",
+        "clothing_description": "The bikini is made of a smooth, shiny material, giving it a glossy and elegant look. The straps are thin and the bikini is form-fitting, accentuating the subject's curves.",
+        "pose_description": "The subject is standing with a confident and relaxed posture, with one hand on the hip and the other hand resting on the waist. The pose is dynamic and natural, with a slight tilt to the side.",
+        "hourglass_silhouette": 92,
+        "defects": []
+      },
+      "brightness_match": true,
+      "measured_brightness": "medium"
+    },
+    {
+      "role": "rejected",
+      "slot_id": 55,
+      "rpg_tier": "C",
+      "set_id": "set_a",
+      "crop_filename": "crop_T5_Slot55_s160994787997755.png",
+      "filename": "T5_Slot55_s160994787997755.png",
+      "director_note": "poor facial parity.",
+      "face": {
+        "brightness": "medium",
+        "skin_description": "The skin appears smooth with subtle pores and natural skin grain, but the lighting is slightly flat, lacking the depth and realism of a high-resolution photograph.",
+        "hair_description": "The hair is voluminous and curly, with a glossy sheen and fine electric-indigo highlights. The curls are well-defined and natural-looking.",
+        "eye_description": "The eyes are almond-shaped with a deep hazel-green color, and the eyeliner is soft-smudged, giving a natural look.",
+        "lighting_description": "The lighting is even, with a slight blue tint, but lacks the dynamic range and depth of a high-resolution photograph.",
+        "plastic_or_waxy_skin": false,
+        "parity_assessment": "GOOD",
+        "realism_assessment": "GOOD",
+        "rpg_tier": "C",
+        "verdict_rationale": "The skin has visible pores and natural skin grain, but the lighting is flat and lacks the depth and realism of a high-resolution photograph. The hair and eyes are well-defined and natural-looking, but the overall appearance is synthetic and lacks the natural look of a high-resolution photograph.",
+        "director_verification": "The facial parity is poor, as the skin lacks the natural texture and lighting of a high-resolution photograph.",
+        "defects": [],
+        "eye_geometry": 90,
+        "dermal_pore_acutance": 85,
+        "lip_and_expression": 80,
+        "bone_structure": 95,
+        "hair_fidelity": 90,
+        "skin_undertones": 85,
+        "body_description": "The body is well-proportioned with a natural hourglass silhouette, featuring a defined waist-to-hip ratio and soft-tissue realism.",
+        "clothing_description": "The clothing is a black mesh top with a high neckline, featuring a sheer and semi-transparent material.",
+        "pose_description": "The pose is dynamic, with the subject kneeling and leaning forward, showcasing a natural and fluid movement.",
+        "hourglass_silhouette": 90
+      },
+      "body": {
+        "body_description": "The body is well-proportioned with a natural hourglass silhouette, featuring a defined waist-to-hip ratio and soft-tissue realism.",
+        "clothing_description": "The clothing is a black mesh top with a high neckline, featuring a sheer and semi-transparent material.",
+        "pose_description": "The pose is dynamic, with the subject kneeling and leaning forward, showcasing a natural and fluid movement.",
+        "hourglass_silhouette": 90,
+        "defects": []
+      },
+      "brightness_match": false,
+      "measured_brightness": "dark"
+    },
+    {
+      "role": "rejected",
+      "slot_id": 62,
+      "rpg_tier": "F",
+      "set_id": "set_a",
+      "crop_filename": "crop_T5_Slot62_s160994787997770.png",
+      "filename": "T5_Slot62_s160994787997770.png",
+      "director_note": "",
+      "face": {
+        "brightness": "medium",
+        "skin_description": "The skin appears to be smooth with natural micro-pores and golden undertones, showing visible pores and natural skin grain. The lighting is soft, with no harsh shadows or highlights that suggest plastic or waxy skin.",
+        "hair_description": "The hair is voluminous, jet-black with 3B/3C spiral corkscrew curls, and fine interwoven electric-indigo highlights. The curls are well-defined and natural-looking.",
+        "eye_description": "The eyes are deep hazel-green almond-shaped, with soft-smudged smoky eyeliner. The eyelashes are long and well-defined.",
+        "lighting_description": "The lighting is soft and even, with natural sub-surface scattering. There are no signs of plastic or CGI appearance, and the overall effect is photorealistic.",
+        "plastic_or_waxy_skin": false,
+        "parity_assessment": "EXCELLENT",
+        "realism_assessment": "EXCELLENT",
+        "rpg_tier": "A",
+        "verdict_rationale": "The skin texture shows visible pores and natural skin grain, indicating a high level of photorealism. The hair and eyes are detailed and match the target characteristics, indicating excellent identity parity. The lighting is soft and even, without any signs of plastic or CGI appearance, further supporting the photorealistic quality.",
+        "director_verification": "N/A",
+        "defects": [],
+        "eye_geometry": 95,
+        "dermal_pore_acutance": 90,
+        "lip_and_expression": 85,
+        "bone_structure": 90,
+        "hair_fidelity": 95,
+        "skin_undertones": 85,
+        "body_description": "The subject is wearing a beige bra and panties, standing in a confident pose with one hand on the hip and the other arm bent at the elbow. The posture is natural and the clothing drape is realistic.",
+        "clothing_description": "The subject is wearing a beige bra and panties, which are well-fitted and drape naturally.",
+        "pose_description": "The subject is standing in a confident pose with one hand on the hip and the other arm bent at the elbow. The posture is natural and the clothing drape is realistic.",
+        "hourglass_silhouette": 90
+      },
+      "body": {
+        "body_description": "The subject is wearing a beige bra and panties, standing in a confident pose with one hand on the hip and the other arm bent at the elbow. The posture is natural and the clothing drape is realistic.",
+        "clothing_description": "The subject is wearing a beige bra and panties, which are well-fitted and drape naturally.",
+        "pose_description": "The subject is standing in a confident pose with one hand on the hip and the other arm bent at the elbow. The posture is natural and the clothing drape is realistic.",
+        "hourglass_silhouette": 90,
+        "defects": []
+      },
+      "brightness_match": false,
+      "measured_brightness": "dark"
+    },
+    {
+      "role": "rejected",
+      "slot_id": 50,
+      "rpg_tier": "C",
+      "set_id": "set_b",
+      "crop_filename": "crop_T5_Slot50_s160994787997762.png",
+      "filename": "T5_Slot50_s160994787997762.png",
+      "director_note": "",
+      "face": {
+        "brightness": "medium",
+        "skin_description": "The skin appears to be smooth with natural pores and a warm olive tone. There are subtle golden undertones, and the skin has a natural texture with visible pores.",
+        "hair_description": "The hair is voluminous, jet-black with 3B/3C spiral corkscrew curls and fine interwoven electric-indigo highlights.",
+        "eye_description": "The eyes are deep hazel-green almond-shaped with soft-smudged smoky eyeliner.",
+        "lighting_description": "The lighting is natural, with a soft sub-surface scattering effect, and there are no signs of plastic, porcelain doll, or CGI appearance. The light source appears to be diffused, creating a warm and inviting atmosphere.",
+        "plastic_or_waxy_skin": false,
+        "parity_assessment": "EXCELLENT",
+        "realism_assessment": "EXCELLENT",
+        "rpg_tier": "A",
+        "verdict_rationale": "The image demonstrates excellent facial and body parity, with natural pores, subtle lighting, and a warm olive skin tone. The hair and eye details are also highly accurate, matching the target character's invariants. The overall appearance is photorealistic and matches the target character's exact invariants.",
+        "director_verification": "N/A",
+        "defects": [],
+        "eye_geometry": 95,
+        "dermal_pore_acutance": 90,
+        "lip_and_expression": 90,
+        "bone_structure": 95,
+        "hair_fidelity": 90,
+        "skin_undertones": 95,
+        "body_description": "The subject is wearing black lace lingerie, lying on a red velvet surface with one arm resting on the surface and the other arm bent at the elbow. The posture is relaxed and natural.",
+        "clothing_description": "The subject is wearing black lace lingerie with thin straps and a small metal buckle. The fabric drapes naturally, and the lace details are clearly visible.",
+        "pose_description": "The subject is lying on their side with one arm resting on the surface and the other arm bent at the elbow. The posture is relaxed and natural.",
+        "hourglass_silhouette": 90
+      },
+      "body": {
+        "body_description": "The subject is wearing black lace lingerie, lying on a red velvet surface with one arm resting on the surface and the other arm bent at the elbow. The posture is relaxed and natural.",
+        "clothing_description": "The subject is wearing black lace lingerie with thin straps and a small metal buckle. The fabric drapes naturally, and the lace details are clearly visible.",
+        "pose_description": "The subject is lying on their side with one arm resting on the surface and the other arm bent at the elbow. The posture is relaxed and natural.",
+        "hourglass_silhouette": 90,
+        "defects": []
+      },
+      "brightness_match": false,
+      "measured_brightness": "dark"
+    }
+  ],
+  "model_used": "qwen2.5vl:3b (vision) + deepseek-r1-abliterated:qwen8b (synthesis)",
+  "inspected_crops": [
+    {
+      "type": "chosen",
+      "rpg_tier": "S",
+      "filename": "crop_T5_Slot53_s160994787997744.png",
+      "slot_id": 53
+    },
+    {
+      "type": "chosen",
+      "rpg_tier": "S",
+      "filename": "crop_T5_Slot64_s160994787997741.png",
+      "slot_id": 64
+    },
+    {
+      "type": "chosen",
+      "rpg_tier": "S",
+      "filename": "crop_T5_Slot61_s160994787997749.png",
+      "slot_id": 61
+    },
+    {
+      "type": "rejected",
+      "rpg_tier": "C",
+      "filename": "crop_T5_Slot55_s160994787997755.png",
+      "slot_id": 55
+    },
+    {
+      "type": "rejected",
+      "rpg_tier": "F",
+      "filename": "crop_T5_Slot62_s160994787997770.png",
+      "slot_id": 62
+    },
+    {
+      "type": "rejected",
+      "rpg_tier": "C",
+      "filename": "crop_T5_Slot50_s160994787997762.png",
+      "slot_id": 50
+    }
+  ],
+  "active_tier": "T5",
+  "director_guidance": "DIRECTOR CARD CRITIQUES:\nSlot #55 (C): poor facial parity.",
+  "rpg_leaderboard": [
+    {
+      "set_id": "set_b",
+      "set_name": "Raw Sculptor",
+      "fitness_score": 2.82,
+      "tier_counts": {
+        "S": 6,
+        "A": 6,
+        "B": 1,
+        "C": 4,
+        "F": 0
+      }
+    },
+    {
+      "set_id": "set_c",
+      "set_name": "Editorial Photolab",
+      "fitness_score": 2.56,
+      "tier_counts": {
+        "S": 5,
+        "A": 4,
+        "B": 2,
+        "C": 5,
+        "F": 0
+      }
+    },
+    {
+      "set_id": "set_a",
+      "set_name": "Analog Naturalist",
+      "fitness_score": 2.35,
+      "tier_counts": {
+        "S": 6,
+        "A": 1,
+        "B": 4,
+        "C": 5,
+        "F": 1
+      }
+    }
+  ]
+}

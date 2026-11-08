@@ -1,0 +1,39 @@
+{
+  "filename": "T1_Slot03_s71.png",
+  "crop_filename": "crop_T1_Slot03_s71.png",
+  "slot_id": 3,
+  "tier": "T1",
+  "set_id": "set_c",
+  "set_name": "Editorial Photolab",
+  "seed": 71,
+  "framing": "medium",
+  "pose": "Extreme macro photography with tight focal framing on the face. Close-up portrait resting delicate chin on curved knuckles of right hand, manicured fingers lightly framing jawline, head angled thoughtfully forward. Hyper-detailed iris with amber-gold flecks, individual eyelashes, and authentic epidermal pores",
+  "expression": "a thoughtful, captivating upward gaze with raised arched sable brow and relaxed lips",
+  "is_bare_face": true,
+  "dermal_pore_score": 440.01,
+  "rg_color_ratio": 1.38,
+  "culling_status": "PASS (10/10)",
+  "training_caption": "vespera, medium shot, Extreme macro photography with tight focal framing on the face. Close-up portrait resting delicate chin on curved knuckles of right hand, manicured fingers lightly framing jawline, head angled thoughtfully forward. Hyper-detailed iris with , individual eyelashes, and authentic epidermal pores, a thoughtful, captivating upward gaze with raised arched sable brow and relaxed lips, voluminous natural framing face, bare natural face, zero makeup, uncolored lips, wearing soft off-the-shoulder charcoal cashmere knit, minimalist clinical editorial portrait studio with neutral seamless cyclorama, soft diffused 85mm key light with subtle wrap fill and clean eye catchlights",
+  "wardrobe": "wearing soft off-the-shoulder charcoal cashmere knit",
+  "scene": "minimalist clinical editorial portrait studio with neutral seamless cyclorama",
+  "active_lora_stack": [
+    {
+      "name": "Photo_ZIT_photolab_v2.safetensors",
+      "strength_model": 0.32,
+      "strength_clip": 0.16,
+      "role": "editorial dynamic range and studio lighting",
+      "tier": "T1",
+      "set_id": "set_c",
+      "set_name": "Editorial Photolab"
+    },
+    {
+      "name": "Skin_ACS_Realism_ZIT_v0.1.safetensors",
+      "strength_model": 0.21,
+      "strength_clip": 0.1,
+      "role": "natural complexion and dermal micro-grain",
+      "tier": "T1",
+      "set_id": "set_c",
+      "set_name": "Editorial Photolab"
+    }
+  ]
+}

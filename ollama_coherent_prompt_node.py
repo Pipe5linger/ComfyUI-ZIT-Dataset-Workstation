@@ -65,10 +65,10 @@ SYSTEM_PROMPT_T2 = (
     "NO character names, NO markdown, NO preamble, NO explanation. Raw JSON only."
 )
 
-# ── Tier 2 detection ──────────────────────────────────────────────────────────
-def _is_tier2(tag: str) -> bool:
+# ── Tier 2 & Tier 5 detection ──────────────────────────────────────────────────────────
+def _is_adult_tier(tag: str) -> bool:
     t = tag.lower()
-    return any(k in t for k in ["t2_", "tier 2", "anatomy", "t2 "])
+    return any(k in t for k in ["t2_", "tier 2", "anatomy", "t2 ", "t5_", "tier 5", "explicit", "t5 "])
 
 
 def _ensure_ollama_online(timeout_sec=4.0) -> bool:
@@ -149,6 +149,8 @@ def _call_ollama(model: str, user_prompt: str, system_prompt: str, keep_loaded: 
             body = json.loads(resp.read().decode("utf-8"))
             raw_response = body.get("response", "").strip()
             if raw_response:
+                # Strip DeepSeek-R1 <think>...</think> reasoning blocks
+                raw_response = re.sub(r"<think>.*?</think>", "", raw_response, flags=re.DOTALL).strip()
                 try:
                     result = json.loads(raw_response)
                 except json.JSONDecodeError:
@@ -166,8 +168,8 @@ def _call_ollama(model: str, user_prompt: str, system_prompt: str, keep_loaded: 
 class OllamaCoherentPromptNode:
     """Single-shot Ollama generator for cohesive pose, wardrobe, and scene.
     
-    Automatically detects Tier 2 (anatomy bake) via active_tier_tag and routes
-    to an uncensored model with an explicit anatomy-focused system prompt.
+    Automatically detects Tier 2 / Tier 5 (anatomy & explicit bakes) via active_tier_tag
+    and routes to an uncensored abliterated model with an explicit anatomy-focused system prompt.
     """
 
     @classmethod
@@ -179,15 +181,15 @@ class OllamaCoherentPromptNode:
         return {
             "required": {
                 "master_seed":      ("INT",    {"default": 0, "min": 0, "max": 0xFFFFFFFFFFFFFFFF}),
-                "ollama_model":     ("STRING", {"default": "qwen2.5:7b-instruct"}),
-                "t2_uncensored_model": ("STRING", {"default": "dolphin-llama3:latest",
-                                                   "tooltip": "Uncensored model used automatically for Tier 2 anatomy bakes"}),
+                "ollama_model":     ("STRING", {"default": "hermes3:8b"}),
+                "t2_uncensored_model": ("STRING", {"default": "hermes3:8b",
+                                                   "tooltip": "Uncensored uninhibited model used automatically for Tier 2 and Tier 5 bakes"}),
                 "keep_model_loaded": ("BOOLEAN", {"default": False, 
                                                   "tooltip": "Set True to keep LLM in VRAM (-1). Eliminates SSD load times for batches. WARNING: Use smaller 1B/3B models to avoid OOM!"}),
             },
             "optional": {
                 "active_tier_tag": ("STRING", {"default": "", "forceInput": True,
-                                               "tooltip": "T2_ tag auto-routes to uncensored model"}),
+                                               "tooltip": "T2_ or T5_ tag auto-routes to uncensored model"}),
                 "pose_override":   ("STRING", {"multiline": True, "default": "", "forceInput": True,
                                                "tooltip": "Force a specific pose/action"}),
                 "wardrobe_override": ("STRING", {"multiline": True, "default": "", "forceInput": True,
@@ -206,12 +208,12 @@ class OllamaCoherentPromptNode:
             active_tier_tag: str = "", pose_override: str = "", wardrobe_override: str = "", theme_hint: str = "", **kwargs):
 
         safe_print(f"[OllamaCoherentPromptNode] Received tag: {active_tier_tag}")
-        tier2 = _is_tier2(active_tier_tag)
-        safe_print(f"[OllamaCoherentPromptNode] Is Tier 2? {tier2}")
+        is_adult = _is_adult_tier(active_tier_tag)
+        safe_print(f"[OllamaCoherentPromptNode] Is Adult Tier (T2/T5)? {is_adult}")
 
         # ── Select model and system prompt based on tier ──────────────────────
-        if tier2:
-            model_to_use  = t2_uncensored_model
+        if is_adult:
+            model_to_use  = t2_uncensored_model or "hermes3:8b"
             sys_prompt    = SYSTEM_PROMPT_T2
             fallback_wardrobe   = "nude, bare skin, no clothing"
             fallback_scene      = "intimate candlelit studio, velvet backdrop, soft diffused light"
@@ -219,9 +221,9 @@ class OllamaCoherentPromptNode:
             fallback_hair       = "undone tousled natural curls cascading loosely over shoulders"
             fallback_lip        = "natural bare rosy lips with subtle moisture"
             fallback_nail       = "natural clean sheer nude manicured nails with gloss finish"
-            safe_print(f"[OllamaCoherentPromptNode] Tier 2 detected — routing to uncensored model: {model_to_use}")
+            safe_print(f"[OllamaCoherentPromptNode] Adult tier detected — routing to uncensored model: {model_to_use}")
         else:
-            model_to_use  = ollama_model
+            model_to_use  = ollama_model or "hermes3:8b"
             sys_prompt    = SYSTEM_PROMPT
             fallback_wardrobe   = "simple black turtleneck, denim jeans, leather boots"
             fallback_scene      = "warm rainy Parisian cafe, window lighting, bokeh"

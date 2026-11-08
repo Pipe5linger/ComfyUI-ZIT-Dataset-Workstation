@@ -1,0 +1,175 @@
+"""
+Node    : ZITPromptCaptionCompilerNode
+Package : ComfyUI-Vespera-ZIT (v2.0 Core)
+Purpose : Single source of truth for dual-channel compilation:
+          1. Positive Prompt (Full Biometrics + Scene for Diffusion KSampler)
+          2. Training Caption (Strictly Dissociated .txt for ai-toolkit training)
+          Guarantees zero cosmetic or lighting burn-in by enforcing bare-face rules on T1/T2
+          and writing variable cosmetics/lighting directly into the training caption for T3/T4.
+"""
+
+import re
+from typing import Dict, Any, Tuple
+
+class ZITPromptCaptionCompilerNode:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "character_profile": ("CHARACTER_PROFILE",),
+                "slot_payload": ("MATRIX_SLOT_PAYLOAD",),
+                "output_subfolder": ("STRING", {"default": "ZIT_Phase1_Workspace", "multiline": False}),
+            },
+            "optional": {
+                "custom_prompt_suffix": ("STRING", {"default": "8k raw photograph, natural dermal texture, authentic pores", "multiline": False}),
+                "custom_negative_suffix": ("STRING", {"default": "", "multiline": False}),
+            }
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = (
+        "positive_prompt",
+        "negative_prompt",
+        "training_caption_txt",
+        "face_detailer_prompt",
+        "filename_prefix",
+        "compiler_telemetry"
+    )
+    FUNCTION = "compile_prompts"
+    CATEGORY = "Vespera Dataset Suite/v2 Core"
+
+    def _strip_invariants(self, text: str, strip_patterns: list) -> str:
+        """Strips invariant biometric traits from text using regex to prevent training caption leakage."""
+        cleaned = text
+        for pat in strip_patterns:
+            try:
+                cleaned = re.sub(pat, "", cleaned, flags=re.IGNORECASE)
+            except Exception:
+                pass
+        # Clean extra commas and spaces
+        cleaned = re.sub(r',\s*,+', ',', cleaned)
+        cleaned = re.sub(r'^\s*,\s*', '', cleaned)
+        cleaned = re.sub(r'\s*,\s*$', '', cleaned)
+        cleaned = re.sub(r'\s+', ' ', cleaned).strip()
+        return cleaned
+
+    def compile_prompts(
+        self,
+        character_profile: dict,
+        slot_payload: dict,
+        output_subfolder: str = "ZIT_Phase1_Workspace",
+        custom_prompt_suffix: str = "8k raw photograph, natural dermal texture, authentic pores",
+        custom_negative_suffix: str = ""
+    ):
+        trigger = character_profile.get("trigger_word", "vespera")
+        phase_mode = character_profile.get("phase_mode", "Phase 1: Full Biometric Injection (Foundation)")
+        is_bare = slot_payload.get("is_bare_face", False)
+        tier = slot_payload.get("tier", "T1")
+        slot_id = slot_payload.get("slot_id", 0)
+        seed = slot_payload.get("seed", 0)
+
+        # 1. Resolve Cosmetics & Hair Styling
+        if is_bare:
+            bare_cos = character_profile.get("default_bare_cosmetics", {})
+            cosmetic_prompt_chunk = f"{bare_cos.get('eyelids', 'bare natural eyelids')}, {bare_cos.get('lips', 'bare uncolored natural satin lips')}, {bare_cos.get('face_finish', 'natural matte skin finish')}"
+            cosmetic_caption_chunk = "bare natural face, zero makeup, uncolored lips"
+            hair_chunk = "voluminous natural 3B/3C spiral corkscrew curls framing face"
+        else:
+            palettes = character_profile.get("variable_cosmetic_palettes", [])
+            cos_idx = (seed + slot_id) % max(1, len(palettes))
+            cosmetic_prompt_chunk = palettes[cos_idx] if palettes else "chic smoky kohl eyeliner with satin lip"
+            cosmetic_caption_chunk = cosmetic_prompt_chunk
+
+            hair_arr = character_profile.get("variable_hair_arrangements", [])
+            h_idx = (seed + slot_id) % max(1, len(hair_arr))
+            hair_chunk = hair_arr[h_idx] if hair_arr else "textured updo with spiral tendrils"
+
+        # 2. Build Positive Diffusion Prompt (For KSampler)
+        # Phase 1: Inject full invariant biometric description to form identity without LoRA
+        # Phase 2/3: Pure trigger + light reinforcement
+        if "Phase 1" in phase_mode:
+            bio_core = character_profile.get("full_biometric_str", "")
+            pos_parts = [
+                f"{bio_core}",
+                f"{slot_payload.get('framing', '')} framing",
+                f"{slot_payload.get('pose', '')}",
+                f"with {slot_payload.get('expression', '')}",
+                hair_chunk,
+                cosmetic_prompt_chunk,
+                slot_payload.get("wardrobe", ""),
+                slot_payload.get("footwear", ""),
+                f"in {slot_payload.get('scene', '')}",
+                f"under {slot_payload.get('lighting', '')}",
+                slot_payload.get("optics", ""),
+                custom_prompt_suffix
+            ]
+        else:
+            # Phase 2 or Phase 3: LoRA is active, rely on trigger word to prevent prompt overload
+            pos_parts = [
+                f"photograph of {trigger}",
+                f"{slot_payload.get('framing', '')} shot",
+                f"{slot_payload.get('pose', '')}",
+                f"with {slot_payload.get('expression', '')}",
+                hair_chunk,
+                cosmetic_prompt_chunk,
+                slot_payload.get("wardrobe", ""),
+                slot_payload.get("footwear", ""),
+                f"in {slot_payload.get('scene', '')}",
+                f"under {slot_payload.get('lighting', '')}",
+                slot_payload.get("optics", ""),
+                custom_prompt_suffix
+            ]
+
+        positive_prompt = ", ".join([p.strip() for p in pos_parts if p and p.strip()])
+
+        # 3. Build Negative Prompt
+        neg_anchor = character_profile.get("negative_prompt_anchor", "")
+        negative_prompt = f"{neg_anchor}, {custom_negative_suffix}".strip(", ")
+
+        # 4. Build Training Caption (.txt for ai-toolkit)
+        # CRITICAL DISSOCIATION: Start strictly with trigger_word, followed by VARIABLE features only.
+        # Strips all invariant bone structure, eye color, and body measurements so the UNet isolates identity.
+        raw_variable_caption = (
+            f"{slot_payload.get('framing', '')} shot, "
+            f"{slot_payload.get('pose', '')}, "
+            f"{slot_payload.get('expression', '')}, "
+            f"{hair_chunk}, "
+            f"{cosmetic_caption_chunk}, "
+            f"{slot_payload.get('wardrobe', '')}, "
+            f"{slot_payload.get('footwear', '')}, "
+            f"{slot_payload.get('scene', '')}, "
+            f"{slot_payload.get('lighting', '')}"
+        )
+        
+        # Scrub invariant patterns
+        scrubbed_variables = self._strip_invariants(raw_variable_caption, character_profile.get("invariant_strip_regex", []))
+        training_caption_txt = f"{trigger}, {scrubbed_variables}".strip(", ")
+
+        # 5. Dedicated Face Detailer Dynamic Micro-Prompt
+        face_detailer_prompt = (
+            f"hyper-detailed photograph of {trigger}, deep-set almond hazel-green eyes with amber flecks, "
+            f"positive canthal tilt, high cheekbones, button nose, tiny beauty mark near upper-left lip, "
+            f"{cosmetic_prompt_chunk}, pristine eye focus, natural dermal pores"
+        )
+
+        # 6. Standardized Filename Prefix
+        sub = output_subfolder.strip("/\\")
+        slot_in_tier = slot_payload.get("slot_in_tier", slot_id + 1)
+        round_num = slot_payload.get("round_number", 1)
+        name_tag = f"{tier}_S{slot_in_tier:02d}_R{round_num:02d}"
+        filename_prefix = f"{sub}/{name_tag}" if sub else name_tag
+
+        telemetry = (
+            f"📝 COMPILED {name_tag} (Global #{slot_id:02d}) | Trigger: '{trigger}' | "
+            f"Positive Length: {len(positive_prompt)} chars | Caption Length: {len(training_caption_txt)} chars"
+        )
+
+        return (
+            positive_prompt,
+            negative_prompt,
+            training_caption_txt,
+            face_detailer_prompt,
+            filename_prefix,
+            telemetry
+        )
+

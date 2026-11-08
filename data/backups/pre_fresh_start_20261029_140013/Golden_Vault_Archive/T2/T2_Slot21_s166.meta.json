@@ -1,0 +1,48 @@
+{
+  "filename": "T2_Slot21_s166.png",
+  "crop_filename": "crop_T2_Slot21_s166.png",
+  "slot_id": 21,
+  "tier": "T2",
+  "set_id": "set_b",
+  "set_name": "Raw Sculptor",
+  "seed": 166,
+  "framing": "medium",
+  "pose": "Full body or medium shot capturing complete anatomical proportion. Full body horizontal shot, lying on side with legs loosely stacked, top hip pushed forward, hand tracing waist curve, 0.66 ratio clearly visible",
+  "expression": "a dreamy bedroom expression with heavy-lidded hazel eyes",
+  "is_bare_face": true,
+  "dermal_pore_score": 592.04,
+  "rg_color_ratio": 1.38,
+  "culling_status": "PASS (10/10)",
+  "training_caption": "vespera, medium shot, Full body or medium shot capturing complete anatomical proportion. Full body horizontal shot, lying on side with legs loosely stacked, top hip pushed forward, hand tracing waist curve, 0.66 ratio clearly visible, a dreamy bedroom expression with heavy-lidded hazel eyes, voluminous natural framing face, bare natural face, zero makeup, uncolored lips, sheer black micro-lace bralette with delicate high-waist silk thong, barefoot, private architectural boudoir interior with warm timber and raw concrete, dramatic chiaroscuro key lighting from single directional window, deep natural shadows",
+  "wardrobe": "sheer black micro-lace bralette with delicate high-waist silk thong",
+  "scene": "private architectural boudoir interior with warm timber and raw concrete",
+  "active_lora_stack": [
+    {
+      "name": "Body_SkinnyVoluptousSlider_v5.1.safetensors",
+      "strength_model": 0.77,
+      "strength_clip": 0.78,
+      "role": "athletic narrow waist and sculpted curves",
+      "tier": "T2",
+      "set_id": "set_b",
+      "set_name": "Raw Sculptor"
+    },
+    {
+      "name": "Realism_ZETA-RAW.safetensors",
+      "strength_model": 0.33,
+      "strength_clip": 0.16,
+      "role": "organic skin roll-off and muscle definition",
+      "tier": "T2",
+      "set_id": "set_b",
+      "set_name": "Raw Sculptor"
+    },
+    {
+      "name": "Skin_PhotorealTouch_ZIT_v1.safetensors",
+      "strength_model": 0.24,
+      "strength_clip": 0.12,
+      "role": "tactile dermal texture",
+      "tier": "T2",
+      "set_id": "set_b",
+      "set_name": "Raw Sculptor"
+    }
+  ]
+}

@@ -1,0 +1,544 @@
+{
+  "_description": "Vespera ZIT v2.0 Phase 1 Foundation Synthesis Recipes: Calibrated helper sliders for baseline anatomy and dermal texture with multi-set genetic exploration.",
+  "master_identity": {
+    "lora": "",
+    "default_strength_model": 0.0,
+    "default_strength_clip": 0.0,
+    "enabled": false,
+    "role": "Phase 1 Foundation: Identity LoRA disabled. The 50-pose matrix synthesizes the base identity images."
+  },
+  "tiers": {
+    "T1": {
+      "name": "Tier 1: Identity Anchors & Macro Facial Portraits",
+      "description": "Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.",
+      "active_set": "set_b",
+      "sets": {
+        "set_a": {
+          "name": "Analog Naturalist",
+          "loras": [
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.5,
+              "strength_clip": 0.25,
+              "enabled": true,
+              "role": "Improve skin texture and avoid plastic appearance"
+            },
+            {
+              "lora": "Detailer-Eye_MicroDetail.safetensors",
+              "strength_model": 0.05,
+              "strength_clip": 0.03,
+              "enabled": true,
+              "role": "The current eyeliner LoRA produces a sharp, defined look that may not align with the desired natural makeup appearance. Swapping to the EyeDetail_Z_Turbo LoRA will produce a softer, more subtle eyeliner effect that better suits the target appearance."
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Raw Sculptor",
+          "loras": [
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
+              "enabled": true,
+              "role": "Skin"
+            },
+            {
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "swap for more natural skin tone and lighting"
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Editorial Photolab",
+          "loras": [
+            {
+              "lora": "Experimental-Another_Earth.safetensors",
+              "strength_model": 0.05,
+              "strength_clip": 0.03,
+              "enabled": true,
+              "role": "Experimental"
+            },
+            {
+              "lora": "Experimental-50s_Noir.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "substitute"
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Skin-AntiPlastic_Analog.safetensors",
+          "strength_model": 0.3,
+          "strength_clip": 0.15,
+          "enabled": true,
+          "role": "Skin"
+        },
+        {
+          "lora": "Realism-Kodak_Portra.safetensors",
+          "strength_model": 0.25,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "swap for more natural skin tone and lighting"
+        }
+      ]
+    },
+    "T2": {
+      "name": "Tier 2: Raw Anatomy, Torso & Proportions",
+      "description": "Mid-shots and cowboy framing: Voluptuous hourglass silhouette, natural waist-to-hip ratio, and soft skin roll-off.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Analog Naturalist",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.05,
+              "strength_clip": 0.03,
+              "enabled": true,
+              "role": "voluptuous feminine hourglass waist-hip curves"
+            },
+            {
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.95,
+              "strength_clip": 0.47,
+              "enabled": true,
+              "role": "calibrated waist cinching and bust-hip volume balance"
+            },
+            {
+              "lora": "Detailer-Fine_Details.safetensors",
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
+              "enabled": true,
+              "role": "Enhance hair and eye details while maintaining the natural look of the Analog Naturalist set."
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Raw Sculptor",
+          "loras": [
+            {
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.85,
+              "strength_clip": 0.42,
+              "enabled": true,
+              "role": "athletic narrow waist and sculpted curves"
+            },
+            {
+              "lora": "Realism-Instapic_Natural.safetensors",
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
+              "enabled": true,
+              "role": "Improve skin texture and lighting while maintaining the raw and natural look of the Raw Sculptor set."
+            },
+            {
+              "lora": "Detailer-Eye_MicroDetail.safetensors",
+              "strength_model": 0.2,
+              "strength_clip": 0.1,
+              "enabled": true,
+              "role": "exploratory detailer stack per director guidance"
+            },
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.05,
+              "strength_clip": 0.03,
+              "role": "injected per director slider command: age slider"
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Editorial Photolab",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.05,
+              "strength_clip": 0.03,
+              "enabled": true,
+              "role": "hourglass silhouette contouring"
+            },
+            {
+              "lora": "Lighting-Dark_Atmospheric.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "Adjust lighting to create a soft, natural lighting that complements the subject's natural beauty."
+            },
+            {
+              "lora": "Detailer-Smoky_Eyeliner.safetensors",
+              "strength_model": 0.2,
+              "strength_clip": 0.1,
+              "enabled": true,
+              "role": "Avoid overly saturated colors and heavy makeup while maintaining the editorial photolab aesthetic."
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Body-Age_Slider.safetensors",
+          "strength_model": 0.05,
+          "strength_clip": 0.03,
+          "enabled": true,
+          "role": "voluptuous feminine hourglass waist-hip curves"
+        },
+        {
+          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+          "strength_model": 0.95,
+          "strength_clip": 0.47,
+          "enabled": true,
+          "role": "calibrated waist cinching and bust-hip volume balance"
+        },
+        {
+          "lora": "Detailer-Fine_Details.safetensors",
+          "strength_model": 0.3,
+          "strength_clip": 0.15,
+          "enabled": true,
+          "role": "Enhance hair and eye details while maintaining the natural look of the Analog Naturalist set."
+        }
+      ]
+    },
+    "T3": {
+      "name": "Tier 3: Wardrobe Agnosticism & Editorial Styling",
+      "description": "Varied outfits, jackets, and textiles: Clean drape, fabric acutance, avoiding clothing burn-in into identity.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Analog Naturalist",
+          "loras": [
+            {
+              "lora": "Body-Thick_Fit.safetensors",
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
+              "enabled": true,
+              "role": "Maintain body proportions while adding thickness and realism."
+            },
+            {
+              "lora": "Detailer-Eye_MicroDetail.safetensors",
+              "strength_model": 0.27,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "Improve eye makeup and reduce smokiness while maintaining natural skin texture and lighting."
+            },
+            {
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.27,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "Maintain natural skin texture and subtle highlights while refining overall lighting and shadows."
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Raw Sculptor",
+          "loras": [
+            {
+              "lora": "Body-Thick_Fit.safetensors",
+              "strength_model": 0.18,
+              "strength_clip": 0.09,
+              "enabled": true,
+              "role": "Maintain body proportions while adding thickness and realism."
+            },
+            {
+              "lora": "Realism-Dermal_Subtle.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory realism stack per director guidance"
+            },
+            {
+              "lora": "Body-Hourglass_Figure.safetensors",
+              "strength_model": 0.18,
+              "strength_clip": 0.09,
+              "enabled": true,
+              "role": "Reduce the exaggerated hourglass silhouette to align with the natural proportions of the other sets."
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Editorial Photolab",
+          "loras": [
+            {
+              "lora": "Body-Thick_Fit.safetensors",
+              "strength_model": 0.2,
+              "strength_clip": 0.1,
+              "enabled": true,
+              "role": "Maintain body proportions while adding thickness and realism."
+            },
+            {
+              "lora": "Lighting-Low_Key_Moody.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "Achieve a more subtle and soft lighting effect"
+            },
+            {
+              "lora": "Photo-Editorial_Photolab.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "Increase the weight of the Editorial Photolab set to enhance the moody, low-key atmosphere and reduce the oversaturated colors."
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Body-Thick_Fit.safetensors",
+          "strength_model": 0.3,
+          "strength_clip": 0.15,
+          "enabled": true,
+          "role": "Maintain body proportions while adding thickness and realism."
+        },
+        {
+          "lora": "Detailer-Eye_MicroDetail.safetensors",
+          "strength_model": 0.27,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "Improve eye makeup and reduce smokiness while maintaining natural skin texture and lighting."
+        },
+        {
+          "lora": "Realism-Kodak_Portra.safetensors",
+          "strength_model": 0.27,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "Maintain natural skin texture and subtle highlights while refining overall lighting and shadows."
+        }
+      ]
+    },
+    "T4": {
+      "name": "Tier 4: 3D Spatial Awareness & Dynamic Movement",
+      "description": "Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Analog Naturalist",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
+              "enabled": true,
+              "role": "Youthful appearance"
+            },
+            {
+              "lora": "Detailer-Detail_Daemon.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory detailer stack per director guidance"
+            },
+            {
+              "lora": "Experimental-Daniel_Hahn_Style.safetensors",
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
+              "enabled": true,
+              "role": "experimental"
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Raw Sculptor",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "Swap to improve the hourglass silhouette and maintain the natural proportions of the character."
+            },
+            {
+              "lora": "Realism-Dermal_Subtle.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory realism stack per director guidance"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "Eliminate waxy skin appearance and create a more natural skin texture."
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Editorial Photolab",
+          "loras": [
+            {
+              "lora": "Lighting-Aurora_Glow.safetensors",
+              "strength_model": 0.18,
+              "strength_clip": 0.09,
+              "enabled": true,
+              "role": "exploratory lighting stack per director guidance"
+            },
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "Swap to address the facial parity issues and ensure a more youthful appearance."
+            },
+            {
+              "lora": "Lighting-Low_Key_Moody.safetensors",
+              "strength_model": 0.2,
+              "strength_clip": 0.1,
+              "enabled": true,
+              "role": "Adjust lighting to create a more even and natural look."
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Body-Age_Slider.safetensors",
+          "strength_model": 0.3,
+          "strength_clip": 0.15,
+          "enabled": true,
+          "role": "Youthful appearance"
+        },
+        {
+          "lora": "Detailer-Detail_Daemon.safetensors",
+          "strength_model": 0.24,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "exploratory detailer stack per director guidance"
+        },
+        {
+          "lora": "Experimental-Daniel_Hahn_Style.safetensors",
+          "strength_model": 0.3,
+          "strength_clip": 0.15,
+          "enabled": true,
+          "role": "experimental"
+        }
+      ]
+    },
+    "T5": {
+      "name": "Tier 5: Explicit After-Hours, Haute Bondage & Uninhibited Poses",
+      "description": "Explicit after-hours tier: anatomy fidelity, harness/restraint wardrobe, low-key cinematic rigs, intact identity and natural dermal texture.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Analog Naturalist",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "voluptuous feminine hourglass waist-hip curves"
+            },
+            {
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.75,
+              "enabled": true,
+              "role": "calibrated waist cinching and bust-hip volume balance"
+            },
+            {
+              "lora": "Detailer-Detail_Daemon.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory detailer stack per director guidance"
+            },
+            {
+              "lora": "Experimental-Famegrid_Spice.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory experimental stack per director guidance"
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Raw Sculptor",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "Character Identity"
+            },
+            {
+              "lora": "Realism-Jibs_Natural.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory realism stack per director guidance"
+            },
+            {
+              "lora": "Detailer-Eye_MicroDetail.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory detailer stack per director guidance"
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Editorial Photolab",
+          "loras": [
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "hourglass silhouette contouring"
+            },
+            {
+              "lora": "Lighting-Aurora_Glow.safetensors",
+              "strength_model": 0.25,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory lighting stack per director guidance"
+            },
+            {
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.24,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "exploratory realism stack per director guidance"
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Body-Age_Slider.safetensors",
+          "strength_model": 0.25,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "voluptuous feminine hourglass waist-hip curves"
+        },
+        {
+          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+          "strength_model": 0.75,
+          "strength_clip": 0.75,
+          "enabled": true,
+          "role": "calibrated waist cinching and bust-hip volume balance"
+        },
+        {
+          "lora": "Detailer-Detail_Daemon.safetensors",
+          "strength_model": 0.24,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "exploratory detailer stack per director guidance"
+        },
+        {
+          "lora": "Experimental-Famegrid_Spice.safetensors",
+          "strength_model": 0.24,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "exploratory experimental stack per director guidance"
+        }
+      ]
+    }
+  }
+}
