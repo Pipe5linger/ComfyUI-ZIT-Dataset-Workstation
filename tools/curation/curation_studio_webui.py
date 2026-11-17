@@ -417,7 +417,7 @@ def rate_render(body: dict = Body(...)):
         except Exception:
             pass
 
-    # Auto-lock S-Tier champions for Golden Vault; auto-unlock C/F defect candidates
+    # Auto-lock ONLY S-Tier champions; auto-unlock C/F defect candidates; A/B remain manual-lock only
     auto_lock_val = 1 if rpg_tier == "S" else 0 if rpg_tier in ("C", "F") else None
 
     conn = get_db()
@@ -655,12 +655,40 @@ def crown_slot(body: dict = Body(...)) -> dict:
     return {"status": "crowned", "winner": filename, "skipped": skipped_list}
 
 
+_ZIT_COMPAT_CACHE: Dict[str, tuple] = {}
+
+
+def _is_zit_compatible_lora(lora_path: Path) -> bool:
+    """Checks safetensors header keys to ensure a LoRA targets ZIT/Lumina2 (diffusion_model/layers_/noise_refiner)
+    rather than FLUX (single_blocks/double_blocks) or SDXL."""
+    try:
+        mtime = lora_path.stat().st_mtime
+        key = str(lora_path)
+        cached = _ZIT_COMPAT_CACHE.get(key)
+        if cached and cached[0] == mtime:
+            return cached[1]
+        import struct
+        with open(lora_path, "rb") as f:
+            header_len = struct.unpack("<Q", f.read(8))[0]
+            header = json.loads(f.read(header_len).decode("utf-8"))
+        is_zit = any(
+            ("diffusion_model" in k or "layers_" in k or "noise_refiner" in k)
+            for k in header.keys() if k != "__metadata__"
+        )
+        _ZIT_COMPAT_CACHE[key] = (mtime, is_zit)
+        return is_zit
+    except Exception:
+        return True
+
+
 def get_tagged_lora_catalog() -> dict:
-    """Scans the ComfyUI models/loras folder and groups available LoRAs by category prefix."""
+    """Scans the ComfyUI models/loras folder and groups ZIT-compatible LoRAs by category prefix."""
     catalog = {}
     if not COMFY_LORAS_DIR.exists():
         return catalog
     for f in COMFY_LORAS_DIR.glob("*.safetensors"):
+        if not _is_zit_compatible_lora(f):
+            continue
         name = f.name
         match = re.match(r"^([A-Za-z0-9]+)[_-]", name)
         category = match.group(1) if match else "Other"
@@ -784,8 +812,12 @@ def parse_guidance_intent(notes: str) -> dict:
     return {"categories": cats, "fresh": bool(GUIDANCE_FRESH_WORDS.search(joined)), "banned_loras": banned}
 
 
-def deduplicate_lora_stack(loras: list) -> list:
-    """Ensures each LoRA file appears at most once in a stack.
+MAX_HELPER_LORAS = 4  # 1 baseline character LoRA (master_identity) + max 4 helper LoRAs = 5 max total
+MAX_BATCH_PER_ROUND = 30  # Hard cap: no more than 30 renders per round regardless of tier
+
+
+def deduplicate_lora_stack(loras: list, max_loras: int = MAX_HELPER_LORAS) -> list:
+    """Ensures each LoRA file appears at most once in a stack and enforces the helper LoRA hard cap.
     If duplicates exist, merges or keeps the latest/highest weight entry."""
     seen = {}
     deduped = []
@@ -800,7 +832,7 @@ def deduplicate_lora_stack(loras: list) -> list:
         else:
             seen[name] = entry
             deduped.append(entry)
-    return deduped
+    return deduped[:max_loras]
 
 def match_lora_name(target: str, lora_filename: str) -> bool:
     """Robust token-aware matcher for LoRA names and target keywords."""
@@ -955,7 +987,7 @@ def parse_and_apply_director_guidance(notes: str, tier_def: dict, loras_list: li
         chosen = cands[0]
         entry = {"lora": chosen, "strength_model": 0.24, "strength_clip": 0.12, "enabled": True,
                  "role": f"exploratory {cat_name.lower()} stack per director guidance"}
-        if len(updated_loras) < 3:
+        if len(updated_loras) < MAX_HELPER_LORAS:
             updated_loras.append(entry)
         else:
             idx = _replaceable_index()
@@ -974,7 +1006,7 @@ def parse_and_apply_director_guidance(notes: str, tier_def: dict, loras_list: li
         if found and found not in exclude_pool and found not in {e.get("lora") for e in updated_loras}:
             entry = {"lora": found, "strength_model": 0.25, "strength_clip": 0.12, "enabled": True,
                      "role": f"injected per director request: {dm}"}
-            if len(updated_loras) < 3:
+            if len(updated_loras) < MAX_HELPER_LORAS:
                 updated_loras.append(entry)
             else:
                 idx = _replaceable_index()
@@ -1076,46 +1108,50 @@ TIER_SWEEP_MODES = {
     "T2": "🔥 Tier 2: Raw Anatomy & Boudoir (Slots 15-24, 10 Poses)",
     "T3": "👗 Tier 3: Wardrobe Agnosticism (Slots 25-39, 15 Poses)",
     "T4": "🌐 Tier 4: 3D Spatial Awareness (Slots 40-49, 10 Poses)",
-    "T5": "\u26d3\ufe0f Tier 5: Explicit After-Hours (Slots 50-64, 15 Poses x 10 Archetypes)",
+    "T5": "📸 Tier 5: Candid Lifestyle & Micro-Expressions (Slots 50-64, 15 Poses)",
 }
 
 
 API_PROMPT_TEMPLATE_PATH = BASE_DIR / "data" / "phase1_api_prompt_template.json"
+API_PROMPT_TEMPLATE_FACEDETAILER_PATH = BASE_DIR / "data" / "phase1_api_prompt_template_facedetailer.json"
 
 
 def trigger_comfy_auto_queue(
-    batch_count: int = 50,
+    batch_count: int = 30,
     updated_recipe: dict = None,
     active_tier: str = "T1",
-    targeted_slots: Optional[List[int]] = None
+    targeted_slots: Optional[List[int]] = None,
+    workflow_mode: str = "standard",
 ) -> str:
-    """Fetches last prompt from ComfyUI history (or fallback template), updates recipe & tier, and queues batch_count prompts sequentially."""
+    """Fetches selected workflow template (or ComfyUI history fallback), updates recipe & tier, and queues batch_count prompts sequentially."""
+    batch_count = max(1, min(MAX_BATCH_PER_ROUND, int(batch_count)))
+    mode = str(workflow_mode or "standard").strip().lower()
+    tpl_path = API_PROMPT_TEMPLATE_FACEDETAILER_PATH if mode == "facedetailer" else API_PROMPT_TEMPLATE_PATH
     try:
         base_prompt_graph = None
-        try:
-            req_hist = urllib.request.Request(f"{COMFY_URL}/history", headers={"User-Agent": "VesperaCurationStudio"})
-            with urllib.request.urlopen(req_hist, timeout=3.0) as resp:
-                hist = json.loads(resp.read().decode("utf-8"))
-            if hist:
-                for pid in reversed(list(hist.keys())):
-                    p_item = hist[pid].get("prompt")
-                    if p_item and len(p_item) >= 3 and isinstance(p_item[2], dict):
-                        cand = p_item[2]
-                        if any(n.get("class_type") == "ZITMatrixSequencerNode" for n in cand.values()):
-                            base_prompt_graph = copy.deepcopy(cand)
-                            try:
-                                API_PROMPT_TEMPLATE_PATH.write_text(json.dumps(base_prompt_graph, indent=2), encoding="utf-8")
-                            except Exception:
-                                pass
-                            break
-        except Exception:
-            pass
+        if tpl_path.exists():
+            try:
+                base_prompt_graph = json.loads(tpl_path.read_text(encoding="utf-8"))
+            except Exception:
+                base_prompt_graph = None
+        if not base_prompt_graph:
+            try:
+                req_hist = urllib.request.Request(f"{COMFY_URL}/history", headers={"User-Agent": "VesperaCurationStudio"})
+                with urllib.request.urlopen(req_hist, timeout=3.0) as resp:
+                    hist = json.loads(resp.read().decode("utf-8"))
+                if hist:
+                    for pid in reversed(list(hist.keys())):
+                        p_item = hist[pid].get("prompt")
+                        if p_item and len(p_item) >= 3 and isinstance(p_item[2], dict):
+                            cand = p_item[2]
+                            if any(n.get("class_type") == "ZITMatrixSequencerNode" for n in cand.values()):
+                                base_prompt_graph = copy.deepcopy(cand)
+                                break
+            except Exception:
+                pass
 
         if not base_prompt_graph:
-            if API_PROMPT_TEMPLATE_PATH.exists():
-                base_prompt_graph = json.loads(API_PROMPT_TEMPLATE_PATH.read_text(encoding="utf-8"))
-            else:
-                return "Auto-queue failed: No previous prompt in ComfyUI history and no fallback template found."
+            return "Auto-queue failed: No workflow template or previous prompt in ComfyUI history found."
 
         if updated_recipe:
             recipe_str = json.dumps(updated_recipe)
@@ -1131,8 +1167,12 @@ def trigger_comfy_auto_queue(
             if ctype == "ZITMatrixSequencerNode" and "sweep_mode" in inputs:
                 if active_tier in tier_mode_map:
                     inputs["sweep_mode"] = tier_mode_map[active_tier]
-            if ctype == "ZITHyperLoRALoader" and "tier_override" in inputs:
-                inputs["tier_override"] = "Auto (From Tag)"
+            if ctype == "ZITHyperLoRALoader":
+                inputs["weight_jitter_bracket"] = 0.0
+                if "tier_override" in inputs:
+                    inputs["tier_override"] = "Auto (From Tag)"
+                if "set_exploration_mode" in inputs:
+                    inputs["set_exploration_mode"] = "Auto-Cycle Sets (Modulo Seed)"
 
         seed_nodes = []
         current_base_seed = 0
@@ -1148,6 +1188,10 @@ def trigger_comfy_auto_queue(
             if ctype == "PrimitiveNode" and "value" in inputs and isinstance(inputs["value"], int):
                 seed_nodes.append((nid, "value"))
                 current_base_seed = max(current_base_seed, inputs["value"])
+
+        # Guard against wild 14-digit random seeds: clamp base seeds to sequential reproducible ranges
+        if current_base_seed > 100000:
+            current_base_seed = current_base_seed % 1000 + 1000
 
         start_seed = current_base_seed + 1
         queued_count = 0
@@ -1204,7 +1248,11 @@ def evaluate_with_vision_llm(
     leaderboard_text: str = "",
     progress_cb: Optional[Any] = None,
     banned_loras: Optional[set] = None,
-    preferred_text_model: Optional[str] = None
+    preferred_text_model: Optional[str] = None,
+    middle_items: Optional[list] = None,
+    pinned_loras: Optional[set] = None,
+    mutation_mode: str = "balanced",
+    phase1_mode: bool = True
 ) -> dict:
     """Grounded two-stage evaluation (canary -> per-image analysis -> validated synthesis).
     See vision_synthesis.py. Raises RuntimeError if the model cannot be shown to see the images."""
@@ -1228,8 +1276,9 @@ def evaluate_with_vision_llm(
             catalog[cat] = [n for n in names if n not in banned_loras]
 
     dossier = vision_synthesis.run_synthesis(
-        items_top=top_items[:3],
-        items_bottom=bottom_items[:3],
+        items_top=top_items,
+        items_middle=middle_items or [],
+        items_bottom=bottom_items,
         director_guidance=director_guidance or "",
         tier_def=tier_def,
         active_tier=active_tier,
@@ -1241,6 +1290,10 @@ def evaluate_with_vision_llm(
         crops_dir=CROPS_DIR,
         vault_crops_dir=GOLDEN_ANCHOR_DIR / active_tier / "crops",
         workspace_dir=WORKSPACE_DIR,
+        pinned_loras=pinned_loras,
+        banned_loras=banned_loras,
+        mutation_mode=mutation_mode,
+        phase1_mode=phase1_mode,
         progress_cb=progress_cb,
     )
     dossier["inspected_crops"] = [
@@ -1265,14 +1318,18 @@ def synthesize_recipe(body: dict = Body(default={})):
     guidance_notes = body.get("guidance_notes", "")
     effective_guidance = guidance_notes.strip()
     auto_queue = body.get("auto_queue", True)
-    batch_count = int(body.get("batch_count", 50))
+    batch_count = max(1, min(MAX_BATCH_PER_ROUND, int(body.get("batch_count", 30))))
     active_tier = body.get("active_tier", "T1")
     mutation_mode = body.get("mutation_mode", "balanced")      # micro | balanced | wild
     lora_pins = body.get("lora_pins", {}) or {}                # {"file.safetensors": "pin"|"ban"}
     pinned_lora_names = {k for k, v in lora_pins.items() if v == "pin"}
     banned_lora_names = {k for k, v in lora_pins.items() if v == "ban"}
     inject_loras = body.get("inject_loras", []) or []          # ["file.safetensors", ...]
-    target_slots_override = [int(s) for s in (body.get("target_slots") or [])]
+    raw_target_slots = [int(s) for s in (body.get("target_slots") or []) if str(s).isdigit()]
+    valid_tier_slots = set(TIER_SLOT_BLUEPRINTS.get(active_tier, {}).get("slots", []))
+    target_slots_override = [s for s in raw_target_slots if not valid_tier_slots or s in valid_tier_slots]
+    if raw_target_slots and not target_slots_override:
+        synth_log(f"IGNORED OUT-OF-TIER SLOTS {raw_target_slots} for {active_tier} (valid={sorted(valid_tier_slots)})")
     preferred_text_model = body.get("text_model") or body.get("preferred_text_model")
     pinned_snapshot = {}   # filled below
 
@@ -1301,7 +1358,20 @@ def synthesize_recipe(body: dict = Body(default={})):
     # Gather workspace renders and match their assigned RPG tier
     meta_files = list(WORKSPACE_DIR.glob(f"{active_tier}_Slot*.meta.json"))
     if not meta_files:
-        meta_files = list(WORKSPACE_DIR.glob("*.meta.json"))
+        all_metas = list(WORKSPACE_DIR.glob("*.meta.json"))
+        # If requested tier has zero files on disk, auto-detect active tier present in workspace
+        present_tiers = []
+        for mf in all_metas:
+            try:
+                tk = norm_tier(json.loads(mf.read_text(encoding="utf-8")).get("tier", ""))
+                if tk and tk not in present_tiers:
+                    present_tiers.append(tk)
+            except Exception:
+                pass
+        if active_tier not in present_tiers and len(present_tiers) == 1:
+            active_tier = present_tiers[0]
+            tier_def = base_recipe.get("tiers", {}).get(active_tier, {})
+        meta_files = all_metas
 
     if not meta_files:
         # If no workspace renders exist on disk, allow auto-queuing next batch without blocking
@@ -1311,7 +1381,8 @@ def synthesize_recipe(body: dict = Body(default={})):
                 batch_count=batch_count,
                 updated_recipe=base_recipe,
                 active_tier=active_tier,
-                targeted_slots=target_slots_override if target_slots_override else None
+                targeted_slots=target_slots_override if target_slots_override else None,
+                workflow_mode=str(body.get("workflow_mode") or "standard"),
             )
         return {
             "status": "success",
@@ -1370,7 +1441,8 @@ def synthesize_recipe(body: dict = Body(default={})):
                 batch_count=batch_count,
                 updated_recipe=base_recipe,
                 active_tier=active_tier,
-                targeted_slots=target_slots_override if target_slots_override else None
+                targeted_slots=target_slots_override if target_slots_override else None,
+                workflow_mode=str(body.get("workflow_mode") or "standard"),
             )
         return {
             "status": "success",
@@ -1398,16 +1470,28 @@ def synthesize_recipe(body: dict = Body(default={})):
 
     effective_guidance = "\n\n".join(guidance_sections).strip()
 
-    # Seamless fallback: if user hasn't explicitly flagged top/bottom, use available workspace items without blocking.
-    # Cards with director notes are ALWAYS prioritized in bottom_candidates for visual inspection and correction!
+    # Partition ALL explicitly rated or director-noted cards into 3 buckets:
+    # - top_candidates (chosen): S, A, or locked
+    # - middle_candidates (middle): B-tier, or unrated cards carrying a director note
+    # - bottom_candidates (rejected): C or F
     top_candidates = [it for it in all_workspace_items if it["rpg_tier"] in ["S", "A"] or it["is_locked"]]
-    bottom_candidates = [it for it in all_workspace_items if it["rpg_tier"] in ["C", "F"] or (it.get("director_note") and it["rpg_tier"] not in ["S", "A"] and not it.get("is_locked"))]
+    middle_candidates = [
+        it for it in all_workspace_items
+        if not it["is_locked"] and (
+            it["rpg_tier"] == "B" or (it["rpg_tier"] == "" and bool((it.get("director_note") or "").strip()))
+        )
+    ]
+    bottom_candidates = [
+        it for it in all_workspace_items
+        if not it["is_locked"] and it["rpg_tier"] in ["C", "F"]
+    ]
 
-    if not top_candidates:
-        top_candidates = sorted(all_workspace_items, key=lambda x: (not bool(x.get("director_note")), -x["dermal_pore_score"]))[:3]
-
-    if not bottom_candidates:
-        bottom_candidates = sorted(all_workspace_items, key=lambda x: (not bool(x.get("director_note")), x["dermal_pore_score"]))[:3]
+    # Only if 0 cards are rated or noted across the entire batch, fall back to top 3 + bottom 3 by OpenCV dermal_pore_score.
+    if not top_candidates and not middle_candidates and not bottom_candidates:
+        top_candidates = sorted(all_workspace_items, key=lambda x: -x["dermal_pore_score"])[:3]
+        top_fnames = {it["filename"] for it in top_candidates}
+        remaining = [it for it in all_workspace_items if it["filename"] not in top_fnames]
+        bottom_candidates = sorted(remaining, key=lambda x: x["dermal_pore_score"])[:3]
 
     # Calculate Stack Fitness Leaderboard
     tier_weights = {"S": 4.0, "A": 3.0, "B": 2.0, "C": 1.0, "F": 0.0}
@@ -1431,23 +1515,26 @@ def synthesize_recipe(body: dict = Body(default={})):
             "set_id": sid,
             "set_name": sinfo["name"],
             "fitness_score": avg_s,
-            "tier_counts": t_counts
+            "tier_counts": t_counts,
+            "total_rated": sum(t_counts.values()),
         })
     leaderboard_text = "\n".join(leaderboard_lines)
 
-    # Extreme contrast sampling with director note prioritization:
-    # Candidates with director notes are prioritized first so user critiques are always evaluated!
-    top_items = sorted(top_candidates, key=lambda x: (not bool(x.get("director_note")), x["rpg_tier"] != "S", -x["dermal_pore_score"]))[:3]
-    bottom_items = sorted(bottom_candidates, key=lambda x: (not bool(x.get("director_note")), x["rpg_tier"] != "F", x["dermal_pore_score"]))[:3]
+    # Order ALL rated/noted candidates with director-noted cards prioritized first (no [:3] cap).
+    top_items = sorted(top_candidates, key=lambda x: (not bool(x.get("director_note")), x["rpg_tier"] != "S", -x["dermal_pore_score"]))
+    middle_items = sorted(middle_candidates, key=lambda x: (not bool(x.get("director_note")), -x["dermal_pore_score"]))
+    bottom_items = sorted(bottom_candidates, key=lambda x: (not bool(x.get("director_note")), x["rpg_tier"] != "F", x["dermal_pore_score"]))
 
     # 1. Run Multimodal Pairwise Contrastive Vision Evaluation with Tier Leaderboard
     try:
-        set_synth_stage(f"Synthesizing {active_tier} (Evaluating Candidates)")
+        set_synth_stage(f"Synthesizing {active_tier} (Evaluating {len(top_items) + len(middle_items) + len(bottom_items)} Candidates)")
         try:
+            phase1_active = not bool(base_recipe.get("master_identity", {}).get("enabled", False))
             dossier = evaluate_with_vision_llm(
                 top_items, bottom_items, effective_guidance, tier_def, active_tier,
                 leaderboard_text, progress_cb=set_synth_stage, banned_loras=banned_lora_names,
-                preferred_text_model=preferred_text_model
+                preferred_text_model=preferred_text_model, middle_items=middle_items,
+                pinned_loras=pinned_lora_names, mutation_mode=mutation_mode, phase1_mode=phase1_active
             )
             dossier["rpg_leaderboard"] = leaderboard_entries
         except Exception as e:
@@ -1480,37 +1567,57 @@ def synthesize_recipe(body: dict = Body(default={})):
             lines = [line.strip() for line in effective_guidance.split("\n") if line.strip()]
             for line in lines:
                 ll = line.lower()
-                if "like:" in ll or "love:" in ll:
-                    clean_txt = re.sub(r"^(?:like|love)s?:\s*", "", line, flags=re.I).strip()
-                    if clean_txt and clean_txt not in char_sheet.setdefault("director_likes", []):
-                        char_sheet["director_likes"].append(clean_txt)
-                elif "dislike:" in ll or "hate:" in ll or "avoid:" in ll or "don't like" in ll or "dont like" in ll:
-                    clean_txt = re.sub(r"^(?:dislike|hate|avoid|don'?t like)s?:\s*", "", line, flags=re.I).strip()
-                    if clean_txt and clean_txt not in char_sheet.setdefault("director_dislikes", []):
+                if ll.startswith("director card critiques:") or re.match(r"^slot\s*#?\d+", ll):
+                    continue
+                if re.match(r"^(?:dislike|hate|avoid|don'?t\s+like)s?\s*:", ll):
+                    clean_txt = re.sub(r"^(?:dislike|hate|avoid|don'?t\s+like)s?\s*:\s*", "", line, flags=re.I).strip()
+                    existing_dis = {x.lower() for x in char_sheet.setdefault("director_dislikes", [])}
+                    if clean_txt and clean_txt.lower() not in existing_dis:
                         char_sheet["director_dislikes"].append(clean_txt)
-                elif "want:" in ll or "directive:" in ll or "need:" in ll:
-                    clean_txt = re.sub(r"^(?:want|directive|need)s?:\s*", "", line, flags=re.I).strip()
-                    if clean_txt and clean_txt not in char_sheet.setdefault("active_aesthetic_directives", []):
+                elif re.match(r"^(?:like|love)s?\s*:", ll):
+                    clean_txt = re.sub(r"^(?:like|love)s?\s*:\s*", "", line, flags=re.I).strip()
+                    existing_likes = {x.lower() for x in char_sheet.setdefault("director_likes", [])}
+                    if clean_txt and clean_txt.lower() not in existing_likes:
+                        char_sheet["director_likes"].append(clean_txt)
+                elif re.match(r"^(?:want|directive|need)s?\s*:", ll):
+                    clean_txt = re.sub(r"^(?:want|directive|need)s?\s*:\s*", "", line, flags=re.I).strip()
+                    existing_dir = {x.lower() for x in char_sheet.setdefault("active_aesthetic_directives", [])}
+                    if clean_txt and clean_txt.lower() not in existing_dir:
                         char_sheet["active_aesthetic_directives"].append(clean_txt)
-                else:
-                    if line not in char_sheet.setdefault("active_aesthetic_directives", []):
+                elif len(line) <= 100:
+                    existing_dir = {x.lower() for x in char_sheet.setdefault("active_aesthetic_directives", [])}
+                    if line.lower() not in existing_dir:
                         char_sheet["active_aesthetic_directives"].append(line)
 
         prompt_muts = dossier.get("prompt_mutations", {})
         if prompt_muts:
             for pos in prompt_muts.get("positive_additions", []):
-                if pos and pos not in char_sheet.setdefault("active_aesthetic_directives", []):
-                    char_sheet["active_aesthetic_directives"].append(pos)
+                pos_c = str(pos or "").strip()
+                existing_dir = {x.lower() for x in char_sheet.setdefault("active_aesthetic_directives", [])}
+                if pos_c and len(pos_c) <= 60 and pos_c.lower() not in existing_dir:
+                    char_sheet["active_aesthetic_directives"].append(pos_c)
+            neg_tags = [t.strip() for t in (char_sheet.get("negative_prompt_anchor", "") or "").split(",") if t.strip()]
+            seen_neg = {t.lower() for t in neg_tags}
             for neg in prompt_muts.get("negative_additions", []):
-                if neg:
-                    cur_neg = char_sheet.get("negative_prompt_anchor", "")
-                    if neg.lower() not in cur_neg.lower():
-                        char_sheet["negative_prompt_anchor"] = f"{cur_neg}, {neg}".strip(", ")
+                if vision_synthesis._is_valid_negative_tag(neg):
+                    n_clean = neg.strip()
+                    if n_clean.lower() not in seen_neg:
+                        neg_tags.append(n_clean)
+                        seen_neg.add(n_clean.lower())
+            if len(neg_tags) > 45:
+                neg_tags = neg_tags[:25] + neg_tags[-20:]
+            char_sheet["negative_prompt_anchor"] = ", ".join(neg_tags)
+
+        if len(char_sheet.get("active_aesthetic_directives", [])) > 40:
+            char_sheet["active_aesthetic_directives"] = char_sheet["active_aesthetic_directives"][-40:]
 
         char_sheet["calibrated_biometric_anchors"] = dossier.get("biometric_scores", {})
         try:
             with open(EVOLVED_CHAR_PATH, "w", encoding="utf-8") as f:
                 json.dump(char_sheet, f, indent=2)
+            comfy_char_copy = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\characters\vespera_evolved.json")
+            if comfy_char_copy.parent.exists():
+                shutil.copy2(EVOLVED_CHAR_PATH, comfy_char_copy)
         except Exception:
             pass
 
@@ -1537,13 +1644,17 @@ def synthesize_recipe(body: dict = Body(default={})):
 
         # 2. Apply Recommended Slider Adjustments to Recipe
         sets_dict = tier_def.get("sets", {})
+        before_snapshot = {
+            sk: [(l.get("lora"), l.get("strength_model")) for l in sv.get("loras", [])]
+            for sk, sv in sets_dict.items()
+        }
         adj_list = dossier.get("slider_adjustments", [])
-        
+
         for adj in adj_list:
             target_set = adj.get("set", tier_def.get("active_set", "set_a"))
             target_lora = adj.get("lora", "")
             new_str = float(adj.get("new_strength", 0.0))
-            
+
             if target_set in sets_dict:
                 for l_entry in sets_dict[target_set].get("loras", []):
                     if target_lora in l_entry.get("lora", "") or l_entry.get("lora", "") in target_lora:
@@ -1555,14 +1666,18 @@ def synthesize_recipe(body: dict = Body(default={})):
             lora_swaps = dossier.get("lora_swaps", [])
             for swap in lora_swaps:
                 t_set = swap.get("set", "set_c")
-                new_l = swap.get("new_lora", "")
-                old_l = swap.get("old_lora", "")
+                new_l = (swap.get("new_lora") or "").strip()
+                old_l = (swap.get("old_lora") or "").strip()
                 m_str = float(swap.get("strength_model", 0.25))
                 c_str = float(swap.get("strength_clip", round(m_str * 0.5, 2)))
                 role_desc = swap.get("role", "exploratory LoRA mutation")
 
+                if old_l and new_l and old_l.lower() == new_l.lower():
+                    continue
                 if t_set in sets_dict and new_l and new_l not in banned_lora_names:
                     cur_loras = sets_dict[t_set].get("loras", [])
+                    if any((x.get("lora") or "").lower() == new_l.lower() for x in cur_loras):
+                        continue
                     swapped = False
                     for entry in cur_loras:
                         if entry.get("lora") in pinned_lora_names:
@@ -1575,7 +1690,7 @@ def synthesize_recipe(body: dict = Body(default={})):
                             swapped = True
                             break
                     if not swapped:
-                        if len(cur_loras) < 3:
+                        if len(cur_loras) < MAX_HELPER_LORAS:
                             cur_loras.append({
                                 "lora": new_l,
                                 "strength_model": m_str,
@@ -1608,13 +1723,10 @@ def synthesize_recipe(body: dict = Body(default={})):
             used_pool: set = set()
             effective_notes = effective_guidance if (effective_guidance and mutation_mode != "wild") else (f"{effective_guidance}\nfresh new stack".strip() if mutation_mode == "wild" else effective_guidance)
             for s_idx, (s_key, s_val) in enumerate(sets_dict.items()):
-                before = [(l.get("lora"), l.get("strength_model")) for l in s_val.get("loras", [])]
                 s_val["loras"] = parse_and_apply_director_guidance(
                     effective_notes, tier_def, s_val.get("loras", []), s_key,
                     used_pool=used_pool, exclude_pool=exclude_pool, set_index=s_idx,
                     pinned_loras=pinned_lora_names)
-                after = [(l.get("lora"), l.get("strength_model")) for l in s_val.get("loras", [])]
-                synth_log(f"RECIPE {active_tier}/{s_key}: BEFORE {before}  ->  AFTER {after}")
         else:
             synth_log("GUIDANCE: none supplied - recipe changed only by validated model adjustments")
 
@@ -1626,7 +1738,7 @@ def synthesize_recipe(body: dict = Body(default={})):
                     _l["strength_model"], _l["strength_clip"] = _m, _c
                     matched = True
                     break
-            if not matched and len(cur_set_loras) < 3:
+            if not matched and len(cur_set_loras) < MAX_HELPER_LORAS:
                 cur_set_loras.append({"lora": _ln, "strength_model": _m, "strength_clip": _c, "enabled": True, "role": "pinned LoRA"})
 
         banned = [n for n, st in lora_pins.items() if st == "ban"]
@@ -1648,19 +1760,31 @@ def synthesize_recipe(body: dict = Body(default={})):
                               "enabled": True, "role": "director-injected LoRA"}
         synth_log(f"CONTROLS: mode={mutation_mode} pins={lora_pins} inject={inject_loras} slots={target_slots_override}")
 
-        # Enforce strict deduplication across all sets in tier_def
+        # Enforce strict deduplication across all sets in tier_def and log exact recipe diffs
         for _sk, _sv in sets_dict.items():
             _sv["loras"] = deduplicate_lora_stack(_sv.get("loras", []))
+            after_stack = [(l.get("lora"), l.get("strength_model")) for l in _sv["loras"]]
+            synth_log(f"RECIPE {active_tier}/{_sk}: BEFORE {before_snapshot.get(_sk, [])}  ->  AFTER {after_stack}")
+
+        rec_win = dossier.get("winning_set_recommendation")
+        if rec_win in sets_dict:
+            tier_def["active_set"] = rec_win
 
         active_set_id = tier_def.get("active_set", "set_a")
         if active_set_id in sets_dict:
             tier_def["loras"] = copy.deepcopy(sets_dict[active_set_id]["loras"])
 
-        # 3. Save to Disk Atomically
+        # 3. Save to Disk Atomically & Sync ComfyUI Custom Node Data Copy
         temp_path = RECIPE_PATH.with_suffix(".tmp")
         with open(temp_path, "w", encoding="utf-8") as f:
             json.dump(base_recipe, f, indent=2)
         temp_path.replace(RECIPE_PATH)
+        comfy_recipe_copy = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\tier_lora_recipes_phase1.json")
+        if comfy_recipe_copy.parent.exists():
+            try:
+                shutil.copy2(RECIPE_PATH, comfy_recipe_copy)
+            except Exception:
+                pass
 
         # 4. Broadcast live cache eviction to ComfyUI
         broadcast_status = "Skipped (ComfyUI offline)"
@@ -1779,7 +1903,7 @@ def clear_workspace(body: dict = Body(default={})):
 @app.post("/api/rerun_batch")
 def rerun_batch(body: dict = Body(default={})):
     """Discards lingering un-locked renders and re-triggers a fresh ComfyUI batch."""
-    batch_count = int(body.get("batch_count", 15))
+    batch_count = max(1, min(MAX_BATCH_PER_ROUND, int(body.get("batch_count", 15))))
     active_tier = body.get("active_tier", "T1")
     force_clear = bool(body.get("force_clear", True))
     raw_slots = body.get("targeted_slots") or body.get("target_slots")
@@ -1789,6 +1913,10 @@ def rerun_batch(body: dict = Body(default={})):
             targeted_slots = [int(s) for s in raw_slots if str(s).isdigit()]
         elif isinstance(raw_slots, (int, str)) and str(raw_slots).isdigit():
             targeted_slots = [int(raw_slots)]
+        if targeted_slots:
+            valid_tier_slots = set(TIER_SLOT_BLUEPRINTS.get(active_tier, {}).get("slots", []))
+            if valid_tier_slots:
+                targeted_slots = [s for s in targeted_slots if s in valid_tier_slots] or None
 
     # 1. Trigger ComfyUI queue FIRST so we never wipe workspace if ComfyUI is unreachable
     base_recipe = {}
@@ -1803,7 +1931,8 @@ def rerun_batch(body: dict = Body(default={})):
         batch_count=batch_count,
         updated_recipe=base_recipe,
         active_tier=active_tier,
-        targeted_slots=targeted_slots
+        targeted_slots=targeted_slots,
+        workflow_mode=str(body.get("workflow_mode") or "standard"),
     )
 
     if not queue_res.startswith("Success:"):
@@ -1818,6 +1947,185 @@ def rerun_batch(body: dict = Body(default={})):
         "status": "success",
         "message": f"Queued {batch_count} renders in {active_tier}{slot_msg}!",
         "queue_result": queue_res
+    }
+
+
+@app.post("/api/transmit_to_vespera")
+def transmit_to_vespera(body: dict = Body(default={})):
+    """Transmits active ranked batch, pore metrics, and director critiques directly to Vespera Neural Link."""
+    guidance_notes = body.get("guidance_notes", "")
+    effective_guidance = guidance_notes.strip()
+    active_tier = norm_tier(body.get("active_tier", "T1"))
+    batch_count = max(1, min(MAX_BATCH_PER_ROUND, int(body.get("batch_count", 15))))
+    lora_pins = body.get("lora_pins", {}) or {}
+    inject_loras = body.get("inject_loras", []) or []
+    raw_target_slots = [int(s) for s in (body.get("target_slots") or []) if str(s).isdigit()]
+    valid_tier_slots = set(TIER_SLOT_BLUEPRINTS.get(active_tier, {}).get("slots", []))
+    target_slots_override = [s for s in raw_target_slots if not valid_tier_slots or s in valid_tier_slots]
+    if raw_target_slots and not target_slots_override:
+        synth_log(f"IGNORED OUT-OF-TIER SLOTS {raw_target_slots} for {active_tier} (valid={sorted(valid_tier_slots)})")
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT slot_id, tier, filename, crop_filename, dermal_pore_score, rg_color_ratio,
+               active_lora_stack, set_id, set_name, is_locked, rpg_tier, is_skipped, director_note
+        FROM slot_locks
+    """)
+    rows = cur.fetchall()
+    conn.close()
+    locks_map = {r[2]: {"is_locked": bool(r[9]), "rpg_tier": r[10] or "B", "is_skipped": bool(r[11]), "director_note": r[12] or ""} for r in rows}
+
+    if not RECIPE_PATH.exists():
+        raise HTTPException(status_code=500, detail="Target recipe JSON not found on disk")
+
+    with open(RECIPE_PATH, "r", encoding="utf-8") as f:
+        base_recipe = json.load(f)
+
+    tier_def = base_recipe.get("tiers", {}).get(active_tier, {})
+
+    meta_files = list(WORKSPACE_DIR.glob(f"{active_tier}_Slot*.meta.json"))
+    if not meta_files:
+        all_metas = list(WORKSPACE_DIR.glob("*.meta.json"))
+        # If requested tier has zero files on disk, auto-detect active tier present in workspace
+        present_tiers = []
+        for mf in all_metas:
+            try:
+                tk = norm_tier(json.loads(mf.read_text(encoding="utf-8")).get("tier", ""))
+                if tk and tk not in present_tiers:
+                    present_tiers.append(tk)
+            except Exception:
+                pass
+        if active_tier not in present_tiers and len(present_tiers) == 1:
+            active_tier = present_tiers[0]
+            tier_def = base_recipe.get("tiers", {}).get(active_tier, {})
+        meta_files = all_metas
+
+    all_workspace_items = []
+    locked_items = []
+    card_critiques = []
+    for mf in meta_files:
+        try:
+            m_data = json.loads(mf.read_text(encoding="utf-8"))
+            m_fname = m_data.get("filename", mf.stem + ".png")
+            t_key = norm_tier(m_data.get("tier", "T1"))
+            if t_key != active_tier:
+                continue
+
+            lk_info = locks_map.get(m_fname, {})
+            if lk_info.get("is_skipped"):
+                continue
+            r_tier = (m_data.get("rpg_tier") or lk_info.get("rpg_tier") or "B").upper()
+            is_locked = lk_info.get("is_locked", False)
+            dnote = (m_data.get("director_note") or lk_info.get("director_note") or "").strip()
+            if dnote:
+                card_critiques.append(f"Slot #{m_data.get('slot_id')} ({r_tier}): {dnote}")
+
+            crop_fn = m_data.get("crop_filename", f"crop_{m_fname}")
+            crop_abs = str(CROPS_DIR / crop_fn)
+            full_abs = str(WORKSPACE_DIR / m_fname)
+
+            item_obj = {
+                "slot_id": int(m_data.get("slot_id", 0)),
+                "tier": t_key,
+                "filename": m_fname,
+                "crop_filename": crop_fn,
+                "crop_path": crop_abs,
+                "full_path": full_abs,
+                "dermal_pore_score": float(m_data.get("dermal_pore_score", 0.0)),
+                "rg_color_ratio": float(m_data.get("rg_color_ratio", 1.0)),
+                "active_lora_stack": m_data.get("active_lora_stack", []),
+                "set_id": m_data.get("set_id", "default"),
+                "set_name": m_data.get("set_name", "Primary Recipe"),
+                "is_locked": is_locked,
+                "rpg_tier": r_tier,
+                "director_note": dnote
+            }
+            all_workspace_items.append(item_obj)
+            if is_locked:
+                locked_items.append(item_obj)
+        except Exception:
+            pass
+
+    guidance_sections = []
+    if effective_guidance:
+        guidance_sections.append(effective_guidance)
+    if card_critiques:
+        guidance_sections.append("DIRECTOR CARD CRITIQUES:\n" + "\n".join(card_critiques))
+    full_guidance = "\n\n".join(guidance_sections).strip()
+
+    top_candidates = [it for it in all_workspace_items if it["rpg_tier"] in ["S", "A"] or it["is_locked"]]
+    bottom_candidates = [it for it in all_workspace_items if it["rpg_tier"] in ["C", "F"] or (it.get("director_note") and not it.get("is_locked"))]
+
+    payload_obj = {
+        "tier": active_tier,
+        "batch_count": batch_count,
+        "director_notes": full_guidance,
+        "lora_pins": lora_pins,
+        "inject_loras": inject_loras,
+        "targeted_slots": target_slots_override,
+        "current_tier_recipe": tier_def,
+        "top_candidates": top_candidates,
+        "bottom_candidates": bottom_candidates,
+        "locked_items": locked_items,
+        "all_items": all_workspace_items,
+        "item_count": len(all_workspace_items)
+    }
+
+    bridge_json_path = BASE_DIR / "data" / "latest_vespera_bridge_request.json"
+    with open(bridge_json_path, "w", encoding="utf-8") as f:
+        json.dump(payload_obj, f, indent=2)
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO curation_bridge_requests (tier, batch_count, director_notes, payload, status)
+        VALUES (?, ?, ?, ?, 'pending')
+    """, (active_tier, batch_count, full_guidance, json.dumps(payload_obj)))
+    req_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+
+    return {
+        "status": "success",
+        "message": "⚡ Transmitted to Vespera Neural Link! Switch to chat for interactive debrief & synthesis.",
+        "request_id": req_id,
+        "item_count": len(all_workspace_items),
+        "top_count": len(top_candidates),
+        "bottom_count": len(bottom_candidates),
+        "locked_count": len(locked_items)
+    }
+
+
+@app.get("/api/vespera_bridge_status")
+def get_vespera_bridge_status():
+    """Returns the latest Vespera bridge request status and synthesis response."""
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT id, created_at, tier, batch_count, status, synthesis_response
+        FROM curation_bridge_requests ORDER BY id DESC LIMIT 1
+    """)
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return {"status": "none", "message": "No active bridge requests."}
+
+    req_id, created_at, tier, b_count, st, synth_resp = row
+    resp_obj = {}
+    if synth_resp:
+        try:
+            resp_obj = json.loads(synth_resp)
+        except Exception:
+            resp_obj = {"raw": synth_resp}
+
+    return {
+        "status": st,
+        "request_id": req_id,
+        "created_at": created_at,
+        "tier": tier,
+        "batch_count": b_count,
+        "synthesis": resp_obj
     }
 
 
@@ -1959,7 +2267,7 @@ TIER_SLOT_BLUEPRINTS = {
     "T2": {"slots": list(range(15, 25)), "name": "🔥 Tier 2: Raw Anatomy & Boudoir", "total_slots": 10},
     "T3": {"slots": list(range(25, 40)), "name": "👗 Tier 3: Wardrobe Agnosticism", "total_slots": 15},
     "T4": {"slots": list(range(40, 50)), "name": "🌐 Tier 4: 3D Spatial Awareness", "total_slots": 10},
-    "T5": {"slots": list(range(50, 65)), "name": "\u26d3\ufe0f Tier 5: Explicit After-Hours", "total_slots": 15}
+    "T5": {"slots": list(range(50, 65)), "name": "📸 Tier 5: Candid Lifestyle", "total_slots": 15}
 }
 
 
@@ -2108,6 +2416,99 @@ def get_tier_convergence(
     return result
 
 
+def _propagate_t2_master_core(base_recipe: dict) -> dict:
+    """Forward T2 Master Core Propagation (4-LoRA Hard Cap):
+    Branches T2's calibrated facial/dermal core (Age, Skin, Realism/Detailer)
+    forward to T3, T4, and T5, preserving 1 tier-specific slot
+    and enforcing MAX_HELPER_LORAS = 4 per set."""
+    tiers = base_recipe.get("tiers", {})
+    t2_cfg = tiers.get("T2", {})
+    t2_act = t2_cfg.get("active_set", "set_a")
+    t2_loras = t2_cfg.get("loras") or t2_cfg.get("sets", {}).get(t2_act, {}).get("loras", [])
+    if not t2_loras:
+        return {"updated_tiers": [], "core_loras": []}
+
+    def _is_core_lora(lname: str) -> bool:
+        return lname == "Body-Age_Slider.safetensors" or lname.startswith(
+            ("Skin-", "Skin_", "Realism-", "Realism_", "Detailer-", "Detailer_")
+        )
+
+    # Core = facial maturity (Body-Age_Slider) + dermis (Skin-*) + realism/detailer (capped at 3 core slots)
+    core_entries = []
+    for l in t2_loras:
+        lname = l.get("lora", "")
+        if not lname or not l.get("enabled", True):
+            continue
+        if _is_core_lora(lname):
+            core_entries.append(copy.deepcopy(l))
+    core_entries = core_entries[: max(1, MAX_HELPER_LORAS - 1)]
+
+    updated_tiers = []
+    for target_t in ("T3", "T4", "T5"):
+        t_cfg = tiers.get(target_t)
+        if not t_cfg:
+            continue
+        for s_val in t_cfg.get("sets", {}).values():
+            existing = s_val.get("loras", [])
+            # Keep tier-specific non-core LoRAs (e.g. Body-Skinny_Voluptuous_Slider, Lighting-*)
+            tier_specific = [
+                copy.deepcopy(x) for x in existing
+                if x.get("lora") and not _is_core_lora(x.get("lora", ""))
+            ]
+            synced_core = []
+            for c in core_entries:
+                c_copy = copy.deepcopy(c)
+                src_m = float(c_copy.get("strength_model", 0.0))
+                if target_t == "T1" and c_copy["lora"].startswith(("Detailer-", "Detailer_")):
+                    src_m = min(src_m, 0.18)
+                c_copy["strength_model"] = round(src_m, 2)
+                c_copy["strength_clip"] = round(src_m * 0.5, 2)
+                synced_core.append(c_copy)
+            # Combine: tier-specific anchors + synced T2 core, hard-capped at MAX_HELPER_LORAS (4)
+            free_slots = max(0, MAX_HELPER_LORAS - len(synced_core))
+            s_val["loras"] = deduplicate_lora_stack(tier_specific[:free_slots] + synced_core, MAX_HELPER_LORAS)
+        act_s = t_cfg.get("active_set", "set_a")
+        if act_s in t_cfg.get("sets", {}):
+            t_cfg["loras"] = copy.deepcopy(t_cfg["sets"][act_s].get("loras", []))
+        updated_tiers.append(target_t)
+
+    return {"updated_tiers": updated_tiers, "core_loras": sorted(c["lora"] for c in core_entries)}
+
+
+@app.post("/api/sync_t2_core")
+def sync_t2_core():
+    """Manually propagates T2's Master Core (face/dermis/realism) forward to T3-T5."""
+    if not RECIPE_PATH.exists():
+        raise HTTPException(status_code=404, detail="Recipe JSON not found")
+    base_recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
+    summary = _propagate_t2_master_core(base_recipe)
+    temp_path = RECIPE_PATH.with_suffix(".tmp")
+    with open(temp_path, "w", encoding="utf-8") as f:
+        json.dump(base_recipe, f, indent=2)
+    temp_path.replace(RECIPE_PATH)
+
+    broadcast_status = "Skipped (ComfyUI offline)"
+    try:
+        req = urllib.request.Request(
+            f"{COMFY_URL}/vespera/tier_recipes/revert",
+            data=json.dumps({"phase": "Phase 1"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            if resp.status == 200:
+                broadcast_status = "Success: ComfyUI LoRA Loader Reloaded Live!"
+    except Exception as e:
+        broadcast_status = f"Offline / Manual Revert Required ({e})"
+
+    return {
+        "status": "success",
+        "updated_tiers": summary["updated_tiers"],
+        "core_loras": summary["core_loras"],
+        "comfy_broadcast": broadcast_status,
+        "message": f"Propagated T2 Master Core ({len(summary['core_loras'])} anchors) to {', '.join(summary['updated_tiers']) or 'none'}."
+    }
+
+
 @app.post("/api/advance_tier")
 def advance_tier(body: dict = Body(default={})):
     """Advances workflow to next tier, flushes champions, saves final golden_recipe.json in vault,
@@ -2161,28 +2562,74 @@ def advance_tier(body: dict = Body(default={})):
     if not dry_run:
         recipe_archive_path.write_text(json.dumps(golden_payload, indent=2), encoding="utf-8")
 
-    # 3. Inherit winning LoRA sliders and active sets into next_tier in RECIPE_PATH
+    # 3. Inherit winning LoRA stack along linear progression: T1 -> T2 -> T3 -> T4 -> T5
     if not dry_run and next_tier in base_recipe.get("tiers", {}):
         next_tier_cfg = base_recipe["tiers"][next_tier]
-        curr_lora_map = {l.get("lora"): l for l in winning_loras
-                         if l.get("lora") and not l.get("lora", "").startswith(("Body_", "Body-"))}
-        # Body_* anatomy LoRAs keep each tier's own designed strengths (e.g. T3 clothing needs a gentler body push)
-        
-        for s_key, s_val in next_tier_cfg.get("sets", {}).items():
-            for l_entry in s_val.get("loras", []):
-                l_name = l_entry.get("lora")
-                if l_name in curr_lora_map:
-                    l_entry["strength_model"] = curr_lora_map[l_name].get("strength_model", l_entry.get("strength_model"))
-                    l_entry["strength_clip"] = curr_lora_map[l_name].get("strength_clip", l_entry.get("strength_clip"))
+        base_source_loras = winning_loras
 
-        n_act_set = next_tier_cfg.get("active_set", "set_a")
-        if n_act_set in next_tier_cfg.get("sets", {}):
-            next_tier_cfg["loras"] = copy.deepcopy(next_tier_cfg["sets"][n_act_set].get("loras", []))
+        def _seed_tier_from_base(target_cfg: dict, src_loras: list, cap_t1_detailer: bool = False) -> None:
+            seeded = []
+            for l in src_loras:
+                if not l.get("lora") or not l.get("enabled", True):
+                    continue
+                item = copy.deepcopy(l)
+                if cap_t1_detailer and item["lora"].startswith(("Detailer-", "Detailer_")):
+                    sm = min(float(item.get("strength_model", 0.0)), 0.18)
+                    item["strength_model"] = round(sm, 2)
+                    item["strength_clip"] = round(sm * 0.5, 2)
+                seeded.append(item)
+            seeded = deduplicate_lora_stack(seeded, MAX_HELPER_LORAS)
+            if not seeded:
+                return
+            cat = get_tagged_lora_catalog()
+            alt_pool = [
+                n for c in ("Realism", "Photo", "Detailer", "Skin")
+                for n in cat.get(c, [])
+                if n != "Detailer-Smoky_Eyeliner.safetensors"
+            ]
+            used_alts = {l.get("lora") for l in seeded}
+            set_items = list(target_cfg.get("sets", {}).items())
+            for s_idx, (s_key, s_val) in enumerate(set_items):
+                variant = copy.deepcopy(seeded)
+                if s_idx > 0:
+                    cand = next((n for n in alt_pool if n not in used_alts), None)
+                    if cand and len(variant) < MAX_HELPER_LORAS:
+                        sm = 0.18 if cand.startswith("Detailer-") else 0.25
+                        variant.append({"lora": cand, "strength_model": sm, "strength_clip": round(sm * 0.5, 2),
+                                        "enabled": True, "role": f"initial {s_key} exploration variant"})
+                        used_alts.add(cand)
+                    elif cand:
+                        for vi in range(len(variant) - 1, -1, -1):
+                            ln = variant[vi].get("lora", "")
+                            if not ln.startswith(("Body_", "Body-", "Skin-AntiPlastic")):
+                                sm = 0.18 if cand.startswith("Detailer-") else 0.28
+                                variant[vi] = {"lora": cand, "strength_model": sm, "strength_clip": round(sm * 0.5, 2),
+                                               "enabled": True, "role": f"initial {s_key} exploration variant"}
+                                used_alts.add(cand)
+                                break
+                s_val["loras"] = deduplicate_lora_stack(variant, MAX_HELPER_LORAS)
+            n_act_set = target_cfg.get("active_set", "set_a")
+            if n_act_set in target_cfg.get("sets", {}):
+                target_cfg["loras"] = copy.deepcopy(target_cfg["sets"][n_act_set].get("loras", []))
+            else:
+                target_cfg["loras"] = copy.deepcopy(seeded)
+
+        _seed_tier_from_base(next_tier_cfg, base_source_loras, cap_t1_detailer=(next_tier == "T1"))
+
+        # Hub-and-Spoke: when advancing from T2, also sync T2 core forward to T3-T5
+        if current_tier == "T2":
+            _propagate_t2_master_core(base_recipe)
 
         temp_path = RECIPE_PATH.with_suffix(".tmp")
         with open(temp_path, "w", encoding="utf-8") as f:
             json.dump(base_recipe, f, indent=2)
         temp_path.replace(RECIPE_PATH)
+        comfy_recipe_copy = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\tier_lora_recipes_phase1.json")
+        if comfy_recipe_copy.parent.exists():
+            try:
+                shutil.copy2(RECIPE_PATH, comfy_recipe_copy)
+            except Exception:
+                pass
 
     # 4. Evolve Dynamic Character Sheet (vespera_evolved.json)
     if not dry_run and update_baseline:
@@ -2214,6 +2661,9 @@ def advance_tier(body: dict = Body(default={})):
         try:
             with open(EVOLVED_CHAR_PATH, "w", encoding="utf-8") as f:
                 json.dump(char_sheet, f, indent=2)
+            comfy_char_copy = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\characters\vespera_evolved.json")
+            if comfy_char_copy.parent.exists():
+                shutil.copy2(EVOLVED_CHAR_PATH, comfy_char_copy)
         except Exception:
             pass
 
@@ -2371,6 +2821,12 @@ def save_recipe_telemetry(body: dict = Body(default={})):
         else:
             raise HTTPException(status_code=400, detail="Invalid recipe payload")
 
+    for t_val in recipe.get("tiers", {}).values():
+        for s_val in t_val.get("sets", {}).values():
+            s_val["loras"] = deduplicate_lora_stack(s_val.get("loras", []), MAX_HELPER_LORAS)
+        if "loras" in t_val and isinstance(t_val["loras"], list):
+            t_val["loras"] = deduplicate_lora_stack(t_val["loras"], MAX_HELPER_LORAS)
+
     snap_dir = BASE_DIR / "data" / "recipe_snapshots"
     snap_dir.mkdir(parents=True, exist_ok=True)
     snap_path = snap_dir / f"recipe_snapshot_{time.strftime('%Y%m%d_%H%M%S')}.json"
@@ -2398,6 +2854,15 @@ def save_recipe_telemetry(body: dict = Body(default={})):
         broadcast_status = f"Offline / Manual Revert Required ({e})"
 
     return {"status": "success", "snapshot_path": str(snap_path), "snapshot": str(snap_path), "comfy_broadcast": broadcast_status}
+
+
+@app.get("/api/master_reference")
+def get_master_reference():
+    """Serves the exact 6-panel canonical turnaround sheet used by the Vision AI."""
+    ref_path = vision_synthesis.MASTER_REFERENCE_PATH
+    if not ref_path.exists():
+        raise HTTPException(status_code=404, detail="Master reference sheet not found")
+    return FileResponse(ref_path, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/images/{fname}")

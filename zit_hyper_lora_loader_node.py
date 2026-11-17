@@ -292,7 +292,7 @@ class ZITHyperLoRALoaderNode:
                     "default": "Auto-Cycle Sets (Modulo Seed)"
                 }),
                 "weight_jitter_bracket": ("FLOAT", {
-                    "default": 0.05,
+                    "default": 0.0,
                     "min": 0.0,
                     "max": 0.20,
                     "step": 0.01,
@@ -360,7 +360,7 @@ class ZITHyperLoRALoaderNode:
         active_tier_tag: str,
         tier_override: str,
         set_exploration_mode: str = "Auto-Cycle Sets (Modulo Seed)",
-        weight_jitter_bracket: float = 0.05,
+        weight_jitter_bracket: float = 0.0,
         master_identity_weight: float = 1.0,
         tier_stack_multiplier: float = 1.0,
         anti_burn_limiter: str = "Auto Normalization (2.0 max)",
@@ -384,10 +384,10 @@ class ZITHyperLoRALoaderNode:
 
         try:
             weight_jitter_bracket = float(weight_jitter_bracket)
-            if weight_jitter_bracket > 1.0:
-                weight_jitter_bracket = 0.05
+            if weight_jitter_bracket > 1.0 or weight_jitter_bracket < 0.0:
+                weight_jitter_bracket = 0.0
         except (ValueError, TypeError):
-            weight_jitter_bracket = 0.05
+            weight_jitter_bracket = 0.0
 
         if not isinstance(anti_burn_limiter, str) or "{" in str(anti_burn_limiter):
             anti_burn_limiter = "Auto Normalization (2.0 max)"

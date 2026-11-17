@@ -4,16 +4,16 @@
   "demographics": {
     "age": "late 30s",
     "height": "5'5\"",
-    "heritage": "French-Levantine and Mediterranean",
+    "heritage": "French-Levantine and Southern European Mediterranean",
     "build": "voluptuous athletic hourglass"
   },
   "invariant_traits": {
-    "facial_structure": "sculpted facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate bridge",
+    "facial_structure": "sculpted French-Levantine facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate narrow bridge",
     "eyes": "captivating deep hazel-green almond-shaped eyes with subtle amber-gold flecks, dark limbal rings, natural lash shadow",
     "lips": "full soft naturally contoured satin lips with defined cupid's bow, subtle natural lip moisture",
     "beauty_mark": "tiny 1mm beauty mark beside the upper-left lip corner",
-    "skin": "authentic luminous neutral-warm olive Mediterranean complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing",
-    "hair_base": "voluminous jet-black 3B/3C spiral corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face",
+    "skin": "authentic luminous fair-to-neutral Mediterranean olive complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing",
+    "hair_base": "voluminous Mediterranean jet-black glossy spiral ringlets and defined corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face",
     "body_measurements": "narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full perfectly rounded gluteal contours, toned thighs, and natural firm high-set D-cup bust"
   },
   "default_bare_cosmetics": {
@@ -30,13 +30,13 @@
     "high-fashion avant-garde styling, diffused metallic bronze lid sheen, deep crimson velvet matte lip, sculpted cheekbone glow"
   ],
   "variable_hair_arrangements": [
-    "voluminous natural 3B/3C spiral corkscrew curls cascading down shoulders and back",
+    "voluminous natural Mediterranean spiral ringlets and defined corkscrew curls cascading down shoulders and back",
     "high-piled textured updo with loose spiral corkscrew tendrils framing sculpted cheekbones and neck",
     "sweeping deep side-parted voluminous curls tumbling over one shoulder",
     "half-up half-down styling securing upper spiral curls with tendrils framing jawline",
     "wet-look glossy defined spiral ringlets with deep indigo sheen framing bare collarbones"
   ],
-  "negative_prompt_anchor": "blond hair, blue eyes, pale porcelain skin, freckles, round face, chubby cheeks, double chin, overfilled lips, duck lips, plastic skin, airbrushed, cartoon, 3d render, anime, deformed, blurry, extra limbs, bad hands, mutated fingers, orange skin, bronzer, spray tan, sunburn, jaundiced yellow skin, duplicate person, watermark, text",
+  "negative_prompt_anchor": "blond hair, blue eyes, pale porcelain skin, freckles, round face, chubby cheeks, double chin, overfilled lips, duck lips, plastic skin, airbrushed, cartoon, 3d render, anime, deformed, blurry, extra limbs, bad hands, mutated fingers, orange skin, bronzer, spray tan, sunburn, jaundiced yellow skin, duplicate person, watermark, text, broad flat nose bridge, flared nostrils, afro-textured hair, dreadlocks, cornrows, incorrect ethnic drift, overly bronzed skin",
   "invariant_strip_regex": [
     "\\bvespera\\b",
     "\\bhazel[- ]green eyes\\b",
@@ -56,4 +56,3 @@
     "\\b[dD][- ]cup bust\\b"
   ]
 }
-

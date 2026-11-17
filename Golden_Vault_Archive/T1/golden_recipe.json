@@ -1,0 +1,36 @@
+{
+  "tier": "T1",
+  "winning_set_id": "set_a",
+  "winning_set_name": "Set C Unified Master: Dermis & Acutance",
+  "crowned_formula": "Winner = argmax(S + A)",
+  "loras": [
+    {
+      "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.38,
+      "enabled": true,
+      "role": "sculpted clavicles, neck fullness, and natural hourglass posture"
+    },
+    {
+      "lora": "Body-Age_Slider.safetensors",
+      "strength_model": 0.2,
+      "strength_clip": 0.1,
+      "enabled": true,
+      "role": "mature late-30s French-Levantine bone structure and knowing gaze"
+    },
+    {
+      "lora": "Skin-AntiPlastic_Analog.safetensors",
+      "strength_model": 0.28,
+      "strength_clip": 0.14,
+      "enabled": true,
+      "role": "calibrated biological micro-pores preserving warm Mediterranean olive undertones"
+    },
+    {
+      "lora": "Detailer-Fine_Details.safetensors",
+      "strength_model": 0.18,
+      "strength_clip": 0.09,
+      "enabled": true,
+      "role": "razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations"
+    }
+  ]
+}

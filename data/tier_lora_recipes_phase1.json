@@ -9,82 +9,131 @@
   },
   "tiers": {
     "T1": {
-      "name": "Tier 1: Identity Anchors & Macro Facial Portraits",
+      "name": "Tier 1: Identity Anchors & Macro Facial Portraits (Calibrated Master)",
       "description": "Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.",
       "active_set": "set_b",
       "sets": {
         "set_a": {
-          "name": "Analog Naturalist",
+          "name": "Set C Unified Master: Dermis & Acutance",
           "loras": [
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.5,
-              "strength_clip": 0.25,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "Improve skin texture and avoid plastic appearance"
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
             },
             {
-              "lora": "Detailer-Eye_MicroDetail.safetensors",
-              "strength_model": 0.05,
-              "strength_clip": 0.03,
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "The current eyeliner LoRA produces a sharp, defined look that may not align with the desired natural makeup appearance. Swapping to the EyeDetail_Z_Turbo LoRA will produce a softer, more subtle eyeliner effect that better suits the target appearance."
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Instapic_Natural.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "realism"
             }
           ]
         },
         "set_b": {
-          "name": "Raw Sculptor",
+          "name": "Set C Unified Master: Dermis & Acutance",
           "loras": [
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "Skin"
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+            },
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
             },
             {
               "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.25,
-              "strength_clip": 0.12,
+              "strength_model": 0.3,
+              "strength_clip": 0.15,
               "enabled": true,
-              "role": "swap for more natural skin tone and lighting"
+              "role": "realism"
             }
           ]
         },
         "set_c": {
-          "name": "Editorial Photolab",
+          "name": "Set C Unified Master: Dermis & Acutance",
           "loras": [
             {
-              "lora": "Experimental-Another_Earth.safetensors",
-              "strength_model": 0.05,
-              "strength_clip": 0.03,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "Experimental"
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
             },
             {
-              "lora": "Experimental-50s_Noir.safetensors",
-              "strength_model": 0.25,
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.23,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "substitute"
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Skin-AntiPlastic_Analog.safetensors",
-          "strength_model": 0.3,
-          "strength_clip": 0.15,
+          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+          "strength_model": 0.75,
+          "strength_clip": 0.38,
           "enabled": true,
-          "role": "Skin"
+          "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+        },
+        {
+          "lora": "Body-Age_Slider.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+        },
+        {
+          "lora": "Skin-AntiPlastic_Analog.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "calibrated biological micro-pores preserving warm olive undertones"
         },
         {
           "lora": "Realism-Kodak_Portra.safetensors",
-          "strength_model": 0.25,
-          "strength_clip": 0.12,
+          "strength_model": 0.3,
+          "strength_clip": 0.15,
           "enabled": true,
-          "role": "swap for more natural skin tone and lighting"
+          "role": "realism"
         }
       ]
     },
@@ -94,111 +143,133 @@
       "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Analog Naturalist",
+          "name": "Set A: 4-LoRA Core + Jibs Natural",
           "loras": [
             {
-              "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.05,
-              "strength_clip": 0.03,
-              "enabled": true,
-              "role": "voluptuous feminine hourglass waist-hip curves"
-            },
-            {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
-              "strength_model": 0.95,
-              "strength_clip": 0.47,
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "calibrated waist cinching and bust-hip volume balance"
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
             },
             {
-              "lora": "Detailer-Fine_Details.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "Enhance hair and eye details while maintaining the natural look of the Analog Naturalist set."
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Jibs_Natural.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "unretouched documentary realism and candid lens optics"
             }
           ]
         },
         "set_b": {
-          "name": "Raw Sculptor",
+          "name": "Set B: 4-LoRA Core + Instapic Natural",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
-              "strength_model": 0.85,
-              "strength_clip": 0.42,
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "athletic narrow waist and sculpted curves"
-            },
-            {
-              "lora": "Realism-Instapic_Natural.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
-              "enabled": true,
-              "role": "Improve skin texture and lighting while maintaining the raw and natural look of the Raw Sculptor set."
-            },
-            {
-              "lora": "Detailer-Eye_MicroDetail.safetensors",
-              "strength_model": 0.2,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "exploratory detailer stack per director guidance"
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.05,
-              "strength_clip": 0.03,
-              "role": "injected per director slider command: age slider"
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Instapic_Natural.safetensors",
+              "strength_model": 0.2,
+              "strength_clip": 0.1,
+              "enabled": true,
+              "role": "natural smartphone/35mm candid skin finish"
             }
           ]
         },
         "set_c": {
-          "name": "Editorial Photolab",
+          "name": "Set C: 4-LoRA Core + Fine Details",
           "loras": [
             {
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
+              "enabled": true,
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+            },
+            {
               "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.05,
-              "strength_clip": 0.03,
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "hourglass silhouette contouring"
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
             },
             {
-              "lora": "Lighting-Dark_Atmospheric.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "Adjust lighting to create a soft, natural lighting that complements the subject's natural beauty."
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
             },
             {
-              "lora": "Detailer-Smoky_Eyeliner.safetensors",
-              "strength_model": 0.2,
-              "strength_clip": 0.1,
+              "lora": "Detailer-Fine_Details.safetensors",
+              "strength_model": 0.18,
+              "strength_clip": 0.09,
               "enabled": true,
-              "role": "Avoid overly saturated colors and heavy makeup while maintaining the editorial photolab aesthetic."
+              "role": "micro-pore and iris acuity without plastic smoothing"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Body-Age_Slider.safetensors",
-          "strength_model": 0.05,
-          "strength_clip": 0.03,
-          "enabled": true,
-          "role": "voluptuous feminine hourglass waist-hip curves"
-        },
-        {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
-          "strength_model": 0.95,
-          "strength_clip": 0.47,
+          "strength_model": 0.75,
+          "strength_clip": 0.38,
           "enabled": true,
-          "role": "calibrated waist cinching and bust-hip volume balance"
+          "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
         },
         {
-          "lora": "Detailer-Fine_Details.safetensors",
-          "strength_model": 0.3,
-          "strength_clip": 0.15,
+          "lora": "Body-Age_Slider.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
           "enabled": true,
-          "role": "Enhance hair and eye details while maintaining the natural look of the Analog Naturalist set."
+          "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+        },
+        {
+          "lora": "Skin-AntiPlastic_Analog.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "calibrated biological micro-pores preserving warm olive undertones"
+        },
+        {
+          "lora": "Realism-Jibs_Natural.safetensors",
+          "strength_model": 0.35,
+          "strength_clip": 0.17,
+          "enabled": true,
+          "role": "unretouched documentary realism and candid lens optics"
         }
       ]
     },
@@ -208,335 +279,363 @@
       "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Analog Naturalist",
+          "name": "Set A: Parisian Streetwear & Daylight Roll-off (Jibs + Instapic)",
           "loras": [
             {
-              "lora": "Body-Thick_Fit.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
-              "enabled": true,
-              "role": "Maintain body proportions while adding thickness and realism."
-            },
-            {
-              "lora": "Detailer-Eye_MicroDetail.safetensors",
-              "strength_model": 0.27,
-              "strength_clip": 0.14,
-              "enabled": true,
-              "role": "Improve eye makeup and reduce smokiness while maintaining natural skin texture and lighting."
-            },
-            {
               "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.27,
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "Realism"
+            },
+            {
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "Maintain natural skin texture and subtle highlights while refining overall lighting and shadows."
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
             }
           ]
         },
         "set_b": {
-          "name": "Raw Sculptor",
+          "name": "Set B: Haute Editorial & Architectural Tailoring (Editorial Photolab)",
           "loras": [
             {
-              "lora": "Body-Thick_Fit.safetensors",
-              "strength_model": 0.18,
-              "strength_clip": 0.09,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "Maintain body proportions while adding thickness and realism."
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
             },
             {
-              "lora": "Realism-Dermal_Subtle.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "exploratory realism stack per director guidance"
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
             },
             {
-              "lora": "Body-Hourglass_Figure.safetensors",
-              "strength_model": 0.18,
-              "strength_clip": 0.09,
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "Reduce the exaggerated hourglass silhouette to align with the natural proportions of the other sets."
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Jibs_Natural.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "Realism"
             }
           ]
         },
         "set_c": {
-          "name": "Editorial Photolab",
+          "name": "Set C: Analog Noir & 35mm Drapery (35mm Film + Moody Light)",
           "loras": [
             {
-              "lora": "Body-Thick_Fit.safetensors",
-              "strength_model": 0.2,
-              "strength_clip": 0.1,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.38,
               "enabled": true,
-              "role": "Maintain body proportions while adding thickness and realism."
+              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
             },
             {
-              "lora": "Lighting-Low_Key_Moody.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
+              "lora": "Body-Age_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "Achieve a more subtle and soft lighting effect"
+              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
             },
             {
-              "lora": "Photo-Editorial_Photolab.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "Increase the weight of the Editorial Photolab set to enhance the moody, low-key atmosphere and reduce the oversaturated colors."
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Jibs_Natural.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "Realism"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Body-Thick_Fit.safetensors",
-          "strength_model": 0.3,
-          "strength_clip": 0.15,
-          "enabled": true,
-          "role": "Maintain body proportions while adding thickness and realism."
-        },
-        {
-          "lora": "Detailer-Eye_MicroDetail.safetensors",
-          "strength_model": 0.27,
-          "strength_clip": 0.14,
-          "enabled": true,
-          "role": "Improve eye makeup and reduce smokiness while maintaining natural skin texture and lighting."
-        },
-        {
           "lora": "Realism-Kodak_Portra.safetensors",
-          "strength_model": 0.27,
+          "strength_model": 0.35,
+          "strength_clip": 0.17,
+          "enabled": true,
+          "role": "Realism"
+        },
+        {
+          "lora": "Body-Age_Slider.safetensors",
+          "strength_model": 0.28,
           "strength_clip": 0.14,
           "enabled": true,
-          "role": "Maintain natural skin texture and subtle highlights while refining overall lighting and shadows."
+          "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+        },
+        {
+          "lora": "Skin-AntiPlastic_Analog.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "calibrated biological micro-pores preserving warm olive undertones"
         }
       ]
     },
     "T4": {
       "name": "Tier 4: 3D Spatial Awareness & Dynamic Movement",
       "description": "Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.",
-      "active_set": "set_a",
+      "active_set": "set_b",
       "sets": {
         "set_a": {
-          "name": "Analog Naturalist",
+          "name": "Consolidated Tier 4 Golden Master (Mirror B)",
           "loras": [
             {
-              "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Youthful appearance"
+              "role": "realism"
             },
             {
-              "lora": "Detailer-Detail_Daemon.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
+              "lora": "Body-Fine_Toned.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "exploratory detailer stack per director guidance"
+              "role": "Body"
             },
             {
-              "lora": "Experimental-Daniel_Hahn_Style.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
               "enabled": true,
-              "role": "experimental"
+              "role": "realism"
             }
           ]
         },
         "set_b": {
-          "name": "Raw Sculptor",
+          "name": "Consolidated Tier 4 Golden Master (Mirror B)",
           "loras": [
             {
-              "lora": "Body-Age_Slider.safetensors",
+              "lora": "Realism-Kodak_Portra.safetensors",
               "strength_model": 0.35,
               "strength_clip": 0.17,
               "enabled": true,
-              "role": "Swap to improve the hourglass silhouette and maintain the natural proportions of the character."
+              "role": "realism"
             },
             {
-              "lora": "Realism-Dermal_Subtle.safetensors",
+              "lora": "Body-Bust_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "body"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            }
+          ]
+        },
+        "set_c": {
+          "name": "Consolidated Tier 4 Golden Master (Mirror B)",
+          "loras": [
+            {
+              "lora": "Realism-Organic_Fidelity.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "realism"
+            },
+            {
+              "lora": "Body-Bust_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "body"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Realism-Kodak_Portra.safetensors",
+          "strength_model": 0.35,
+          "strength_clip": 0.17,
+          "enabled": true,
+          "role": "realism"
+        },
+        {
+          "lora": "Body-Bust_Slider.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "body"
+        },
+        {
+          "lora": "Skin-AntiPlastic_Analog.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "calibrated biological micro-pores preserving warm olive undertones"
+        }
+      ]
+    },
+    "T5": {
+      "name": "Tier 5: Candid Lifestyle & Micro-Expression Mastery",
+      "description": "Medium/waist-up candid storytelling, natural micro-expressions, everyday daylight & ambient environments.",
+      "active_set": "set_c",
+      "sets": {
+        "set_a": {
+          "name": "Balanced Anatomy & Parity Anchor",
+          "loras": [
+            {
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "realism"
+            },
+            {
+              "lora": "Body-Bust_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "body"
+            },
+            {
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Organic_Fidelity.safetensors",
               "strength_model": 0.25,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "exploratory realism stack per director guidance"
+              "role": "ranking-driven C/F realism/failure drift (4C/0F)"
+            }
+          ]
+        },
+        "set_b": {
+          "name": "Balanced Anatomy & Parity Anchor",
+          "loras": [
+            {
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "Character identity"
+            },
+            {
+              "lora": "Body-Bust_Slider.safetensors",
+              "strength_model": 0.28,
+              "strength_clip": 0.14,
+              "enabled": true,
+              "role": "Character identity"
             },
             {
               "lora": "Skin-AntiPlastic_Analog.safetensors",
               "strength_model": 0.25,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Eliminate waxy skin appearance and create a more natural skin texture."
-            }
-          ]
-        },
-        "set_c": {
-          "name": "Editorial Photolab",
-          "loras": [
-            {
-              "lora": "Lighting-Aurora_Glow.safetensors",
-              "strength_model": 0.18,
-              "strength_clip": 0.09,
-              "enabled": true,
-              "role": "exploratory lighting stack per director guidance"
-            },
-            {
-              "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.25,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "Swap to address the facial parity issues and ensure a more youthful appearance."
-            },
-            {
-              "lora": "Lighting-Low_Key_Moody.safetensors",
-              "strength_model": 0.2,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Adjust lighting to create a more even and natural look."
-            }
-          ]
-        }
-      },
-      "loras": [
-        {
-          "lora": "Body-Age_Slider.safetensors",
-          "strength_model": 0.3,
-          "strength_clip": 0.15,
-          "enabled": true,
-          "role": "Youthful appearance"
-        },
-        {
-          "lora": "Detailer-Detail_Daemon.safetensors",
-          "strength_model": 0.24,
-          "strength_clip": 0.12,
-          "enabled": true,
-          "role": "exploratory detailer stack per director guidance"
-        },
-        {
-          "lora": "Experimental-Daniel_Hahn_Style.safetensors",
-          "strength_model": 0.3,
-          "strength_clip": 0.15,
-          "enabled": true,
-          "role": "experimental"
-        }
-      ]
-    },
-    "T5": {
-      "name": "Tier 5: Explicit After-Hours, Haute Bondage & Uninhibited Poses",
-      "description": "Explicit after-hours tier: anatomy fidelity, harness/restraint wardrobe, low-key cinematic rigs, intact identity and natural dermal texture.",
-      "active_set": "set_a",
-      "sets": {
-        "set_a": {
-          "name": "Analog Naturalist",
-          "loras": [
-            {
-              "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.25,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "voluptuous feminine hourglass waist-hip curves"
-            },
-            {
-              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
-              "strength_model": 0.75,
-              "strength_clip": 0.75,
-              "enabled": true,
-              "role": "calibrated waist cinching and bust-hip volume balance"
-            },
-            {
-              "lora": "Detailer-Detail_Daemon.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "exploratory detailer stack per director guidance"
-            },
-            {
-              "lora": "Experimental-Famegrid_Spice.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "exploratory experimental stack per director guidance"
-            }
-          ]
-        },
-        "set_b": {
-          "name": "Raw Sculptor",
-          "loras": [
-            {
-              "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
-              "enabled": true,
-              "role": "Character Identity"
+              "role": "Character identity"
             },
             {
               "lora": "Realism-Jibs_Natural.safetensors",
               "strength_model": 0.25,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "exploratory realism stack per director guidance"
-            },
-            {
-              "lora": "Detailer-Eye_MicroDetail.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "exploratory detailer stack per director guidance"
+              "role": "ranking-driven C/F realism/failure drift (4C/0F)"
             }
           ]
         },
         "set_c": {
-          "name": "Editorial Photolab",
+          "name": "Balanced Anatomy & Parity Anchor",
           "loras": [
             {
-              "lora": "Body-Age_Slider.safetensors",
+              "lora": "Realism-Kodak_Portra.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "realism"
+            },
+            {
+              "lora": "Body-Bust_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "hourglass silhouette contouring"
+              "role": "body"
             },
             {
-              "lora": "Lighting-Aurora_Glow.safetensors",
+              "lora": "Skin-AntiPlastic_Analog.safetensors",
+              "strength_model": 0.35,
+              "strength_clip": 0.17,
+              "enabled": true,
+              "role": "calibrated biological micro-pores preserving warm olive undertones"
+            },
+            {
+              "lora": "Realism-Dermal_Subtle.safetensors",
               "strength_model": 0.25,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "exploratory lighting stack per director guidance"
-            },
-            {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.24,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "exploratory realism stack per director guidance"
+              "role": "ranking-driven C/F realism/failure drift (1C/0F)"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Body-Age_Slider.safetensors",
+          "lora": "Realism-Kodak_Portra.safetensors",
+          "strength_model": 0.35,
+          "strength_clip": 0.17,
+          "enabled": true,
+          "role": "realism"
+        },
+        {
+          "lora": "Body-Bust_Slider.safetensors",
+          "strength_model": 0.28,
+          "strength_clip": 0.14,
+          "enabled": true,
+          "role": "body"
+        },
+        {
+          "lora": "Skin-AntiPlastic_Analog.safetensors",
+          "strength_model": 0.35,
+          "strength_clip": 0.17,
+          "enabled": true,
+          "role": "calibrated biological micro-pores preserving warm olive undertones"
+        },
+        {
+          "lora": "Realism-Dermal_Subtle.safetensors",
           "strength_model": 0.25,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "voluptuous feminine hourglass waist-hip curves"
-        },
-        {
-          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
-          "strength_model": 0.75,
-          "strength_clip": 0.75,
-          "enabled": true,
-          "role": "calibrated waist cinching and bust-hip volume balance"
-        },
-        {
-          "lora": "Detailer-Detail_Daemon.safetensors",
-          "strength_model": 0.24,
-          "strength_clip": 0.12,
-          "enabled": true,
-          "role": "exploratory detailer stack per director guidance"
-        },
-        {
-          "lora": "Experimental-Famegrid_Spice.safetensors",
-          "strength_model": 0.24,
-          "strength_clip": 0.12,
-          "enabled": true,
-          "role": "exploratory experimental stack per director guidance"
+          "role": "ranking-driven C/F realism/failure drift (1C/0F)"
         }
       ]
     }

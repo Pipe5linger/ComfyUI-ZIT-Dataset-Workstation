@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>👑 Vespera 450-Dataset Balance, Sweep Review & JoyCaption Studio</title>
+    <style>
+        :root {
+            --bg-obsidian: #06060a;
+            --panel: rgba(18, 18, 28, 0.82);
+            --card: rgba(24, 24, 36, 0.88);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --silver: #c9cbd6;
+            --silver-bright: #f1f2f6;
+            --silver-dim: #7f8194;
+            --accent: #a855f7;
+            --accent-hover: #c084fc;
+            --accent-deep: #4c1d95;
+            --text: #ececf4;
+            --text-muted: #8b8da0;
+            --green: #10b981;
+            --red: #f43f5e;
+            --amber: #f59e0b;
+            --blue: #38bdf8;
+            --card-min-width: 420px;
+        }
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #06060a; }
+        ::-webkit-scrollbar-thumb { background: #262638; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4c1d95; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-obsidian);
+            background-image: radial-gradient(ellipse 80% 30% at 50% -5%, rgba(168, 85, 247, 0.14), transparent 70%);
+            background-attachment: fixed;
+            color: var(--text);
+            margin: 0;
+            padding: 14px 22px;
+            transition: padding-right 0.25s ease;
+        }
+        body.ref-docked { padding-right: 450px; }
+        body.ref-docked.ref-wide { padding-right: 690px; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        h1 { margin: 0; font-size: 21px; color: var(--silver-bright); display: flex; align-items: center; gap: 8px; }
+        .subhead { color: var(--text-muted); font-size: 12px; margin-top: 3px; }
+
+        .btn {
+            background: var(--accent-deep);
+            color: #fff;
+            border: 1px solid var(--accent);
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover { background: var(--accent); color: #0a0a0f; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-green { background: rgba(16, 185, 129, 0.18); border-color: var(--green); color: #a7f3d0; }
+        .btn-green:hover { background: var(--green); color: #052e16; }
+        .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fde68a; }
+        .btn-amber:hover { background: var(--amber); color: #1c1917; }
+        .btn-red { background: rgba(244, 63, 94, 0.16); border-color: var(--red); color: #fecdd3; }
+        .btn-red:hover { background: var(--red); color: #fff; }
+        .btn-blue { background: rgba(56, 189, 248, 0.14); border-color: var(--blue); color: #bae6fd; }
+        .btn-blue:hover { background: var(--blue); color: #082f49; }
+        .btn-ghost { background: var(--card); border-color: var(--card-border); color: var(--silver); }
+        .btn-ghost:hover { border-color: var(--accent); color: #fff; background: rgba(168, 85, 247, 0.16); }
+
+        .hud { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .hud-chip {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            color: var(--silver);
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .hud-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+        .hud-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .vram-bar { width: 54px; height: 6px; background: #000; border-radius: 3px; overflow: hidden; }
+        .vram-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--amber), var(--red)); }
+
+        /* Path bars */
+        .path-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: var(--panel);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+        .path-input {
+            background: #0b0b12;
+            border: 1px solid var(--card-border);
+            color: var(--silver-bright);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-family: Consolas, monospace;
+            outline: none;
+        }
+        .path-input:focus { border-color: var(--accent); }
+        select {
+            background: #0b0b12;
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        /* Balance Deck */
+        .balance-deck {
+            background: var(--panel);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        .deck-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .tier-ratio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .tier-ratio-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 9px 11px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        .tier-ratio-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .tier-ratio-card.balanced { border-color: rgba(16, 185, 129, 0.5); }
+        .tier-progress-track {
+            height: 7px;
+            background: #09090f;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 6px 0 4px 0;
+        }
+        .tier-progress-fill { height: 100%; border-radius: 4px; transition: width 0.25s ease; }
+
+        /* 65-Slot Quota Matrix */
+        .slot-matrix-wrap {
+            background: #0b0b12;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+        .slot-tier-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .slot-tier-row:last-child { margin-bottom: 0; }
+        .slot-tier-lbl {
+            width: 34px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--silver);
+        }
+        .slot-pill {
+            position: relative;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--card-border);
+            background: #141420;
+            color: var(--silver-dim);
+            cursor: pointer;
+            transition: all 0.12s ease;
+            user-select: none;
+        }
+        .slot-pill:hover { transform: translateY(-1px); filter: brightness(1.2); }
+        .slot-pill.empty { background: #14141e; color: #71717a; border-color: rgba(255,255,255,0.08); }
+        .slot-pill.underfilled { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+        .slot-pill.full { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.55); }
+        .slot-pill.overfilled { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.65); }
+        .slot-pill.active-filter { outline: 2px solid #38bdf8; outline-offset: 1px; box-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
+        .slot-pill.multi-target { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .slot-pill.has-defect::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--red);
+        }
+
+        /* Pipeline Controls Row */
+        .pipeline-row {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 10px;
+        }
+        @media (max-width: 1100px) { .pipeline-row { grid-template-columns: 1fr; } }
+        .pipeline-box {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .staging-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Tabs & Filter/Sort Bars */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            background: var(--panel);
+            color: var(--silver-dim);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .tab-btn:hover { color: var(--silver-bright); border-color: var(--accent); }
+        .tab-btn.active { background: var(--accent-deep); color: #fff; border-color: var(--accent); }
+
+        .filter-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .sort-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .sort-bar input {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            min-width: 240px;
+        }
+        .chip {
+            background: var(--card);
+            color: var(--silver);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .chip.on { background: var(--accent-deep); border-color: var(--accent); color: #fff; }
+
+        /* Grid & Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
+            gap: 14px;
+        }
+        .swimlane {
+            background: var(--panel);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            margin-bottom: 14px;
+            padding: 10px;
+        }
+        .swimlane-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            color: var(--silver-bright);
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .swimlane-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+        .swimlane-row .render-card { min-width: var(--card-min-width); max-width: var(--card-min-width); }
+        .arena { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        @media (max-width: 1100px) { .arena { grid-template-columns: 1fr; } }
+        .arena-col { background: var(--panel); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px; }
+        .fitness-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .fitness-cell { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 5px 11px; font-size: 11.5px; color: var(--silver); }
+        .lora-pill { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--card-border); background: #12121d; border-radius: 999px; padding: 2px 8px; font-size: 10.5px; cursor: pointer; color: var(--silver); margin: 2px; }
+        .lora-pill:hover { border-color: var(--accent); color: #fff; }
+        .lora-pill.pin { border-color: var(--amber); color: var(--amber); font-weight: 700; }
+        .lora-pill.ban { border-color: var(--red); color: var(--red); text-decoration: line-through; font-weight: 700; }
+        .synth-panel { margin-top: 10px; background: var(--card); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 8px; padding: 10px 12px; }
+
+        .render-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .render-card.locked {
+            border-color: rgba(16, 185, 129, 0.7);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
+        }
+        .render-card.card-tier-f {
+            border-color: rgba(244, 63, 94, 0.65);
+        }
+        .render-card.skipped { opacity: 0.52; border-style: dashed; }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+        .badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--silver);
+        }
+        .badge-t1 { background: #312e81; color: #c7d2fe; }
+        .badge-t2 { background: #7c2d12; color: #fed7aa; }
+        .badge-t3 { background: #581c87; color: #e9d5ff; }
+        .badge-t4 { background: #0c4a6e; color: #bae6fd; }
+        .badge-t5 { background: #064e3b; color: #a7f3d0; }
+        .badge-rpg-s { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .badge-rpg-a { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .badge-rpg-b { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+        .badge-rpg-c { background: rgba(249, 115, 22, 0.22); color: #fed7aa; }
+        .badge-rpg-f { background: rgba(244, 63, 94, 0.25); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.5); }
+
+        .img-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .img-container {
+            position: relative;
+            aspect-ratio: 1;
+            background: #000;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: zoom-in;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .img-label {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: rgba(6, 6, 10, 0.8);
+            color: #e2e8f0;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .tier-pill-row { display: flex; gap: 5px; align-items: center; }
+        .tier-pill-btn {
+            flex: 1;
+            background: #141420;
+            border: 1px solid var(--card-border);
+            color: var(--silver);
+            border-radius: 5px;
+            padding: 5px 0;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .tier-pill-btn.tier-s.active { background: #d97706; color: #fff; border-color: #fbbf24; }
+        .tier-pill-btn.tier-a.active { background: #059669; color: #fff; border-color: #34d399; }
+        .tier-pill-btn.tier-b.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+        .tier-pill-btn.tier-c.active { background: #ea580c; color: #fff; border-color: #fb923c; }
+        .tier-pill-btn.tier-f.active { background: #e11d48; color: #fff; border-color: #fb7185; }
+
+        .defect-row { display: flex; gap: 4px; flex-wrap: wrap; }
+        .defect-chip {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #12121b;
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--silver-dim);
+            cursor: pointer;
+        }
+        .defect-chip:hover { border-color: var(--red); color: #fecdd3; }
+        .defect-chip.on { background: rgba(244, 63, 94, 0.25); border-color: var(--red); color: #fecdd3; font-weight: 700; }
+        .positive-chip {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #101815;
+            border: 1px solid rgba(16,185,129,0.18);
+            color: #9ca3af;
+            cursor: pointer;
+        }
+        .positive-chip:hover { border-color: var(--green); color: #a7f3d0; }
+        .positive-chip.on { background: rgba(16, 185, 129, 0.25); border-color: var(--green); color: #a7f3d0; font-weight: 700; }
+
+        .metrics { font-size: 11px; color: var(--silver-dim); display: flex; flex-direction: column; gap: 2px; }
+        .director-note-input {
+            width: 100%;
+            background: #0d0d14;
+            border: 1px solid var(--card-border);
+            color: #f3e8ff;
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 11.5px;
+            outline: none;
+        }
+        .caption-box {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            background: #0b0b12;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            padding: 6px 8px;
+            max-height: 48px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .lock-btn {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--card-border);
+        }
+        .lock-btn.locked { background: #065f46; border-color: var(--green); color: #ecfdf5; }
+        .lock-btn.unlocked { background: #191926; color: var(--silver); }
+        .lock-btn.unlocked:hover { border-color: var(--green); color: #a7f3d0; }
+
+        /* Modals & Drawers */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9000;
+            justify-content: center;
+            align-items: center;
+        }
+        .lightbox-container {
+            width: 94vw;
+            height: 92vh;
+            background: #0d0d14;
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .lightbox-header, .lightbox-footer {
+            padding: 10px 16px;
+            background: #12121d;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lightbox-footer { border-bottom: none; border-top: 1px solid var(--card-border); }
+        .lightbox-body { flex: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 10px; gap: 12px; }
+        .lightbox-body img.lb-img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 6px; }
+        .lb-split .lb-img { max-width: 48%; }
+
+        .ref-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            width: 440px;
+            background: #09090f;
+            border-left: 1px solid rgba(56, 189, 248, 0.4);
+            transform: translateX(100%);
+            transition: transform 0.25s ease, width 0.2s ease;
+            z-index: 8500;
+            display: flex;
+            flex-direction: column;
+        }
+        .ref-drawer.open { transform: translateX(0); }
+        .ref-drawer.wide { width: 680px; }
+        .ref-viewport { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #050508; padding: 10px; }
+        .ref-viewport img { max-width: 100%; border-radius: 6px; }
+
+        .quota-modal-box {
+            width: 720px;
+            max-width: 94vw;
+            max-height: 86vh;
+            background: #10101a;
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .quota-modal-body { flex: 1; overflow-y: auto; padding: 14px 18px; }
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--silver-dim); background: var(--panel); border: 1px dashed var(--card-border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>👑 Vespera 450-Dataset Balance &amp; Sweep Studio</h1>
+        <div class="subhead">65-Slot Character LoRA Ratio Gate · Multi-Round Sweep Curation · Targeted ComfyUI Deficit Dispatcher · JoyCaption Alpha Two Staging</div>
+    </div>
+    <div class="hud">
+        <span class="hud-chip" id="overallBadge" style="font-weight:800;">📊 Accepted: 0 / 450</span>
+        <span class="hud-chip"><span class="hud-dot" id="comfyDot"></span> <span id="comfyText">ComfyUI</span></span>
+        <span class="hud-chip">GPU <div class="vram-bar"><div class="vram-fill" id="vramFill" style="width:0%"></div></div> <span id="vramText">0 GB</span></span>
+        <button class="btn btn-ghost" id="btnRefDrawer" onclick="toggleRefDrawer()">🧬 Ref Sheet</button>
+        <select id="pollIntervalSelect" onchange="resetPollTimer()">
+            <option value="2500" selected>Poll: 2.5s</option>
+            <option value="5000">Poll: 5s</option>
+            <option value="0">Poll: Paused</option>
+        </select>
+    </div>
+</header>
+
+<!-- Editable Workspace Path Bar (Non-Hardcoded) -->
+<div class="path-bar">
+    <span style="font-size:12px; font-weight:700; color:var(--silver);">📁 Sweep Workspace:</span>
+    <select id="workspacePresetSelect" onchange="onWorkspacePresetPick()" style="max-width:260px;"></select>
+    <input id="workspaceDirInput" class="path-input" style="flex:1; min-width:300px;" placeholder="Enter sweep workspace folder path...">
+    <button class="btn btn-blue" onclick="applyWorkspaceDir(false)">🔄 Load Folder</button>
+    <button class="btn btn-ghost" onclick="applyWorkspaceDir(true)" title="Create folder if missing and switch to it">➕ Create &amp; Use</button>
+    <span id="workspaceStatus" style="font-size:11.5px; color:var(--silver-dim);"></span>
+</div>
+
+<!-- 450 Balance & Pipeline Control Deck -->
+<div class="balance-deck">
+    <div class="deck-head">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <b style="font-size:13.5px; color:var(--silver-bright);">⚖️ Character LoRA 450-Image Balance &amp; Slot Coverage</b>
+            <span id="balanceGatePill" class="badge">Checking balance...</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="openQuotaModal()">⚙️ Edit Slot Quotas</button>
+            <button class="btn btn-green" onclick="autoFillSlots()">✨ Auto-Fill from S/A</button>
+            <button class="btn btn-red" onclick="purgeRejected()">🗑️ Purge B/C/F / Skipped</button>
+        </div>
+    </div>
+
+    <!-- Tier Ratio Progress Cards -->
+    <div class="tier-ratio-grid" id="tierRatioGrid"></div>
+
+    <!-- 65-Slot Quota Matrix -->
+    <div class="slot-matrix-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:11.5px; color:var(--silver); font-weight:700;">🎯 65-Slot Quota Matrix <span style="font-weight:400; color:var(--silver-dim);">(Click slot to filter · Ctrl+Click to multi-select for ComfyUI queueing)</span></span>
+            <span style="font-size:11px; color:var(--silver-dim);">
+                <span style="color:#71717a;">■ Empty</span> ·
+                <span style="color:#fcd34d;">■ Underfilled</span> ·
+                <span style="color:#6ee7b7;">■ Full</span> ·
+                <span style="color:#7dd3fc;">■ Overfilled</span> ·
+                <span style="color:#f43f5e;">● Has Defect/F</span>
+            </span>
+        </div>
+        <div id="slotMatrixRows"></div>
+    </div>
+
+    <!-- Dual Pipeline Row: ComfyUI Deficit Queueing + Staging & JoyCaption -->
+    <div class="pipeline-row">
+        <div class="pipeline-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <b style="font-size:12.5px; color:#7dd3fc;">🎛️ ComfyUI Targeted Deficit Dispatcher</b>
+                <span id="deficitSummaryText" style="font-size:11.5px; color:var(--silver-dim);">0 deficit renders</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <label style="font-size:11.5px; color:var(--silver); display:flex; align-items:center; gap:4px;">
+                    Workflow:
+                    <select id="workflowModeSelect" style="background:#0b0b12; border:1px solid var(--card-border); color:#fff; border-radius:5px; padding:4px 8px; font-size:12px;">
+                        <option value="standard">HyperStudio Standard</option>
+                        <option value="facedetailer">HyperStudio + FaceDetailer (5-Angle ReActor)</option>
+                    </select>
+                </label>
+                <label style="font-size:11.5px; color:var(--silver); display:flex; align-items:center; gap:4px;">
+                    Max Queue:
+                    <input id="maxQueueInput" type="number" min="1" max="200" value="45" style="width:64px; background:#0b0b12; border:1px solid var(--card-border); color:#fff; border-radius:5px; padding:4px 6px; font-size:12px;">
+                </label>
+                <button class="btn btn-blue" id="btnQueueDeficit" onclick="queueDeficitComfy(false)">🚀 Queue Deficit Slots in ComfyUI</button>
+                <button class="btn btn-ghost" onclick="queueDeficitComfy(true)">👁️ Preview Plan</button>
+            </div>
+            <div id="queuePlanStatus" style="font-size:11px; color:var(--silver-dim);">Queues ONLY missing renders per slot using Locked Active Set recipes into the active workspace folder.</div>
+        </div>
+
+        <div class="pipeline-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <b style="font-size:12.5px; color:#d8b4fe;">📝 Staging &amp; JoyCaption Alpha Two</b>
+                <div style="display:flex; gap:10px; font-size:11px; color:var(--silver-dim);">
+                    <label style="cursor:pointer;"><input type="checkbox" id="chkOverwriteCaptions"> Overwrite .txt</label>
+                    <label style="cursor:pointer;"><input type="checkbox" id="chkForceUnbalanced"> Allow Unbalanced Override</label>
+                </div>
+            </div>
+            <div class="staging-row">
+                <input id="stagingDirInput" class="path-input" style="flex:1; min-width:220px;" placeholder="Target staging path (e.g. D:\AI\Projects\ai-toolkit\Ves_Character_Lora_v7_dataset\Images)" onchange="saveStagingPath()">
+                <input id="triggerInput" class="path-input" style="width:105px;" value="vespera, " title="Trigger prefix">
+                <button class="btn" id="btnStageCaption" onclick="stageAndCaption()">📝 Stage &amp; Queue JoyCaption</button>
+            </div>
+            <div id="captionProgressWrap" style="display:none; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--silver);">
+                    <span id="captionStatusText">Idle</span>
+                    <button class="chip" onclick="cancelCaption()" style="padding:1px 7px; border-color:var(--red); color:#fecdd3;">⏹ Cancel</button>
+                </div>
+                <div class="tier-progress-track"><div id="captionProgressBar" class="tier-progress-fill" style="width:0%; background:var(--accent);"></div></div>
+                <pre id="captionLogPreview" style="margin:0; font-size:10.5px; color:var(--silver-dim); background:#07070c; padding:6px 8px; border-radius:5px; max-height:70px; overflow-y:auto; white-space:pre-wrap;"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vision + Reasoning AI Recipe Synthesis Deck -->
+    <div class="synth-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <b style="font-size:12.5px; color:#d8b4fe;">🧠 Vision + Reasoning AI Recipe Evolution (Set A / B / C)</b>
+                <span id="synthStageBadge" class="badge" style="color:var(--silver-dim);">Idle</span>
+            </div>
+            <button class="chip" id="btnToggleSynthBody" onclick="toggleSynthDeck()">▾ Collapse</button>
+        </div>
+        <div id="synthDeckBody">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+                <select id="synthTierSelect" onchange="renderDeckLoraPills()" title="Target tier to evolve">
+                    <option value="AUTO" selected>Target: Auto (Largest Deficit)</option>
+                    <option value="T1">T1 Identity</option>
+                    <option value="T2">T2 Anatomy</option>
+                    <option value="T3">T3 Wardrobe</option>
+                    <option value="T4">T4 Spatial</option>
+                    <option value="T5">T5 Lifestyle</option>
+                </select>
+                <select id="reasoningModelSelect" title="Reasoning LLM">
+                    <option value="hermes3:8b" selected>🧠 Hermes 3 (8B)</option>
+                    <option value="deepseek-r1">🔬 DeepSeek-R1</option>
+                </select>
+                <select id="mutationModeSelect" title="Recipe mutation aggressiveness">
+                    <option value="micro">Micro (Weights Only)</option>
+                    <option value="balanced" selected>Balanced (Weights + Targeted Swaps)</option>
+                    <option value="wild">Wild (Fresh Exploratory Stacks)</option>
+                </select>
+                <select id="injectLoraSelect" onchange="addInjectLora()" style="max-width:220px;">
+                    <option value="">+ Inject LoRA into Sets…</option>
+                </select>
+                <label style="font-size:11px; color:var(--silver-dim); cursor:pointer;"><input type="checkbox" id="chkSynthPurge" checked> Purge B/C/F / Skipped</label>
+                <label style="font-size:11px; color:var(--silver-dim); cursor:pointer;"><input type="checkbox" id="chkSynthAutoQueue" checked> Auto-Queue Deficit</label>
+                <button class="btn" id="btnSynthesize" onclick="synthesizeAndQueue()">🧠 Synthesize Recipes &amp; Queue Deficit</button>
+            </div>
+            <div id="injectLoraList" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;"></div>
+            <div id="deckLoraPills" style="margin-bottom:8px;"></div>
+            <textarea id="synthGuidanceInput" rows="2" style="width:100%; background:#0b0b12; border:1px solid var(--card-border); color:#f3e8ff; border-radius:6px; padding:7px 10px; font-size:12px; outline:none;" placeholder="Optional global guidance for Vision AI + Reasoning LLM (your per-card positive/negative quick-tags and notes are automatically included)..."></textarea>
+            <div id="synthDossierBanner" style="margin-top:6px; font-size:11px; color:var(--silver-dim);"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Tier Tabs -->
+<div class="tabs-bar">
+    <button class="tab-btn active" id="tabALL" onclick="selectTier('ALL')">🌐 All Tiers (<span id="countAll">0</span>)</button>
+    <button class="tab-btn" id="tabT1" onclick="selectTier('T1')">🎯 T1 Identity (<span id="countT1">0</span>)</button>
+    <button class="tab-btn" id="tabT2" onclick="selectTier('T2')">🔥 T2 Anatomy (<span id="countT2">0</span>)</button>
+    <button class="tab-btn" id="tabT3" onclick="selectTier('T3')">👗 T3 Wardrobe (<span id="countT3">0</span>)</button>
+    <button class="tab-btn" id="tabT4" onclick="selectTier('T4')">🌐 T4 Spatial (<span id="countT4">0</span>)</button>
+    <button class="tab-btn" id="tabT5" onclick="selectTier('T5')">📸 T5 Lifestyle (<span id="countT5">0</span>)</button>
+    <button class="tab-btn" id="tabFLAGGED" onclick="selectTier('FLAGGED')" style="color:#fecdd3;">⚠️ Mutated / F (<span id="countFlagged">0</span>)</button>
+    <button class="tab-btn" id="tabSKIPPED" onclick="selectTier('SKIPPED')">⏭️ Skipped (<span id="countSkipped">0</span>)</button>
+</div>
+
+<!-- Filter Status Bar -->
+<div class="filter-status-bar">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="tab-btn active" id="filter-all" onclick="setCardFilter('all')">All</button>
+        <button class="tab-btn" id="filter-unrated" onclick="setCardFilter('unrated')">⚪ Unrated (<span id="countUnrated">0</span>)</button>
+        <button class="tab-btn" id="filter-locked" onclick="setCardFilter('locked')">🔒 Accepted (<span id="countLocked">0</span>)</button>
+        <button class="tab-btn" id="filter-underfilled" onclick="setCardFilter('underfilled')">🟡 Underfilled Slots</button>
+        <button class="tab-btn" id="filter-overfilled" onclick="setCardFilter('overfilled')">🔵 Overfilled Slots</button>
+        <button class="tab-btn" id="filter-dups" onclick="setCardFilter('dups')">♻️ Dup Round/Seed</button>
+        <button class="tab-btn" id="filter-tier-S" onclick="setCardFilter('tier-S')">⭐ S (<span id="countS">0</span>)</button>
+        <button class="tab-btn" id="filter-tier-A" onclick="setCardFilter('tier-A')">✨ A (<span id="countA">0</span>)</button>
+        <button class="tab-btn" id="filter-tier-B" onclick="setCardFilter('tier-B')">⚪ B (<span id="countB">0</span>)</button>
+        <button class="tab-btn" id="filter-tier-C" onclick="setCardFilter('tier-C')">⚠️ C (<span id="countC">0</span>)</button>
+        <button class="tab-btn" id="filter-tier-F" onclick="setCardFilter('tier-F')">❌ F (<span id="countF">0</span>)</button>
+    </div>
+</div>
+
+<!-- Set A / B / C Fitness Strip -->
+<div class="fitness-strip" id="fitnessStrip"></div>
+
+<!-- Sort & View Bar (Matching Recipe Studio Sorting UX) -->
+<div class="sort-bar">
+    <select id="sortKey" onchange="handleSortKeyChange()">
+        <option value="slot" selected>Slot # (0 → 64)</option>
+        <option value="deficit">Slot Deficit (Needs Most First)</option>
+        <option value="parity">Parity score (High → Low)</option>
+        <option value="pore">Pore score (Micro-acutance)</option>
+        <option value="rg">R/G ratio (Closest to 1.35)</option>
+        <option value="rpg">RPG tier (S → A → B → C → F)</option>
+        <option value="round">Round #</option>
+        <option value="seed">Seed</option>
+    </select>
+    <select id="sortDir" onchange="renderCards()">
+        <option value="asc" selected>↑ Ascending</option>
+        <option value="desc">↓ Descending</option>
+    </select>
+    <input id="searchBox" placeholder="🔍 Search captions, pose name, slot #, filename, defect..." oninput="renderCards()">
+    <span id="slotFilterChip" style="display:none; align-items:center; gap:6px; background:#0369a1; border:1px solid #38bdf8; color:#fff; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700;">
+        🎯 Slot #<span id="slotFilterNum">0</span>
+        <span style="cursor:pointer;" onclick="selectSlotFilter(null)">✖</span>
+    </span>
+    <span id="setChips" style="display:inline-flex; gap:5px; flex-wrap:wrap;"></span>
+    <span style="margin-left:auto; display:inline-flex; gap:6px; align-items:center;">
+        <span style="font-size:11px; color:var(--silver-dim);">Size:</span>
+        <button class="chip" id="size320" onclick="setCardSize('320')">Compact</button>
+        <button class="chip on" id="size420" onclick="setCardSize('420')">Standard</button>
+        <button class="chip" id="size500" onclick="setCardSize('500')">Large</button>
+        <button class="chip" id="size600" onclick="setCardSize('600')">XL</button>
+        <span style="border-left:1px solid var(--card-border); height:16px; margin:0 3px;"></span>
+        <button class="chip on" id="viewGrid" onclick="setView('grid')">▦ Grid</button>
+        <button class="chip" id="viewLanes" onclick="setView('lanes')">🏁 Slot Showdown</button>
+        <button class="chip" id="viewArena" onclick="setView('arena')">⚔️ Set Arena</button>
+    </span>
+</div>
+
+<!-- Render Grid -->
+<div id="grid" class="grid">
+    <div class="empty-state">Loading sweep renders...</div>
+</div>
+
+<!-- Lightbox Modal -->
+<div id="lightboxModal" class="modal-overlay" onclick="closeModal()">
+    <div class="lightbox-container" onclick="event.stopPropagation()">
+        <div class="lightbox-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span id="lbSlotBadge" class="badge badge-t1"></span>
+                <span id="lbTitle" style="font-size:13px; font-weight:700; color:var(--silver-bright);"></span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="chip" id="lbSplitBtn" onclick="toggleLightboxSplit()">👥 Full + Crop</button>
+                <button class="tier-pill-btn tier-s" style="padding:4px 10px;" onclick="rateLightbox('S')">⭐ S</button>
+                <button class="tier-pill-btn tier-a" style="padding:4px 10px;" onclick="rateLightbox('A')">✨ A</button>
+                <button class="tier-pill-btn tier-b" style="padding:4px 10px;" onclick="rateLightbox('B')">⚪ B</button>
+                <button class="tier-pill-btn tier-c" style="padding:4px 10px;" onclick="rateLightbox('C')">⚠️ C</button>
+                <button class="tier-pill-btn tier-f" style="padding:4px 10px;" onclick="rateLightbox('F')">❌ F</button>
+                <button class="btn btn-green" id="lbLockBtn" onclick="toggleLockLightbox()">🔒 Accept</button>
+                <button class="btn btn-ghost" onclick="closeModal()">✖</button>
+            </div>
+        </div>
+        <div class="lightbox-body" id="lbBody">
+            <img id="lbFullImg" class="lb-img" src="" alt="Render">
+            <img id="lbCropImg" class="lb-img" src="" alt="Crop" style="display:none;">
+        </div>
+        <div class="lightbox-footer">
+            <span style="font-size:11.5px; color:var(--silver-dim);"><b>← / →</b> step · <b>S/A/B/C/F</b> rate · <b>L</b> accept/unlock · <b>X</b> skip · <b>Esc</b> close</span>
+            <input id="lbNoteInput" class="director-note-input" style="max-width:440px;" placeholder="Director note..." onchange="saveNoteLightbox(this.value)">
+        </div>
+    </div>
+</div>
+
+<!-- Quota Editor Modal -->
+<div id="quotaModal" class="modal-overlay" onclick="closeQuotaModal()">
+    <div class="quota-modal-box" onclick="event.stopPropagation()">
+        <div class="lightbox-header">
+            <b style="color:#fff;">⚙️ Edit 450-Dataset Slot Quotas (65 Slots)</b>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-amber" onclick="resetQuotas450()">↺ Reset 450 Preset</button>
+                <button class="btn btn-green" onclick="saveQuotasModal()">💾 Save Quotas</button>
+                <button class="btn btn-ghost" onclick="closeQuotaModal()">✖</button>
+            </div>
+        </div>
+        <div class="quota-modal-body" id="quotaModalBody"></div>
+    </div>
+</div>
+
+<!-- Ground-Truth Reference Drawer -->
+<div id="refDrawer" class="ref-drawer">
+    <div class="lightbox-header">
+        <b style="color:#7dd3fc; font-size:13px;">🧬 Ground-Truth 6-Panel Reference</b>
+        <div style="display:flex; gap:6px;">
+            <button class="chip" onclick="toggleRefWide()">◨ Wide</button>
+            <button class="chip" onclick="toggleRefDrawer(false)">✖</button>
+        </div>
+    </div>
+    <div class="ref-viewport">
+        <img id="refImg" src="/api/master_reference" alt="Vespera Turnaround Reference">
+    </div>
+</div>
+
+<script>
+const POSITIVE_TAGS = ['Perfect Face', 'Natural Skin / Pores', 'Great Anatomy', 'Sharp Details', 'Good Lighting', 'On-Prompt Pose'];
+const DEFECT_TAGS = ['Mutations', 'Face Drift', 'Plastic Skin', 'Bad Framing', 'Bad Lighting'];
+let appConfig = {};
+let slotNames = {};
+let cachedRenders = [];
+let visibleOrdered = [];
+let balanceData = null;
+let currentTier = 'ALL';
+let currentFilter = 'all';
+let viewMode = 'grid';
+let currentCardSize = localStorage.getItem('v450_card_size') || '420';
+let selectedSlotFilter = null;
+let multiSelectedSlots = new Set();
+let pollTimer = null;
+let lbCurrentFilename = null;
+let lbSplitMode = false;
+let lastFingerprint = '';
+let setFilter = 'all';
+let recipeData = null;
+let loraPins = {};
+let injectLoras = [];
+
+function setCardSize(sz) {
+    currentCardSize = sz;
+    localStorage.setItem('v450_card_size', sz);
+    document.documentElement.style.setProperty('--card-min-width', sz + 'px');
+    ['320', '420', '500', '600'].forEach(s => {
+        const el = document.getElementById('size' + s);
+        if (el) el.classList.toggle('on', s === sz);
+    });
+}
+
+function setView(mode) {
+    viewMode = mode;
+    document.getElementById('viewGrid').classList.toggle('on', mode === 'grid');
+    document.getElementById('viewLanes').classList.toggle('on', mode === 'lanes');
+    const arenaBtn = document.getElementById('viewArena');
+    if (arenaBtn) arenaBtn.classList.toggle('on', mode === 'arena');
+    renderCards();
+}
+
+function isUserInteracting() {
+    const ae = document.activeElement;
+    return ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+}
+
+async function init() {
+    setCardSize(currentCardSize);
+    await loadConfig();
+    await loadRecipeTelemetry();
+    await fetchRenders(true);
+    pollHud();
+    pollCaptionStatus();
+    pollSynthesisStatus();
+    setInterval(pollHud, 6000);
+    setInterval(pollCaptionStatus, 3000);
+    setInterval(pollSynthesisStatus, 2500);
+    resetPollTimer();
+}
+
+async function loadConfig() {
+    const res = await fetch('/api/config');
+    const data = await res.json();
+    appConfig = data.config || {};
+    slotNames = data.slot_names || {};
+
+    const wsInput = document.getElementById('workspaceDirInput');
+    if (wsInput && !wsInput.value) wsInput.value = appConfig.workspace_dir || '';
+
+    const stInput = document.getElementById('stagingDirInput');
+    if (stInput) stInput.value = appConfig.staging_dir || '';
+
+    const trgInput = document.getElementById('triggerInput');
+    if (trgInput && appConfig.trigger_prefix !== undefined) trgInput.value = appConfig.trigger_prefix;
+
+    const presetSel = document.getElementById('workspacePresetSelect');
+    if (presetSel) {
+        const presets = data.workspace_presets || [];
+        presetSel.innerHTML = '<option value="">Quick Switch Folder…</option>' +
+            presets.map(p => `<option value="${p}" ${p === appConfig.workspace_dir ? 'selected' : ''}>${p.split('\\').pop() || p}</option>`).join('');
+    }
+}
+
+function onWorkspacePresetPick() {
+    const sel = document.getElementById('workspacePresetSelect');
+    if (sel && sel.value) {
+        document.getElementById('workspaceDirInput').value = sel.value;
+        applyWorkspaceDir(false);
+    }
+}
+
+async function applyWorkspaceDir(createMissing) {
+    const ws = document.getElementById('workspaceDirInput').value.trim();
+    if (!ws) return alert('Enter a sweep workspace path.');
+    const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ workspace_dir: ws, create_if_missing: createMissing })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || 'Failed to update workspace path');
+    appConfig = data.config;
+    lastFingerprint = '';
+    await fetchRenders(true);
+}
+
+async function saveStagingPath() {
+    const st = document.getElementById('stagingDirInput').value.trim();
+    const trg = document.getElementById('triggerInput').value;
+    await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ staging_dir: st, trigger_prefix: trg })
+    });
+}
+
+async function fetchRenders(force = false) {
+    try {
+        const res = await fetch('/api/renders?tier=ALL');
+        if (!res.ok) return;
+        const data = await res.json();
+        cachedRenders = data.renders || [];
+        balanceData = data.balance || null;
+
+        const wsStatus = document.getElementById('workspaceStatus');
+        if (wsStatus) {
+            wsStatus.innerHTML = data.workspace_exists
+                ? `<span style="color:var(--green);">● Folder Ready (${data.total_workspace_renders} PNGs)</span>`
+                : `<span style="color:var(--amber);">○ Folder does not exist yet (click Create & Use or queue renders)</span>`;
+        }
+
+        updateTabCounts(data);
+        renderBalanceDeck();
+        renderSetChips();
+        renderFitness();
+
+        const fp = cachedRenders.length + ':' + cachedRenders.map(r => `${r.filename}:${r.is_locked}:${r.rpg_tier}:${r.is_skipped}:${(r.defect_flags||[]).join('|')}:${(r.positive_flags||[]).join('|')}`).join(',');
+        if (force || fp !== lastFingerprint) {
+            lastFingerprint = fp;
+            if (!isUserInteracting() || force) renderCards();
+        }
+    } catch (e) {
+        console.error('fetchRenders error:', e);
+    }
+}
+
+function updateTabCounts(data) {
+    const tc = data.tier_counts || {};
+    document.getElementById('countAll').textContent = cachedRenders.filter(r => !r.is_skipped).length;
+    document.getElementById('countT1').textContent = tc.T1 || 0;
+    document.getElementById('countT2').textContent = tc.T2 || 0;
+    document.getElementById('countT3').textContent = tc.T3 || 0;
+    document.getElementById('countT4').textContent = tc.T4 || 0;
+    document.getElementById('countT5').textContent = tc.T5 || 0;
+    document.getElementById('countFlagged').textContent = cachedRenders.filter(r => r.rpg_tier === 'F' || (r.defect_flags || []).length > 0).length;
+    document.getElementById('countSkipped').textContent = cachedRenders.filter(r => r.is_skipped).length;
+
+    const active = cachedRenders.filter(r => !r.is_skipped);
+    document.getElementById('countUnrated').textContent = active.filter(r => !r.rpg_tier).length;
+    document.getElementById('countLocked').textContent = active.filter(r => r.is_locked).length;
+    ['S', 'A', 'B', 'C', 'F'].forEach(t => {
+        document.getElementById('count' + t).textContent = active.filter(r => r.rpg_tier === t).length;
+    });
+}
+
+function renderBalanceDeck() {
+    if (!balanceData) return;
+    const ov = balanceData.overall;
+    const tb = balanceData.tier_balance;
+    const sc = balanceData.slot_coverage;
+
+    const badge = document.getElementById('overallBadge');
+    badge.textContent = `📊 Accepted: ${ov.accepted_total} / ${ov.target_total} (${ov.pct_complete}%) · Deficit: ${ov.deficit_total}`;
+    badge.style.borderColor = ov.is_balanced ? 'var(--green)' : 'var(--amber)';
+    badge.style.color = ov.is_balanced ? '#6ee7b7' : '#fde68a';
+
+    const gate = document.getElementById('balanceGatePill');
+    if (ov.is_balanced) {
+        gate.textContent = '✅ BALANCED 450 READY FOR JOYCAPTION';
+        gate.style.background = 'rgba(16,185,129,0.22)';
+        gate.style.color = '#6ee7b7';
+    } else {
+        gate.textContent = `⏳ Deficit: ${ov.deficit_total} · Overfill: ${ov.overfill_total}`;
+        gate.style.background = 'rgba(245,158,11,0.18)';
+        gate.style.color = '#fde68a';
+    }
+
+    document.getElementById('deficitSummaryText').textContent =
+        `${ov.deficit_total} missing across ${Object.values(sc).filter(x => x.deficit > 0).length} underfilled slot(s)`;
+
+    const ratioGrid = document.getElementById('tierRatioGrid');
+    ratioGrid.innerHTML = ['T1', 'T2', 'T3', 'T4', 'T5'].map(tKey => {
+        const t = tb[tKey];
+        const pct = Math.min(100, t.pct_filled);
+        const col = t.deficit === 0 && t.overfill === 0 ? 'var(--green)' : t.overfill > 0 ? 'var(--blue)' : 'var(--amber)';
+        return `
+            <div class="tier-ratio-card ${t.deficit === 0 && t.overfill === 0 ? 'balanced' : ''}" onclick="selectTier('${tKey}')">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <b style="font-size:12px; color:#fff;">${tKey}</b>
+                    <span style="font-size:12px; font-weight:800; color:${col};">${t.accepted} / ${t.target}</span>
+                </div>
+                <div class="tier-progress-track"><div class="tier-progress-fill" style="width:${pct}%; background:${col};"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--silver-dim);">
+                    <span>Share: ${t.actual_ratio_pct}% (Target ${t.target_ratio_pct}%)</span>
+                    <span>${t.deficit > 0 ? 'Need ' + t.deficit : t.overfill > 0 ? '+' + t.overfill + ' over' : '✓ Full'}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const tierRanges = { T1: [0, 14], T2: [15, 24], T3: [25, 39], T4: [40, 49], T5: [50, 64] };
+    document.getElementById('slotMatrixRows').innerHTML = Object.entries(tierRanges).map(([tKey, [lo, hi]]) => {
+        let pills = '';
+        for (let sid = lo; sid <= hi; sid++) {
+            const s = sc[String(sid)];
+            const isActive = selectedSlotFilter === sid;
+            const isMulti = multiSelectedSlots.has(sid);
+            const hasDef = s.flagged_failed > 0;
+            const tip = `Slot #${sid} (${s.name}) · Accepted ${s.accepted}/${s.target} · Available: ${s.available} · Failed/F: ${s.flagged_failed}${s.duplicate_rounds ? ' · Duplicate rounds!' : ''}`;
+            pills += `<span class="slot-pill ${s.status} ${isActive ? 'active-filter' : ''} ${isMulti ? 'multi-target' : ''} ${hasDef ? 'has-defect' : ''}" title="${tip}" onclick="handleSlotPillClick(${sid}, event)">S${String(s.slot_in_tier).padStart(2,'0')} (${s.accepted}/${s.target})</span>`;
+        }
+        return `<div class="slot-tier-row"><span class="slot-tier-lbl">${tKey}</span>${pills}</div>`;
+    }).join('');
+}
+
+function handleSlotPillClick(sid, ev) {
+    if (ev && (ev.ctrlKey || ev.metaKey)) {
+        if (multiSelectedSlots.has(sid)) multiSelectedSlots.delete(sid);
+        else multiSelectedSlots.add(sid);
+        renderBalanceDeck();
+        return;
+    }
+    selectSlotFilter(selectedSlotFilter === sid ? null : sid);
+}
+
+function selectSlotFilter(sid) {
+    selectedSlotFilter = sid;
+    const chip = document.getElementById('slotFilterChip');
+    if (sid !== null) {
+        chip.style.display = 'inline-flex';
+        document.getElementById('slotFilterNum').textContent = sid;
+    } else {
+        chip.style.display = 'none';
+    }
+    renderBalanceDeck();
+    renderCards();
+}
+
+function selectTier(t) {
+    currentTier = t;
+    ['ALL', 'T1', 'T2', 'T3', 'T4', 'T5', 'FLAGGED', 'SKIPPED'].forEach(k => {
+        const btn = document.getElementById('tab' + k);
+        if (btn) btn.classList.toggle('active', k === t);
+    });
+    renderCards();
+}
+
+function setCardFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('[id^="filter-"]').forEach(b => b.classList.toggle('active', b.id === 'filter-' + f));
+    renderCards();
+}
+
+function handleSortKeyChange() {
+    const k = document.getElementById('sortKey').value;
+    document.getElementById('sortDir').value = (k === 'slot' || k === 'round' || k === 'seed') ? 'asc' : 'desc';
+    renderCards();
+}
+
+function applySortSearch(list) {
+    const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+    const sKey = document.getElementById('sortKey').value;
+    const mul = document.getElementById('sortDir').value === 'asc' ? 1 : -1;
+    const rpgRank = { S: 5, A: 4, B: 3, C: 2, F: 1, '': 0 };
+
+    const out = list.filter(r => {
+        if (selectedSlotFilter !== null && r.slot_id !== selectedSlotFilter) return false;
+        if (setFilter !== 'all' && (r.set_id || 'default') !== setFilter) return false;
+        if (!q) return true;
+        const loras = (r.active_lora_stack || []).map(l => l.name || l.lora || '').join(' ');
+        const hay = `${r.filename} ${r.slot_id} ${r.pose_name} ${r.training_caption} ${loras} ${(r.defect_flags||[]).join(' ')} ${(r.positive_flags||[]).join(' ')} ${r.director_note}`.toLowerCase();
+        return hay.includes(q);
+    });
+
+    out.sort((a, b) => {
+        let diff = 0;
+        if (sKey === 'slot') {
+            diff = (a.slot_id - b.slot_id) * mul;
+            if (diff === 0) diff = (a.round_number - b.round_number) * mul;
+        } else if (sKey === 'deficit') {
+            diff = ((a.slot_deficit || 0) - (b.slot_deficit || 0)) * mul;
+        } else if (sKey === 'parity') {
+            diff = ((a.parity_score || 0) - (b.parity_score || 0)) * mul;
+        } else if (sKey === 'pore') {
+            diff = ((a.dermal_pore_score || 0) - (b.dermal_pore_score || 0)) * mul;
+        } else if (sKey === 'rg') {
+            diff = (-Math.abs((a.rg_color_ratio || 1.35) - 1.35) - -Math.abs((b.rg_color_ratio || 1.35) - 1.35)) * mul;
+        } else if (sKey === 'rpg') {
+            diff = ((rpgRank[a.rpg_tier] || 0) - (rpgRank[b.rpg_tier] || 0)) * mul;
+        } else if (sKey === 'round') {
+            diff = (a.round_number - b.round_number) * mul;
+        } else if (sKey === 'seed') {
+            diff = (a.seed - b.seed) * mul;
+        }
+        if (diff !== 0) return diff;
+        if (a.slot_id !== b.slot_id) return a.slot_id - b.slot_id;
+        return a.filename.localeCompare(b.filename);
+    });
+    return out;
+}
+
+function renderCards() {
+    const container = document.getElementById('grid');
+    let list = cachedRenders.filter(r => {
+        if (currentTier === 'SKIPPED') return r.is_skipped;
+        if (currentTier === 'FLAGGED') return r.rpg_tier === 'F' || (r.defect_flags || []).length > 0;
+        if (r.is_skipped) return false;
+        if (currentTier !== 'ALL' && r.tier !== currentTier) return false;
+
+        if (currentFilter === 'unrated') return !r.rpg_tier;
+        if (currentFilter === 'locked') return r.is_locked;
+        if (currentFilter === 'underfilled') return (r.slot_deficit || 0) > 0;
+        if (currentFilter === 'overfilled') return r.slot_status === 'overfilled';
+        if (currentFilter === 'dups') return r.is_duplicate_round || r.is_duplicate_seed;
+        if (currentFilter.startsWith('tier-')) return r.rpg_tier === currentFilter.slice(5);
+        return true;
+    });
+
+    list = applySortSearch(list);
+    visibleOrdered = list;
+
+    if (!list.length) {
+        container.className = 'grid';
+        container.innerHTML = `<div class="empty-state">No renders match the current filters in <code>${appConfig.workspace_dir || ''}</code>.</div>`;
+        return;
+    }
+
+    if (viewMode === 'lanes') {
+        container.className = '';
+        const bySlot = {};
+        list.forEach(r => { (bySlot[r.slot_id] = bySlot[r.slot_id] || []).push(r); });
+        container.innerHTML = Object.keys(bySlot).sort((a, b) => Number(a) - Number(b)).map(sid => {
+            const grp = bySlot[sid];
+            const sc = balanceData?.slot_coverage?.[sid] || {};
+            return `<div class="swimlane"><div class="swimlane-head"><span>Slot #${sid} · ${sc.name || ''}</span><span>Accepted ${sc.accepted || 0}/${sc.target || 0} · ${grp.length} render(s)</span></div><div class="swimlane-row">${grp.map(cardHtml).join('')}</div></div>`;
+        }).join('');
+    } else if (viewMode === 'arena') {
+        container.className = 'arena';
+        const sets = Array.from(new Set(list.map(r => r.set_id || 'default'))).slice(0, 3);
+        while (sets.length < 3) sets.push(`set_${String.fromCharCode(97 + sets.length)}`);
+        container.innerHTML = sets.map(sid => {
+            const colCards = list.filter(r => (r.set_id || 'default') === sid);
+            return `<div class="arena-col"><div class="swimlane-head"><span>⚔️ ${sid.toUpperCase()} (${colCards.length})</span></div><div style="display:flex;flex-direction:column;gap:12px">${colCards.map(cardHtml).join('')}</div></div>`;
+        }).join('');
+    } else {
+        container.className = 'grid';
+        container.innerHTML = list.map(cardHtml).join('');
+    }
+}
+
+function cardHtml(r) {
+    const tierCls = `badge-${r.tier.toLowerCase()}`;
+    const rpgCls = r.rpg_tier ? `badge-rpg-${r.rpg_tier.toLowerCase()}` : '';
+    const cardTierCls = r.rpg_tier ? `card-tier-${r.rpg_tier.toLowerCase()}` : '';
+    const flags = r.defect_flags || [];
+    const posFlags = r.positive_flags || [];
+    const quotaCol = r.slot_status === 'full' ? '#6ee7b7' : r.slot_status === 'overfilled' ? '#7dd3fc' : '#fcd34d';
+    const wsEnc = encodeURIComponent(appConfig.workspace_dir || '');
+
+    const positiveChips = POSITIVE_TAGS.map(tag => {
+        const active = posFlags.includes(tag) ? 'on' : '';
+        return `<span class="positive-chip ${active}" onclick="event.stopPropagation(); togglePositive('${r.filename}', '${tag}')">${tag}</span>`;
+    }).join('');
+
+    const defectChips = DEFECT_TAGS.map(tag => {
+        const active = flags.includes(tag) ? 'on' : '';
+        return `<span class="defect-chip ${active}" onclick="event.stopPropagation(); toggleDefect('${r.filename}', '${tag}')">${tag}</span>`;
+    }).join('');
+
+    const loraPills = (r.active_lora_stack || []).map(l => {
+        const raw = l.name || l.lora || '';
+        const shortName = raw.replace('.safetensors', '');
+        const st = loraPins[raw] || '';
+        const w = l.strength_model !== undefined ? `@${l.strength_model}` : '';
+        return `<span class="lora-pill ${st}" onclick="event.stopPropagation(); cyclePin('${raw.replace(/'/g, "\\'")}')">${st === 'pin' ? '📌 ' : st === 'ban' ? '🚫 ' : ''}${shortName} ${w}</span>`;
+    }).join('');
+
+    return `
+        <div class="render-card ${r.is_locked ? 'locked' : ''} ${r.is_skipped ? 'skipped' : ''} ${cardTierCls}" data-filename="${r.filename}">
+            <div class="card-header">
+                <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                    <span class="badge ${tierCls}" style="cursor:pointer;" onclick="selectSlotFilter(${r.slot_id})">${r.tier}_S${String(r.slot_in_tier).padStart(2,'0')}_R${String(r.round_number).padStart(2,'0')}</span>
+                    <span class="badge" style="color:${quotaCol}; border:1px solid ${quotaCol};">Slot #${r.slot_id} (${r.slot_accepted}/${r.slot_target})</span>
+                    <span class="badge">${(r.set_id || 'default').toUpperCase()}</span>
+                    ${r.rpg_tier ? `<span class="badge ${rpgCls}">${r.rpg_tier}-TIER</span>` : '<span class="badge">UNRATED</span>'}
+                    ${r.is_duplicate_round ? '<span class="badge" style="background:rgba(245,158,11,0.22); color:#fde68a;">♻️ Dup Round</span>' : ''}
+                </div>
+                <span class="badge">${r.is_locked ? '🔒 ACCEPTED' : 'SEED: ' + r.seed}</span>
+            </div>
+
+            <div style="font-size:11.5px; font-weight:700; color:var(--silver);">${r.pose_name}</div>
+
+            <div class="img-row">
+                <div class="img-container" onclick="openModal('${r.filename}')">
+                    <img src="/images/${encodeURIComponent(r.filename)}?workspace_dir=${wsEnc}" loading="lazy">
+                    <span class="img-label">Full Render</span>
+                </div>
+                <div class="img-container" onclick="openModal('${r.filename}', true)">
+                    <img src="/images/${encodeURIComponent(r.crop_filename)}?workspace_dir=${wsEnc}" loading="lazy">
+                    <span class="img-label">Face Crop</span>
+                </div>
+            </div>
+
+            <div class="tier-pill-row">
+                ${['S', 'A', 'B', 'C', 'F'].map(t =>
+                    `<button class="tier-pill-btn tier-${t.toLowerCase()} ${r.rpg_tier === t ? 'active' : ''}" onclick="rateRender('${r.filename}', '${r.rpg_tier === t ? '' : t}')">${t}</button>`
+                ).join('')}
+            </div>
+
+            <div class="defect-row">${positiveChips}</div>
+            <div class="defect-row">${defectChips}</div>
+
+            <div class="metrics">
+                <div><b>Parity:</b> ${r.parity_score} | <b>Pore:</b> ${r.dermal_pore_score} | <b>R/G:</b> ${r.rg_color_ratio}</div>
+                <div><b>Framing:</b> ${r.framing} · <b>Status:</b> ${r.culling_status}</div>
+            </div>
+
+            <input class="director-note-input" value="${(r.director_note || '').replace(/"/g, '&quot;')}" placeholder="Director note / mutation note..." onchange="saveNote('${r.filename}', this.value)">
+            ${loraPills ? `<div style="display:flex; flex-wrap:wrap; gap:2px;">${loraPills}</div>` : ''}
+            <div class="caption-box" title="${(r.training_caption || '').replace(/"/g, '&quot;')}">${r.training_caption || 'No caption yet (will be generated by JoyCaption on staging)'}</div>
+
+            <div style="display:flex; gap:6px; margin-top:auto;">
+                <button class="lock-btn ${r.is_locked ? 'locked' : 'unlocked'}" style="flex:2;" onclick="toggleLock('${r.filename}')">
+                    ${r.is_locked ? '🔒 ACCEPTED (Click to Unlock)' : '🔓 ACCEPT INTO 450'}
+                </button>
+                <button class="lock-btn unlocked" style="flex:1;" onclick="toggleSkip('${r.filename}')">
+                    ${r.is_skipped ? '↩ Unskip' : '⏭️ Skip'}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+async function rateRender(filename, tier) {
+    const res = await fetch('/api/rate_render', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename, tier, workspace_dir: appConfig.workspace_dir })
+    });
+    const data = await res.json();
+    if (data.quota_warning) {
+        console.info(data.quota_warning);
+    }
+    await fetchRenders(true);
+    if (lbCurrentFilename === filename) syncLightboxState();
+}
+
+async function toggleLock(filename, force = false) {
+    const res = await fetch('/api/lock_render', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename, force, workspace_dir: appConfig.workspace_dir })
+    });
+    const data = await res.json();
+    if (data.requires_confirm) {
+        if (confirm(data.detail + '\n\nAccept anyway to overfill this slot?')) {
+            return toggleLock(filename, true);
+        }
+        return;
+    }
+    await fetchRenders(true);
+    if (lbCurrentFilename === filename) syncLightboxState();
+}
+
+async function togglePositive(filename, tag) {
+    await fetch('/api/flag_positive', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename, toggle_flag: tag, workspace_dir: appConfig.workspace_dir })
+    });
+    await fetchRenders(true);
+}
+
+async function toggleDefect(filename, tag) {
+    await fetch('/api/flag_defect', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename, toggle_flag: tag, workspace_dir: appConfig.workspace_dir })
+    });
+    await fetchRenders(true);
+}
+
+async function toggleSkip(filename) {
+    await fetch('/api/skip_render', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename, workspace_dir: appConfig.workspace_dir })
+    });
+    await fetchRenders(true);
+}
+
+async function saveNote(filename, director_note) {
+    await fetch('/api/save_note', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename, director_note, workspace_dir: appConfig.workspace_dir })
+    });
+}
+
+async function autoFillSlots() {
+    const res = await fetch('/api/auto_fill_slots', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ workspace_dir: appConfig.workspace_dir, tier: currentTier === 'ALL' ? null : currentTier })
+    });
+    const data = await res.json();
+    alert(data.message || 'Auto-fill complete');
+    await fetchRenders(true);
+}
+
+async function purgeRejected() {
+    if (!confirm('Permanently delete files on disk for all unaccepted B/C/F-tier / Mutated / Skipped renders in the active workspace? Accepted renders are never touched.')) return;
+    const res = await fetch('/api/purge_rejected', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ workspace_dir: appConfig.workspace_dir })
+    });
+    const data = await res.json();
+    alert(data.message || 'Purge complete');
+    await fetchRenders(true);
+}
+
+async function queueDeficitComfy(dryRun) {
+    const maxQ = parseInt(document.getElementById('maxQueueInput').value, 10) || 45;
+    const slotIds = multiSelectedSlots.size > 0 ? Array.from(multiSelectedSlots) : null;
+    const res = await fetch('/api/queue_deficit_comfy', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            workspace_dir: appConfig.workspace_dir,
+            tier: (currentTier && currentTier.startsWith('T')) ? currentTier : null,
+            slot_ids: slotIds,
+            max_queue: maxQ,
+            workflow_mode: document.getElementById('workflowModeSelect').value,
+            dry_run: dryRun
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || 'Queue failed');
+
+    const statusEl = document.getElementById('queuePlanStatus');
+    if (dryRun) {
+        const preview = (data.plan || []).map(p => `Slot #${p.slot_id} (${p.tier}): need ${p.need}`).join(' | ');
+        statusEl.textContent = data.queued ? `Preview (${data.queued} queued / ${data.total_deficit} total deficit): ${preview}` : data.message;
+    } else {
+        statusEl.textContent = data.message;
+        alert(data.message);
+    }
+}
+
+async function stageAndCaption() {
+    const stagingDir = document.getElementById('stagingDirInput').value.trim();
+    if (!stagingDir) return alert('Please specify a Target Staging Folder path in the path window first.');
+    const triggerPrefix = document.getElementById('triggerInput').value;
+    const overwrite = document.getElementById('chkOverwriteCaptions').checked;
+    const forceUnbalanced = document.getElementById('chkForceUnbalanced').checked;
+
+    const res = await fetch('/api/stage_and_caption', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            workspace_dir: appConfig.workspace_dir,
+            staging_dir: stagingDir,
+            trigger_prefix: triggerPrefix,
+            overwrite_captions: overwrite,
+            force_unbalanced: forceUnbalanced
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || 'Failed to stage & queue JoyCaption');
+    alert(data.message);
+    pollCaptionStatus();
+}
+
+async function pollCaptionStatus() {
+    try {
+        const res = await fetch('/api/caption_status');
+        if (!res.ok) return;
+        const st = await res.json();
+        const wrap = document.getElementById('captionProgressWrap');
+        if (st.status === 'idle' && !st.logs.length) {
+            wrap.style.display = 'none';
+            return;
+        }
+        wrap.style.display = 'flex';
+        document.getElementById('captionStatusText').textContent = `JoyCaption (${st.status}): ${st.captioned_txts} / ${st.total_pngs} (${st.pct}%) → ${st.staging_dir}`;
+        document.getElementById('captionProgressBar').style.width = st.pct + '%';
+        const logEl = document.getElementById('captionLogPreview');
+        logEl.textContent = (st.logs || []).join('\n');
+        logEl.scrollTop = logEl.scrollHeight;
+    } catch (e) {}
+}
+
+async function cancelCaption() {
+    await fetch('/api/cancel_caption', { method: 'POST' });
+    pollCaptionStatus();
+}
+
+async function pollHud() {
+    try {
+        const res = await fetch('/api/hud');
+        if (!res.ok) return;
+        const h = await res.json();
+        document.getElementById('comfyDot').classList.toggle('on', Boolean(h.comfy?.online));
+        document.getElementById('comfyText').textContent = h.comfy?.online
+            ? `ComfyUI (R:${h.comfy.running} P:${h.comfy.pending})`
+            : 'ComfyUI Offline';
+        if (h.vram) {
+            document.getElementById('vramFill').style.width = (h.vram.pct || 0) + '%';
+            document.getElementById('vramText').textContent = `${(h.vram.used_mb / 1024).toFixed(1)}/${(h.vram.total_mb / 1024).toFixed(0)} GB`;
+        }
+    } catch (e) {}
+}
+
+function resetPollTimer() {
+    if (pollTimer) clearInterval(pollTimer);
+    const ms = parseInt(document.getElementById('pollIntervalSelect').value, 10);
+    if (ms > 0) pollTimer = setInterval(() => fetchRenders(false), ms);
+}
+
+/* Lightbox */
+function openModal(filename, showCropFirst = false) {
+    lbCurrentFilename = filename;
+    lbSplitMode = showCropFirst;
+    syncLightboxState();
+    document.getElementById('lightboxModal').style.display = 'flex';
+}
+
+function syncLightboxState() {
+    const r = cachedRenders.find(x => x.filename === lbCurrentFilename);
+    if (!r) return;
+    const wsEnc = encodeURIComponent(appConfig.workspace_dir || '');
+    document.getElementById('lbSlotBadge').textContent = `${r.tier} · Slot #${r.slot_id} (${r.slot_accepted}/${r.slot_target})`;
+    document.getElementById('lbTitle').textContent = `${r.filename} · ${r.pose_name}`;
+    document.getElementById('lbFullImg').src = `/images/${encodeURIComponent(r.filename)}?workspace_dir=${wsEnc}`;
+    document.getElementById('lbCropImg').src = `/images/${encodeURIComponent(r.crop_filename)}?workspace_dir=${wsEnc}`;
+    document.getElementById('lbCropImg').style.display = lbSplitMode ? 'block' : 'none';
+    document.getElementById('lbBody').classList.toggle('lb-split', lbSplitMode);
+    document.getElementById('lbSplitBtn').classList.toggle('on', lbSplitMode);
+    document.getElementById('lbLockBtn').textContent = r.is_locked ? '🔒 Accepted (Unlock)' : '🔓 Accept';
+    document.getElementById('lbNoteInput').value = r.director_note || '';
+}
+
+function toggleLightboxSplit() { lbSplitMode = !lbSplitMode; syncLightboxState(); }
+function closeModal() { document.getElementById('lightboxModal').style.display = 'none'; lbCurrentFilename = null; }
+function rateLightbox(t) { if (lbCurrentFilename) rateRender(lbCurrentFilename, t); }
+function toggleLockLightbox() { if (lbCurrentFilename) toggleLock(lbCurrentFilename); }
+function saveNoteLightbox(v) { if (lbCurrentFilename) saveNote(lbCurrentFilename, v); }
+
+document.addEventListener('keydown', (e) => {
+    if (!lbCurrentFilename) return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+    }
+    const idx = visibleOrdered.findIndex(x => x.filename === lbCurrentFilename);
+    if (e.key === 'Escape') closeModal();
+    else if (e.key === 'ArrowRight' && idx >= 0 && idx < visibleOrdered.length - 1) openModal(visibleOrdered[idx + 1].filename, lbSplitMode);
+    else if (e.key === 'ArrowLeft' && idx > 0) openModal(visibleOrdered[idx - 1].filename, lbSplitMode);
+    else if (['s','a','b','c','f'].includes(e.key.toLowerCase())) rateLightbox(e.key.toUpperCase());
+    else if (e.key.toLowerCase() === 'l') toggleLockLightbox();
+    else if (e.key.toLowerCase() === 'x') toggleSkip(lbCurrentFilename);
+});
+
+/* Reference Drawer */
+function toggleRefDrawer(force = null) {
+    const d = document.getElementById('refDrawer');
+    const open = force !== null ? force : !d.classList.contains('open');
+    d.classList.toggle('open', open);
+    document.body.classList.toggle('ref-docked', open);
+}
+function toggleRefWide() {
+    const d = document.getElementById('refDrawer');
+    const wide = !d.classList.contains('wide');
+    d.classList.toggle('wide', wide);
+    document.body.classList.toggle('ref-wide', wide);
+}
+
+/* Quota Editor Modal */
+function openQuotaModal() {
+    const quotas = appConfig.slot_quotas || {};
+    let html = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px;">';
+    for (let i = 0; i < 65; i++) {
+        html += `<label style="display:flex; justify-content:space-between; align-items:center; background:#161622; padding:6px 10px; border-radius:6px; font-size:11.5px;">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px;" title="${slotNames[i] || ''}">#${i} ${slotNames[i] || ''}</span>
+            <input type="number" min="0" max="50" data-qslot="${i}" value="${quotas[String(i)] ?? 0}" style="width:54px; background:#09090f; color:#fff; border:1px solid var(--card-border); border-radius:4px; padding:3px 5px;">
+        </label>`;
+    }
+    html += '</div>';
+    document.getElementById('quotaModalBody').innerHTML = html;
+    document.getElementById('quotaModal').style.display = 'flex';
+}
+function closeQuotaModal() { document.getElementById('quotaModal').style.display = 'none'; }
+async function saveQuotasModal() {
+    const slot_quotas = {};
+    document.querySelectorAll('[data-qslot]').forEach(inp => {
+        slot_quotas[inp.getAttribute('data-qslot')] = parseInt(inp.value, 10) || 0;
+    });
+    const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ slot_quotas })
+    });
+    const data = await res.json();
+    appConfig = data.config;
+    closeQuotaModal();
+    await fetchRenders(true);
+}
+async function resetQuotas450() {
+    const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ reset_quotas_450: true })
+    });
+    const data = await res.json();
+    appConfig = data.config;
+    openQuotaModal();
+    await fetchRenders(true);
+}
+
+async function loadRecipeTelemetry() {
+    try {
+        const res = await fetch('/api/recipe_telemetry');
+        if (!res.ok) return;
+        const data = await res.json();
+        recipeData = data.recipe || null;
+        const avail = data.available_loras || [];
+        const sel = document.getElementById('injectLoraSelect');
+        if (sel && sel.options.length <= 1) {
+            sel.innerHTML = '<option value="">+ Inject LoRA into Sets…</option>' +
+                avail.map(n => `<option value="${n}">${n.replace('.safetensors', '')}</option>`).join('');
+        }
+        renderDeckLoraPills();
+        if (data.dossier && data.dossier.rationale) {
+            document.getElementById('synthDossierBanner').innerHTML =
+                `<b>Last Vision AI Dossier (${data.dossier.winning_set_recommendation || 'set_a'}):</b> ${data.dossier.rationale}`;
+        }
+    } catch (e) {}
+}
+
+function toggleSynthDeck() {
+    const body = document.getElementById('synthDeckBody');
+    const btn = document.getElementById('btnToggleSynthBody');
+    const hidden = body.style.display === 'none';
+    body.style.display = hidden ? 'block' : 'none';
+    btn.textContent = hidden ? '▾ Collapse' : '▸ Expand';
+}
+
+function renderDeckLoraPills() {
+    const box = document.getElementById('deckLoraPills');
+    if (!box || !recipeData || !recipeData.tiers) return;
+    let t = document.getElementById('synthTierSelect')?.value || 'AUTO';
+    if (t === 'AUTO') t = (currentTier && currentTier.startsWith('T')) ? currentTier : 'T1';
+    const sets = recipeData.tiers[t]?.sets || {};
+    const seen = new Map();
+    Object.values(sets).forEach(sv => {
+        (sv.loras || []).forEach(l => {
+            if (l.lora && !seen.has(l.lora)) seen.set(l.lora, l.strength_model);
+        });
+    });
+    if (!seen.size) {
+        box.innerHTML = `<span style="font-size:11px; color:var(--silver-dim);">No LoRAs configured for ${t} yet.</span>`;
+        return;
+    }
+    box.innerHTML = `<span style="font-size:11px; color:var(--silver-dim); margin-right:4px;">${t} Stack (click to Pin / Ban):</span>` +
+        Array.from(seen.entries()).map(([name, w]) => {
+            const st = loraPins[name] || '';
+            const prefix = st === 'pin' ? '📌 ' : st === 'ban' ? '🚫 ' : '';
+            return `<span class="lora-pill ${st}" onclick="cyclePin('${name.replace(/'/g, "\\'")}')">${prefix}${name.replace('.safetensors', '')} @${w}</span>`;
+        }).join('');
+}
+
+function cyclePin(name) {
+    const cur = loraPins[name];
+    if (!cur) loraPins[name] = 'pin';
+    else if (cur === 'pin') loraPins[name] = 'ban';
+    else delete loraPins[name];
+    renderDeckLoraPills();
+    renderCards();
+}
+
+function addInjectLora() {
+    const sel = document.getElementById('injectLoraSelect');
+    if (!sel || !sel.value) return;
+    if (!injectLoras.includes(sel.value)) injectLoras.push(sel.value);
+    sel.value = '';
+    renderInjectLoras();
+}
+
+function removeInjectLora(name) {
+    injectLoras = injectLoras.filter(x => x !== name);
+    renderInjectLoras();
+}
+
+function renderInjectLoras() {
+    const box = document.getElementById('injectLoraList');
+    if (!box) return;
+    box.innerHTML = injectLoras.map(n =>
+        `<span class="chip on" onclick="removeInjectLora('${n.replace(/'/g, "\\'")}')">💉 ${n.replace('.safetensors', '')} ×</span>`
+    ).join('');
+}
+
+function setSetFilter(s) {
+    setFilter = s;
+    renderSetChips();
+    renderCards();
+}
+
+function renderSetChips() {
+    const box = document.getElementById('setChips');
+    if (!box) return;
+    const sets = Array.from(new Set(cachedRenders.filter(r => !r.is_skipped).map(r => r.set_id || 'default')));
+    let h = `<button class="chip ${setFilter === 'all' ? 'on' : ''}" onclick="setSetFilter('all')">All Sets</button>`;
+    sets.forEach(sid => {
+        h += `<button class="chip ${setFilter === sid ? 'on' : ''}" onclick="setSetFilter('${sid}')">${sid.toUpperCase()}</button>`;
+    });
+    box.innerHTML = h;
+}
+
+function renderFitness() {
+    const strip = document.getElementById('fitnessStrip');
+    if (!strip) return;
+    const active = cachedRenders.filter(r => !r.is_skipped);
+    if (!active.length) { strip.innerHTML = ''; return; }
+    const weights = { S: 4, A: 3, B: 2, C: 1, F: 0 };
+    const bySet = {};
+    active.forEach(r => {
+        const sid = r.set_id || 'default';
+        if (!bySet[sid]) bySet[sid] = { scores: [], pores: [], rgs: [], count: 0 };
+        bySet[sid].count++;
+        bySet[sid].pores.push(Number(r.dermal_pore_score || 0));
+        bySet[sid].rgs.push(Number(r.rg_color_ratio || 1.35));
+        if (weights[r.rpg_tier] !== undefined) bySet[sid].scores.push(weights[r.rpg_tier]);
+    });
+    strip.innerHTML = Object.entries(bySet).map(([sid, st]) => {
+        const fit = st.scores.length ? (st.scores.reduce((a, b) => a + b, 0) / st.scores.length).toFixed(2) : '–';
+        const pore = Math.round(st.pores.reduce((a, b) => a + b, 0) / st.pores.length);
+        const rg = (st.rgs.reduce((a, b) => a + b, 0) / st.rgs.length).toFixed(2);
+        const fnum = parseFloat(fit);
+        const col = isNaN(fnum) ? 'var(--silver)' : fnum >= 3.0 ? 'var(--green)' : fnum >= 2.0 ? 'var(--amber)' : 'var(--red)';
+        return `<div class="fitness-cell"><b style="color:${col}">${sid.toUpperCase()}</b> · Fitness <b style="color:${col}">${fit}/4</b> · Pore <b>${pore}</b> · R/G <b>${rg}</b> · n=${st.count}</div>`;
+    }).join('');
+}
+
+async function synthesizeAndQueue() {
+    const btn = document.getElementById('btnSynthesize');
+    btn.disabled = true;
+    btn.textContent = '⏳ Vision + Reasoning AI Synthesizing...';
+    try {
+        const res = await fetch('/api/synthesize_and_queue', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                workspace_dir: appConfig.workspace_dir,
+                active_tier: document.getElementById('synthTierSelect').value,
+                text_model: document.getElementById('reasoningModelSelect').value,
+                mutation_mode: document.getElementById('mutationModeSelect').value,
+                guidance_notes: document.getElementById('synthGuidanceInput').value,
+                lora_pins: loraPins,
+                inject_loras: injectLoras,
+                auto_purge_rejected: document.getElementById('chkSynthPurge').checked,
+                auto_queue: document.getElementById('chkSynthAutoQueue').checked,
+                max_queue: parseInt(document.getElementById('maxQueueInput').value, 10) || 45,
+                workflow_mode: document.getElementById('workflowModeSelect').value,
+                slot_ids: multiSelectedSlots.size > 0 ? Array.from(multiSelectedSlots) : null
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.detail || 'Synthesis failed');
+        await loadRecipeTelemetry();
+        await fetchRenders(true);
+        alert(data.message || 'Synthesis complete!');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '🧠 Synthesize Recipes & Queue Deficit';
+    }
+}
+
+async function pollSynthesisStatus() {
+    try {
+        const res = await fetch('/api/synthesis_status');
+        if (!res.ok) return;
+        const st = await res.json();
+        const badge = document.getElementById('synthStageBadge');
+        if (badge) {
+            badge.textContent = st.stage || 'Idle';
+            badge.style.color = st.running ? '#fde68a' : 'var(--silver-dim)';
+        }
+    } catch (e) {}
+}
+
+init();
+</script>
+</body>
+</html>

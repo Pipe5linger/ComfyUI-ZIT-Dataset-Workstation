@@ -56,6 +56,13 @@ try:
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITBiometricCullingGateNode: {e}")
 
+try:
+    from .zit_output_path_node import ZITOutputPathNode
+    NODE_CLASS_MAPPINGS["ZITOutputPathNode"] = ZITOutputPathNode
+    NODE_DISPLAY_NAME_MAPPINGS["ZITOutputPathNode"] = "📁 0. ZIT Master Output Render Path"
+except Exception as e:
+    print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITOutputPathNode: {e}")
+
 
 # ============================================================================
 # 2. LEGACY BACKWARD-COMPATIBILITY WRAPPERS

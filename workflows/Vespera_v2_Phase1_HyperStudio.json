@@ -1,22 +1,23 @@
 {
   "id": "e5294d88-f2b2-4b34-a09d-11e3043324a3",
   "revision": 0,
-  "last_node_id": 101,
-  "last_link_id": 1001,
+  "last_node_id": 102,
+  "last_link_id": 1003,
   "nodes": [
     {
       "id": 1,
       "type": "UNETLoader",
       "pos": [
-        -210,
-        210
+        -360,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        40
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 0,
       "mode": 0,
@@ -65,6 +66,10 @@
         "z_image_turbo_bf16.safetensors",
         "default"
       ],
+      "widgets_values_named": {
+        "unet_name": "z_image_turbo_bf16.safetensors",
+        "weight_dtype": "default"
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -72,15 +77,16 @@
       "id": 2,
       "type": "CLIPLoader",
       "pos": [
-        30,
-        210
+        -130,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        40
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 1,
       "mode": 0,
@@ -140,6 +146,11 @@
         "lumina2",
         "default"
       ],
+      "widgets_values_named": {
+        "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+        "type": "lumina2",
+        "device": "default"
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -147,15 +158,16 @@
       "id": 3,
       "type": "VAELoader",
       "pos": [
-        740,
-        210
+        560,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        40
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 2,
       "mode": 0,
@@ -194,6 +206,9 @@
       "widgets_values": [
         "ae.safetensors"
       ],
+      "widgets_values_named": {
+        "vae_name": "ae.safetensors"
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -201,15 +216,16 @@
       "id": 90,
       "type": "PrimitiveNode",
       "pos": [
-        840,
-        260
+        -330,
+        600
       ],
       "size": [
         510,
         100
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": false,
+        "pinned": true
       },
       "order": 3,
       "mode": 0,
@@ -229,7 +245,7 @@
           ]
         }
       ],
-      "title": "\ud83c\udfb2 Master Seed (Canvas Sync)",
+      "title": "🎲 Master Seed (Canvas Sync)",
       "properties": {
         "Run widget replace on values": false,
         "Node name for S&R": "PrimitiveNode",
@@ -241,9 +257,13 @@
         }
       },
       "widgets_values": [
-        129732136006679,
-        "randomize"
+        30,
+        "increment"
       ],
+      "widgets_values_named": {
+        "value": 30,
+        "control_after_generate": "increment"
+      },
       "color": "#223",
       "bgcolor": "#335"
     },
@@ -251,15 +271,16 @@
       "id": 4,
       "type": "ZITHyperLoRALoader",
       "pos": [
-        840,
-        410
+        340,
+        210
       ],
       "size": [
-        510,
-        1050
+        520,
+        2140
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": false,
+        "pinned": true
       },
       "order": 8,
       "mode": 0,
@@ -427,7 +448,7 @@
           ]
         }
       ],
-      "title": "\u26a1 ZIT Hyper LoRA Loader (Phase 1 Foundation - No Identity LoRA)",
+      "title": "⚡ ZIT Hyper LoRA Loader (Phase 1 Foundation - No Identity LoRA)",
       "properties": {
         "cnr_id": "comfyui-workflow-encrypt",
         "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
@@ -445,30 +466,42 @@
       "widgets_values": [
         "T1",
         "Auto (From Tag)",
-        "Auto-Cycle Sets (Modulo Seed)",
-        0.05,
+        "Locked Active Set",
+        0,
         0,
         1,
         "Auto Normalization (2.0 max)",
         "data/tier_lora_recipes_phase1.json",
-        "{\"_description\":\"Vespera ZIT v2.0 Phase 1 Foundation Synthesis Recipes: Calibrated helper sliders for baseline anatomy and dermal texture with multi-set genetic exploration.\",\"master_identity\":{\"lora\":\"\",\"default_strength_model\":0,\"default_strength_clip\":0,\"enabled\":false,\"role\":\"Phase 1 Foundation: Identity LoRA disabled. The 50-pose matrix synthesizes the base identity images.\"},\"tiers\":{\"T1\":{\"name\":\"Tier 1: Identity Anchors & Macro Facial Portraits\",\"description\":\"Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.\",\"active_set\":\"set_b\",\"sets\":{\"set_a\":{\"name\":\"Analog Naturalist\",\"loras\":[{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.5,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"Improve skin texture and avoid plastic appearance\"},{\"lora\":\"Detailer-Eye_MicroDetail.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"enabled\":true,\"role\":\"The current eyeliner LoRA produces a sharp, defined look that may not align with the desired natural makeup appearance. Swapping to the EyeDetail_Z_Turbo LoRA will produce a softer, more subtle eyeliner effect that better suits the target appearance.\"}]},\"set_b\":{\"name\":\"Raw Sculptor\",\"loras\":[{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"Skin\"},{\"lora\":\"Realism-Kodak_Portra.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"swap for more natural skin tone and lighting\"}]},\"set_c\":{\"name\":\"Editorial Photolab\",\"loras\":[{\"lora\":\"Experimental-Another_Earth.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"enabled\":true,\"role\":\"Experimental\"},{\"lora\":\"Experimental-50s_Noir.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"substitute\"}]}},\"loras\":[{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"Skin\"},{\"lora\":\"Realism-Kodak_Portra.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"swap for more natural skin tone and lighting\"}]},\"T2\":{\"name\":\"Tier 2: Raw Anatomy, Torso & Proportions\",\"description\":\"Mid-shots and cowboy framing: Voluptuous hourglass silhouette, natural waist-to-hip ratio, and soft skin roll-off.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Analog Naturalist\",\"loras\":[{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"enabled\":true,\"role\":\"voluptuous feminine hourglass waist-hip curves\"},{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.95,\"strength_clip\":0.47,\"enabled\":true,\"role\":\"calibrated waist cinching and bust-hip volume balance\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"Enhance hair and eye details while maintaining the natural look of the Analog Naturalist set.\"}]},\"set_b\":{\"name\":\"Raw Sculptor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.85,\"strength_clip\":0.42,\"enabled\":true,\"role\":\"athletic narrow waist and sculpted curves\"},{\"lora\":\"Realism-Instapic_Natural.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"Improve skin texture and lighting while maintaining the raw and natural look of the Raw Sculptor set.\"},{\"lora\":\"Detailer-Eye_MicroDetail.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"exploratory detailer stack per director guidance\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"role\":\"injected per director slider command: age slider\"}]},\"set_c\":{\"name\":\"Editorial Photolab\",\"loras\":[{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"enabled\":true,\"role\":\"hourglass silhouette contouring\"},{\"lora\":\"Lighting-Dark_Atmospheric.safetensors\",\"strength_model\":0.35,\"strength_clip\":0.17,\"enabled\":true,\"role\":\"Adjust lighting to create a soft, natural lighting that complements the subject's natural beauty.\"},{\"lora\":\"Detailer-Smoky_Eyeliner.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"Avoid overly saturated colors and heavy makeup while maintaining the editorial photolab aesthetic.\"}]}},\"loras\":[{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"enabled\":true,\"role\":\"voluptuous feminine hourglass waist-hip curves\"},{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.95,\"strength_clip\":0.47,\"enabled\":true,\"role\":\"calibrated waist cinching and bust-hip volume balance\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"Enhance hair and eye details while maintaining the natural look of the Analog Naturalist set.\"}]},\"T3\":{\"name\":\"Tier 3: Wardrobe Agnosticism & Editorial Styling\",\"description\":\"Varied outfits, jackets, and textiles: Clean drape, fabric acutance, avoiding clothing burn-in into identity.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Analog Naturalist\",\"loras\":[{\"lora\":\"Body-Thick_Fit.safetensors\",\"strength_model\":0.22,\"strength_clip\":0.11,\"enabled\":true,\"role\":\"Maintain body proportions while adding thickness and realism.\"},{\"lora\":\"Detailer-Eye_MicroDetail.safetensors\",\"strength_model\":0.27,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"Reduce makeup and make the face look more natural\"},{\"lora\":\"Lighting-Dark_Atmospheric.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"Lighting\"}]},\"set_b\":{\"name\":\"Raw Sculptor\",\"loras\":[{\"lora\":\"Body-Thick_Fit.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"Maintain body proportions while adding thickness and realism.\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.26,\"strength_clip\":0.13,\"enabled\":true,\"role\":\"Realism\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.29,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"detailer\"}]},\"set_c\":{\"name\":\"Editorial Photolab\",\"loras\":[{\"lora\":\"Body-Thick_Fit.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"Maintain body proportions while adding thickness and realism.\"},{\"lora\":\"Lighting-Light_And_Shadow.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"Reduce vibrant colors and make the lighting more natural\"},{\"lora\":\"Lighting-Dark_Dreamcore.safetensors\",\"strength_model\":0.05,\"strength_clip\":0.03,\"enabled\":true,\"role\":\"Lighting\"}]}},\"loras\":[{\"lora\":\"Body-Thick_Fit.safetensors\",\"strength_model\":0.22,\"strength_clip\":0.11,\"enabled\":true,\"role\":\"Maintain body proportions while adding thickness and realism.\"},{\"lora\":\"Detailer-Eye_MicroDetail.safetensors\",\"strength_model\":0.27,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"Reduce makeup and make the face look more natural\"},{\"lora\":\"Lighting-Dark_Atmospheric.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"Lighting\"}]},\"T4\":{\"name\":\"Tier 4: 3D Spatial Awareness & Dynamic Movement\",\"description\":\"Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Analog Naturalist\",\"loras\":[{\"lora\":\"Body-PAWG.safetensors\",\"strength_model\":0.8,\"strength_clip\":0.4,\"enabled\":true,\"role\":\"full-body posture, leg tone and silhouette balance\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"full-length depth and anti-plastic shading\"},{\"lora\":\"Skin-Pore_Texture_Photoreal.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"resolving distant skin highlights cleanly\"}]},\"set_b\":{\"name\":\"Raw Sculptor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.75,\"enabled\":true,\"role\":\"dynamic pose and limb elongation balance\"},{\"lora\":\"Realism-Zeta_Raw_Sensor.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"depth-of-field roll-off and environmental clarity\"}]},\"set_c\":{\"name\":\"Editorial Photolab\",\"loras\":[{\"lora\":\"Photo-Editorial_Photolab.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"spatial depth and full-length shadow rendering\"},{\"lora\":\"Body-PAWG.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"grounded anatomical proportions\"}]}},\"loras\":[{\"lora\":\"Body-PAWG.safetensors\",\"strength_model\":0.8,\"strength_clip\":0.4,\"enabled\":true,\"role\":\"full-body posture, leg tone and silhouette balance\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"full-length depth and anti-plastic shading\"},{\"lora\":\"Skin-Pore_Texture_Photoreal.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"resolving distant skin highlights cleanly\"}]},\"T5\":{\"name\":\"Tier 5: Explicit After-Hours, Haute Bondage & Uninhibited Poses\",\"description\":\"Explicit after-hours tier: anatomy fidelity, harness/restraint wardrobe, low-key cinematic rigs, intact identity and natural dermal texture.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Analog Naturalist\",\"loras\":[{\"lora\":\"Body-PAWG.safetensors\",\"strength_model\":0.85,\"strength_clip\":0.42,\"enabled\":true,\"role\":\"voluptuous feminine hourglass waist-hip curves\"},{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.75,\"enabled\":true,\"role\":\"calibrated waist cinching and bust-hip volume balance\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"subsurface scattering and skin elasticity\"},{\"lora\":\"XXX-Mystic_Master.safetensors\",\"strength_model\":0.22,\"strength_clip\":0.11,\"enabled\":true,\"role\":\"explicit-tier intimate modifier\"}]},\"set_b\":{\"name\":\"Raw Sculptor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.8,\"strength_clip\":0.8,\"enabled\":true,\"role\":\"athletic narrow waist and sculpted curves\"},{\"lora\":\"Realism-Zeta_Raw_Sensor.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"organic skin roll-off and muscle definition\"},{\"lora\":\"XXX-Anatomy_Master_v1.safetensors\",\"strength_model\":0.22,\"strength_clip\":0.11,\"enabled\":true,\"role\":\"explicit-tier intimate modifier\"}]},\"set_c\":{\"name\":\"Editorial Photolab\",\"loras\":[{\"lora\":\"Body-PAWG.safetensors\",\"strength_model\":0.8,\"strength_clip\":0.4,\"enabled\":true,\"role\":\"hourglass silhouette contouring\"},{\"lora\":\"Photo-Editorial_Photolab.safetensors\",\"strength_model\":0.31,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"editorial light wrap and studio acutance\"},{\"lora\":\"XXX-Anatomy_Master_v2.safetensors\",\"strength_model\":0.22,\"strength_clip\":0.11,\"enabled\":true,\"role\":\"explicit-tier intimate modifier\"}]}},\"loras\":[{\"lora\":\"Body-PAWG.safetensors\",\"strength_model\":0.85,\"strength_clip\":0.42,\"enabled\":true,\"role\":\"voluptuous feminine hourglass waist-hip curves\"},{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.75,\"enabled\":true,\"role\":\"calibrated waist cinching and bust-hip volume balance\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"subsurface scattering and skin elasticity\"},{\"lora\":\"XXX-Mystic_Master.safetensors\",\"strength_model\":0.22,\"strength_clip\":0.11,\"enabled\":true,\"role\":\"explicit-tier intimate modifier\"}]}}}"
+        "{\"_description\":\"Vespera ZIT v2.0 Phase 1 Foundation Synthesis Recipes: Calibrated helper sliders for baseline anatomy and dermal texture with multi-set genetic exploration.\",\"master_identity\":{\"lora\":\"\",\"default_strength_model\":0,\"default_strength_clip\":0,\"enabled\":false,\"role\":\"Phase 1 Foundation: Identity LoRA disabled. The 50-pose matrix synthesizes the base identity images.\"},\"tiers\":{\"T1\":{\"name\":\"Tier 1: Identity Anchors & Macro Facial Portraits (Calibrated Master)\",\"description\":\"Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.\",\"active_set\":\"set_b\",\"sets\":{\"set_a\":{\"name\":\"Set C Unified Master: Dermis & Acutance\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Realism-Dermal_Subtle.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"protecting skin identity\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations\"}]},\"set_b\":{\"name\":\"Set C Unified Master: Dermis & Acutance\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm Mediterranean olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"Realism\"}]},\"set_c\":{\"name\":\"Set C Unified Master: Dermis & Acutance\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm Mediterranean olive undertones\"},{\"lora\":\"Realism-Dermal_Subtle.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"protecting skin and detail\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm Mediterranean olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"Realism\"}]},\"T2\":{\"name\":\"Tier 2: Raw Anatomy, Torso & Proportions\",\"description\":\"Mid-shots and cowboy framing: Voluptuous hourglass silhouette, natural waist-to-hip ratio, and soft skin roll-off.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Set A: 4-LoRA Core + Jibs Natural\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"unretouched documentary realism and candid lens optics\"}]},\"set_b\":{\"name\":\"Set B: 4-LoRA Core + Instapic Natural\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Realism-Instapic_Natural.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"natural smartphone/35mm candid skin finish\"}]},\"set_c\":{\"name\":\"Set C: 4-LoRA Core + Fine Details\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"micro-pore and iris acuity without plastic smoothing\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"unretouched documentary realism and candid lens optics\"}]},\"T3\":{\"name\":\"Tier 3: Wardrobe Agnosticism & Editorial Styling\",\"description\":\"Varied outfits, jackets, and textiles: Clean drape, fabric acutance, avoiding clothing burn-in into identity.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Set A: Parisian Streetwear & Daylight Roll-off (Jibs + Instapic)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"Body\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited biological skin texture on exposed neck, hands, and collarbones from T1/T2\"}]},\"set_b\":{\"name\":\"Set B: Haute Editorial & Architectural Tailoring (Editorial Photolab)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.26,\"strength_clip\":0.13,\"enabled\":true,\"role\":\"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"}]},\"set_c\":{\"name\":\"Set C: Analog Noir & 35mm Drapery (35mm Film + Moody Light)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.26,\"strength_clip\":0.13,\"enabled\":true,\"role\":\"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"Body\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited biological skin texture on exposed neck, hands, and collarbones from T1/T2\"}]},\"T4\":{\"name\":\"Tier 4: 3D Spatial Awareness & Dynamic Movement\",\"description\":\"Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.\",\"active_set\":\"set_b\",\"sets\":{\"set_a\":{\"name\":\"Consolidated Tier 4 Golden Master (Mirror B)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]},\"set_b\":{\"name\":\"Consolidated Tier 4 Golden Master (Mirror B)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]},\"set_c\":{\"name\":\"Consolidated Tier 4 Golden Master (Mirror B)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]},\"T5\":{\"name\":\"Tier 5: Candid Lifestyle & Micro-Expression Mastery\",\"description\":\"Medium/waist-up candid storytelling, natural micro-expressions, everyday daylight & ambient environments.\",\"active_set\":\"set_c\",\"sets\":{\"set_a\":{\"name\":\"Balanced Anatomy & Parity Anchor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.6,\"strength_clip\":0.3,\"enabled\":true,\"role\":\"sculpted 24-inch waistline and dramatic feminine hourglass curves\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and intense gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.35,\"strength_clip\":0.17,\"enabled\":true,\"role\":\"subsurface scattering, authentic epidermal pores, and natural skin tension\"},{\"lora\":\"Detailer-Detailed_Portraits.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"exploratory detailer stack per director guidance\"}]},\"set_b\":{\"name\":\"Balanced Anatomy & Parity Anchor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.6,\"strength_clip\":0.3,\"enabled\":true,\"role\":\"sculpted 24-inch waistline and dramatic feminine hourglass curves\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and intense gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"subsurface scattering, authentic epidermal pores, and natural skin tension\"},{\"lora\":\"Realism-Dermal_Subtle.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"exploratory realism stack per director guidance\"}]},\"set_c\":{\"name\":\"Balanced Anatomy & Parity Anchor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.72,\"strength_clip\":0.72,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"skin\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.72,\"strength_clip\":0.72,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"skin\"}]}}}"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "widgets_values_named": {
+        "active_tier_tag": "T1",
+        "tier_override": "Auto (From Tag)",
+        "set_exploration_mode": "Locked Active Set",
+        "weight_jitter_bracket": 0,
+        "master_identity_weight": 0,
+        "tier_stack_multiplier": 1,
+        "anti_burn_limiter": "Auto Normalization (2.0 max)",
+        "custom_recipe_path": "data/tier_lora_recipes_phase1.json",
+        "live_recipe_json": "{\"_description\":\"Vespera ZIT v2.0 Phase 1 Foundation Synthesis Recipes: Calibrated helper sliders for baseline anatomy and dermal texture with multi-set genetic exploration.\",\"master_identity\":{\"lora\":\"\",\"default_strength_model\":0,\"default_strength_clip\":0,\"enabled\":false,\"role\":\"Phase 1 Foundation: Identity LoRA disabled. The 50-pose matrix synthesizes the base identity images.\"},\"tiers\":{\"T1\":{\"name\":\"Tier 1: Identity Anchors & Macro Facial Portraits (Calibrated Master)\",\"description\":\"Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.\",\"active_set\":\"set_b\",\"sets\":{\"set_a\":{\"name\":\"Set C Unified Master: Dermis & Acutance\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Realism-Dermal_Subtle.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"protecting skin identity\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations\"}]},\"set_b\":{\"name\":\"Set C Unified Master: Dermis & Acutance\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm Mediterranean olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"Realism\"}]},\"set_c\":{\"name\":\"Set C Unified Master: Dermis & Acutance\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm Mediterranean olive undertones\"},{\"lora\":\"Realism-Dermal_Subtle.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"protecting skin and detail\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, neck fullness, and natural hourglass posture\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm Mediterranean olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"Realism\"}]},\"T2\":{\"name\":\"Tier 2: Raw Anatomy, Torso & Proportions\",\"description\":\"Mid-shots and cowboy framing: Voluptuous hourglass silhouette, natural waist-to-hip ratio, and soft skin roll-off.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Set A: 4-LoRA Core + Jibs Natural\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"unretouched documentary realism and candid lens optics\"}]},\"set_b\":{\"name\":\"Set B: 4-LoRA Core + Instapic Natural\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Realism-Instapic_Natural.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"natural smartphone/35mm candid skin finish\"}]},\"set_c\":{\"name\":\"Set C: 4-LoRA Core + Fine Details\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Detailer-Fine_Details.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"micro-pore and iris acuity without plastic smoothing\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"sculpted clavicles, narrow waist, and natural hourglass silhouette\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and cheekbone depth\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"calibrated biological micro-pores preserving warm olive undertones\"},{\"lora\":\"Realism-Jibs_Natural.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"unretouched documentary realism and candid lens optics\"}]},\"T3\":{\"name\":\"Tier 3: Wardrobe Agnosticism & Editorial Styling\",\"description\":\"Varied outfits, jackets, and textiles: Clean drape, fabric acutance, avoiding clothing burn-in into identity.\",\"active_set\":\"set_a\",\"sets\":{\"set_a\":{\"name\":\"Set A: Parisian Streetwear & Daylight Roll-off (Jibs + Instapic)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"Body\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited biological skin texture on exposed neck, hands, and collarbones from T1/T2\"}]},\"set_b\":{\"name\":\"Set B: Haute Editorial & Architectural Tailoring (Editorial Photolab)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.26,\"strength_clip\":0.13,\"enabled\":true,\"role\":\"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"}]},\"set_c\":{\"name\":\"Set C: Analog Noir & 35mm Drapery (35mm Film + Moody Light)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.3,\"strength_clip\":0.15,\"enabled\":true,\"role\":\"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.26,\"strength_clip\":0.13,\"enabled\":true,\"role\":\"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.7,\"strength_clip\":0.35,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"Body\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited late-30s French-Levantine bone structure and tighter facial contour control from T2\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"inherited biological skin texture on exposed neck, hands, and collarbones from T1/T2\"}]},\"T4\":{\"name\":\"Tier 4: 3D Spatial Awareness & Dynamic Movement\",\"description\":\"Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.\",\"active_set\":\"set_b\",\"sets\":{\"set_a\":{\"name\":\"Consolidated Tier 4 Golden Master (Mirror B)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]},\"set_b\":{\"name\":\"Consolidated Tier 4 Golden Master (Mirror B)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]},\"set_c\":{\"name\":\"Consolidated Tier 4 Golden Master (Mirror B)\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.2,\"strength_clip\":0.1,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.75,\"strength_clip\":0.38,\"enabled\":true,\"role\":\"preserves dramatic 24-inch waistline and hourglass posture during kinetic motion\"},{\"lora\":\"Body-Thick_Thighs.safetensors\",\"strength_model\":0.32,\"strength_clip\":0.16,\"enabled\":true,\"role\":\"powerful athletic leg tone and gluteal balance in full-length perspective\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"wide 38-inch hips and rounded contours anchored in environmental space\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and knowing gaze\"}]},\"T5\":{\"name\":\"Tier 5: Candid Lifestyle & Micro-Expression Mastery\",\"description\":\"Medium/waist-up candid storytelling, natural micro-expressions, everyday daylight & ambient environments.\",\"active_set\":\"set_c\",\"sets\":{\"set_a\":{\"name\":\"Balanced Anatomy & Parity Anchor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.6,\"strength_clip\":0.3,\"enabled\":true,\"role\":\"sculpted 24-inch waistline and dramatic feminine hourglass curves\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and intense gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.35,\"strength_clip\":0.17,\"enabled\":true,\"role\":\"subsurface scattering, authentic epidermal pores, and natural skin tension\"},{\"lora\":\"Detailer-Detailed_Portraits.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"exploratory detailer stack per director guidance\"}]},\"set_b\":{\"name\":\"Balanced Anatomy & Parity Anchor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.6,\"strength_clip\":0.3,\"enabled\":true,\"role\":\"sculpted 24-inch waistline and dramatic feminine hourglass curves\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.18,\"strength_clip\":0.09,\"enabled\":true,\"role\":\"mature late-30s French-Levantine bone structure and intense gaze\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.14,\"enabled\":true,\"role\":\"subsurface scattering, authentic epidermal pores, and natural skin tension\"},{\"lora\":\"Realism-Dermal_Subtle.safetensors\",\"strength_model\":0.24,\"strength_clip\":0.12,\"enabled\":true,\"role\":\"exploratory realism stack per director guidance\"}]},\"set_c\":{\"name\":\"Balanced Anatomy & Parity Anchor\",\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.72,\"strength_clip\":0.72,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"skin\"}]}},\"loras\":[{\"lora\":\"Body-Skinny_Voluptuous_Slider.safetensors\",\"strength_model\":0.72,\"strength_clip\":0.72,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Hips_Slider.safetensors\",\"strength_model\":0.25,\"strength_clip\":0.25,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Body-Age_Slider.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"anatomy\"},{\"lora\":\"Skin-AntiPlastic_Analog.safetensors\",\"strength_model\":0.28,\"strength_clip\":0.28,\"enabled\":true,\"role\":\"skin\"}]}}}"
+      },
+      "color": "#346434",
+      "bgcolor": "rgba(24,24,27,.9)"
     },
     {
       "id": 5,
       "type": "ZITMatrixSequencerNode",
       "pos": [
-        250,
-        260
+        -330,
+        200
       ],
       "size": [
-        570,
-        420
+        580,
+        330
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": false,
+        "pinned": true
       },
       "order": 6,
       "mode": 0,
@@ -559,8 +592,7 @@
           "type": "STRING",
           "slot_index": 1,
           "links": [
-            15,
-            904
+            15
           ]
         },
         {
@@ -578,7 +610,7 @@
           "links": null
         }
       ],
-      "title": "\ud83d\udc51 2. 65-Pose Multi-Round Matrix Sequencer (T1-T5)",
+      "title": "👑 2. 65-Pose Multi-Round Matrix Sequencer (T1-T5)",
       "properties": {
         "cnr_id": "comfyui-workflow-encrypt",
         "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
@@ -592,14 +624,23 @@
         }
       },
       "widgets_values": [
-        129732136006679,
-        "\ud83c\udf10 Tier 4: 3D Spatial Awareness (Slots 40-49, 10 Poses)",
-        "\u26a1 Deterministic JSON Vaults (0 VRAM, 100% Reproducible)",
+        30,
+        "🔥 Tier 2: Raw Anatomy & Boudoir (Slots 15-24, 10 Poses)",
+        "⚡ Deterministic JSON Vaults (0 VRAM, 100% Reproducible)",
         0,
         1,
         "hermes3:8b",
         "http://127.0.0.1:11434"
       ],
+      "widgets_values_named": {
+        "master_seed": 30,
+        "sweep_mode": "🔥 Tier 2: Raw Anatomy & Boudoir (Slots 15-24, 10 Poses)",
+        "generation_engine": "⚡ Deterministic JSON Vaults (0 VRAM, 100% Reproducible)",
+        "direct_slot_index": 0,
+        "starting_round": 1,
+        "ollama_model": "hermes3:8b",
+        "ollama_url": "http://127.0.0.1:11434"
+      },
       "color": "#223",
       "bgcolor": "#335"
     },
@@ -607,15 +648,16 @@
       "id": 6,
       "type": "ZITPromptCaptionCompilerNode",
       "pos": [
-        1960,
-        210
+        1810,
+        130
       ],
       "size": [
-        305.375,
-        0
+        360,
+        140
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 7,
       "mode": 0,
@@ -639,7 +681,7 @@
           "widget": {
             "name": "output_subfolder"
           },
-          "link": null
+          "link": 1002
         },
         {
           "localized_name": "custom_prompt_suffix",
@@ -715,7 +757,7 @@
           "links": null
         }
       ],
-      "title": "\ud83d\udc51 3. Prompt & Caption Compiler (Dual-Output)",
+      "title": "👑 3. Prompt & Caption Compiler (Dual-Output)",
       "properties": {
         "cnr_id": "comfyui-workflow-encrypt",
         "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
@@ -733,6 +775,11 @@
         "8k raw photograph, natural dermal texture, authentic pores",
         ""
       ],
+      "widgets_values_named": {
+        "output_subfolder": "ZIT_Phase1_Workspace",
+        "custom_prompt_suffix": "8k raw photograph, natural dermal texture, authentic pores",
+        "custom_negative_suffix": ""
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -740,15 +787,16 @@
       "id": 7,
       "type": "CLIPTextEncode",
       "pos": [
-        1210,
-        210
+        1020,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        40
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 10,
       "mode": 0,
@@ -795,6 +843,9 @@
       "widgets_values": [
         ""
       ],
+      "widgets_values_named": {
+        "text": ""
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -802,15 +853,16 @@
       "id": 8,
       "type": "CLIPTextEncode",
       "pos": [
-        500,
-        210
+        330,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        40
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 11,
       "mode": 0,
@@ -857,6 +909,9 @@
       "widgets_values": [
         ""
       ],
+      "widgets_values_named": {
+        "text": ""
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -864,15 +919,16 @@
       "id": 9,
       "type": "EmptySD3LatentImage",
       "pos": [
-        260,
-        210
+        100,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        40
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 4,
       "mode": 0,
@@ -931,6 +987,11 @@
         1024,
         1
       ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -938,15 +999,16 @@
       "id": 10,
       "type": "KSampler",
       "pos": [
-        250,
-        720
+        -350,
+        760
       ],
       "size": [
-        570,
-        740
+        670,
+        1580
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": false,
+        "pinned": true
       },
       "order": 13,
       "mode": 0,
@@ -1054,7 +1116,7 @@
         }
       },
       "widgets_values": [
-        129732136006679,
+        30,
         "fixed",
         8,
         1,
@@ -1062,6 +1124,15 @@
         "FlowMatchEulerDiscreteScheduler",
         1
       ],
+      "widgets_values_named": {
+        "seed": 30,
+        "control_after_generate": "fixed",
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "FlowMatchEulerDiscreteScheduler",
+        "denoise": 1
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -1069,15 +1140,16 @@
       "id": 11,
       "type": "VAEDecode",
       "pos": [
-        980,
-        210
+        790,
+        130
       ],
       "size": [
-        225,
-        0
+        230,
+        50
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 14,
       "mode": 0,
@@ -1117,7 +1189,6 @@
           "input_ue_unconnectable": {}
         }
       },
-      "widgets_values": [],
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -1125,15 +1196,16 @@
       "id": 12,
       "type": "SaveImage",
       "pos": [
-        1360,
-        250
+        920,
+        180
       ],
       "size": [
-        900,
-        1210
+        1750,
+        2180
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": false,
+        "pinned": true
       },
       "order": 15,
       "mode": 0,
@@ -1162,7 +1234,7 @@
           "links": null
         }
       ],
-      "title": "\ud83d\udcbe Save Standard Render (Subject_A Phase 1)",
+      "title": "💾 Save Standard Render (Subject_A Phase 1)",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.31.0",
@@ -1176,6 +1248,9 @@
       "widgets_values": [
         "ZIT_Phase1_Studio/zit_p1"
       ],
+      "widgets_values_named": {
+        "filename_prefix": "ZIT_Phase1_Studio/zit_p1"
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -1183,15 +1258,16 @@
       "id": 13,
       "type": "ShowText|pysssss",
       "pos": [
-        -220,
-        270
+        2450,
+        130
       ],
       "size": [
         460,
         420
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": true,
+        "pinned": true
       },
       "order": 12,
       "mode": 0,
@@ -1224,24 +1300,28 @@
         }
       },
       "widgets_values": [
-        "### \u26a1 ZIT Hyper LoRA Loader Report\n**Active Tier**: `Tier 4: 3D Spatial Awareness & Dynamic Movement` [T4]\n**Active Set**: `[SET_A: Analog Naturalist]` (Mode: `Auto-Cycle Sets (Modulo Seed)`)\n**Master Identity**: `0.00` | **Tier Multiplier**: `1.00` (Cumulative model weight: 1.31 within limit 2.00)\n\n- **Body-PAWG.safetensors** [full-body posture, leg tone and silhouette balance] -> Model: `0.80`, CLIP: `0.40` | *Triggers: p0wgstyle*\n- **Skin-AntiPlastic_Analog.safetensors** [full-length depth and anti-plastic shading] -> Model: `0.27`, CLIP: `0.13` | *Triggers: None*\n- **Skin-Pore_Texture_Photoreal.safetensors** [resolving distant skin highlights cleanly] -> Model: `0.24`, CLIP: `0.12` | *Triggers: None*\n\n**Harvested Trigger Words**: `p0wgstyle`"
+        "### ⚡ ZIT Hyper LoRA Loader Report\n**Active Tier**: `Tier 2: Raw Anatomy, Torso & Proportions` [T2]\n**Active Set**: `[SET_A: Set A: 4-LoRA Core + Jibs Natural]` (Mode: `Locked Active Set`)\n**Master Identity**: `0.00` | **Tier Multiplier**: `1.00` (Cumulative model weight: 1.56 within limit 2.00)\n\n- **Body-Skinny_Voluptuous_Slider.safetensors** [sculpted clavicles, narrow waist, and natural hourglass silhouette] -> Model: `0.75`, CLIP: `0.38` | *Triggers: None*\n- **Body-Age_Slider.safetensors** [mature late-30s French-Levantine bone structure and cheekbone depth] -> Model: `0.28`, CLIP: `0.14` | *Triggers: None*\n- **Skin-AntiPlastic_Analog.safetensors** [calibrated biological micro-pores preserving warm olive undertones] -> Model: `0.28`, CLIP: `0.14` | *Triggers: None*\n- **Realism-Jibs_Natural.safetensors** [unretouched documentary realism and candid lens optics] -> Model: `0.25`, CLIP: `0.12` | *Triggers: None*\n\n**Harvested Trigger Words**: *None required*"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "widgets_values_named": {
+        "text_0": "### ⚡ ZIT Hyper LoRA Loader Report\n**Active Tier**: `Tier 2: Raw Anatomy, Torso & Proportions` [T2]\n**Active Set**: `[SET_A: Set A: 4-LoRA Core + Jibs Natural]` (Mode: `Locked Active Set`)\n**Master Identity**: `0.00` | **Tier Multiplier**: `1.00` (Cumulative model weight: 1.56 within limit 2.00)\n\n- **Body-Skinny_Voluptuous_Slider.safetensors** [sculpted clavicles, narrow waist, and natural hourglass silhouette] -> Model: `0.75`, CLIP: `0.38` | *Triggers: None*\n- **Body-Age_Slider.safetensors** [mature late-30s French-Levantine bone structure and cheekbone depth] -> Model: `0.28`, CLIP: `0.14` | *Triggers: None*\n- **Skin-AntiPlastic_Analog.safetensors** [calibrated biological micro-pores preserving warm olive undertones] -> Model: `0.28`, CLIP: `0.14` | *Triggers: None*\n- **Realism-Jibs_Natural.safetensors** [unretouched documentary realism and candid lens optics] -> Model: `0.25`, CLIP: `0.12` | *Triggers: None*\n\n**Harvested Trigger Words**: *None required*"
+      },
+      "color": "rgba(0,0,0,.8)",
+      "bgcolor": "rgba(24,24,27,.9)"
     },
     {
       "id": 20,
       "type": "ZITCharacterProfileNode",
       "pos": [
-        1450,
-        210
+        1250,
+        130
       ],
       "size": [
-        232.953125,
-        0
+        270,
+        80
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 5,
       "mode": 0,
@@ -1310,7 +1390,7 @@
           "links": null
         }
       ],
-      "title": "\ud83d\udc51 1. Character Profile & Invariants",
+      "title": "👑 1. Character Profile & Invariants",
       "properties": {
         "cnr_id": "comfyui-workflow-encrypt",
         "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
@@ -1327,6 +1407,12 @@
         "",
         ""
       ],
+      "widgets_values_named": {
+        "character_preset": "Vespera",
+        "phase_mode": "Phase 1: Full Biometric Injection (Foundation)",
+        "custom_json_path": "",
+        "custom_biometric_override": ""
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -1334,15 +1420,16 @@
       "id": 23,
       "type": "ZITBiometricCullingGateNode",
       "pos": [
-        1690,
-        210
+        1520,
+        130
       ],
       "size": [
-        249.75,
-        0
+        290,
+        120
       ],
       "flags": {
-        "collapsed": true
+        "collapsed": true,
+        "pinned": true
       },
       "order": 16,
       "mode": 0,
@@ -1407,7 +1494,7 @@
           "widget": {
             "name": "custom_output_dir"
           },
-          "link": null
+          "link": 1003
         },
         {
           "localized_name": "golden_anchor_dir",
@@ -1457,7 +1544,7 @@
           "links": null
         }
       ],
-      "title": "\ud83d\udc51 5. Biometric & Quality Culling Gate",
+      "title": "👑 5. Biometric & Quality Culling Gate",
       "properties": {
         "cnr_id": "comfyui-workflow-encrypt",
         "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36",
@@ -1473,8 +1560,15 @@
         85,
         1.45,
         "",
-        "D:\\AI\\Projects\\ComfyUI\\output\\vespera_golden_anchors"
+        ""
       ],
+      "widgets_values_named": {
+        "enable_culling_gate": true,
+        "min_dermal_pore_score": 85,
+        "max_rg_ratio_guard": 1.45,
+        "custom_output_dir": "",
+        "golden_anchor_dir": "D:\\AI\\Projects\\ComfyUI\\output\\vespera_golden_anchors"
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -1482,15 +1576,16 @@
       "id": 101,
       "type": "ShowText|pysssss",
       "pos": [
-        -220,
-        730
+        2170,
+        130
       ],
       "size": [
-        460,
-        730
+        450,
+        1250
       ],
       "flags": {
-        "collapsed": false
+        "collapsed": true,
+        "pinned": true
       },
       "order": 9,
       "mode": 0,
@@ -1522,10 +1617,58 @@
         }
       },
       "widgets_values": [
-        "Vespera, alluring woman of French-Levantine and Mediterranean heritage with a voluptuous athletic hourglass, narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full perfectly rounded gluteal contours, toned thighs, and natural firm high-set D-cup bust, sculpted facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate bridge, captivating deep hazel-green almond-shaped eyes with subtle amber-gold flecks, dark limbal rings, natural lash shadow, full soft naturally contoured satin lips with defined cupid's bow, subtle natural lip moisture, tiny 1mm beauty mark beside the upper-left lip corner, voluminous jet-black 3B/3C spiral corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face, authentic luminous neutral-warm olive Mediterranean complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing, medium framing, Full body shot from head to toe capturing complete spatial perspective. Caught in dynamic motion turning around quickly as if called by name, ringlets swirling through air with motion blur on tips, with a candid surprised expression with wide captivating hazel eyes and parted lips, high-piled textured updo with loose spiral corkscrew tendrils framing sculpted cheekbones and neck, sultry smoky kohl evening look, diffused charcoal and dark espresso eyeshadow wing, defined black mascara, deep berry-rose satin lip, soft contouring, wearing sheer mesh long-sleeve dress over tonal tube dress, chunky lug-sole platform boots, silver chain, in empty Parisian cafe terrace on a rainy morning, wet woven rattan chairs and zinc tables, raindrops dripping from canvas awning, soft diffuse grey daylight, under atmospheric practical streetlamps with cool blue ambient rim light, Arri Alexa 65 anamorphic 50mm, crisp edge-to-edge optical acutance, 8k raw photograph, natural dermal texture, authentic pores"
+        "Vespera, alluring woman of French-Levantine and Southern European Mediterranean heritage with a voluptuous athletic hourglass, narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full perfectly rounded gluteal contours, toned thighs, and natural firm high-set D-cup bust, sculpted French-Levantine facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate narrow bridge, captivating deep hazel-green almond-shaped eyes with subtle amber-gold flecks, dark limbal rings, natural lash shadow, full soft naturally contoured satin lips with defined cupid's bow, subtle natural lip moisture, tiny 1mm beauty mark beside the upper-left lip corner, voluminous Mediterranean jet-black glossy spiral ringlets and defined corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face, authentic luminous fair-to-neutral Mediterranean olive complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing, medium-full framing, Full body or medium shot capturing complete anatomical proportions. Seated on edge of minimalist low wooden bench, knees parted slightly, elbows resting on knees while leaning forward, collarbone depression deep, direct intimate gaze. Round variation 3: shoulders pulled back, shoulder blades kissing together, clavicles prominent, with confident, sovereign direct gaze with subtle knowing smirk and relaxed facial composure, voluminous natural 3B/3C spiral corkscrew curls framing face, bare natural eyelids, untreated dark lashes, zero eyeliner, zero eyeshadow, bare uncolored natural satin lips, natural moisture, no lipstick, raw un-retouched matte skin finish, zero foundation, zero bronzer, zero highlighter, delicate vintage black Chantilly lace slip dress unfastened and sliding down hips, in inside sun-drenched morning loft with exposed brickwork, linen-strewn platform bed, and floor mirrors, under soft gentle beauty dish above with faint white bounce card below, smoothing chin shadow while keeping jawline razor-sharp, honest unretouched documentary lens rendering with natural filmic rolloff, crisp skin micro-pores, and zero plastic smoothing, 8k raw photograph, natural dermal texture, authentic pores"
       ],
+      "widgets_values_named": {
+        "text_0": "Vespera, alluring woman of French-Levantine and Southern European Mediterranean heritage with a voluptuous athletic hourglass, narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full perfectly rounded gluteal contours, toned thighs, and natural firm high-set D-cup bust, sculpted French-Levantine facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate narrow bridge, captivating deep hazel-green almond-shaped eyes with subtle amber-gold flecks, dark limbal rings, natural lash shadow, full soft naturally contoured satin lips with defined cupid's bow, subtle natural lip moisture, tiny 1mm beauty mark beside the upper-left lip corner, voluminous Mediterranean jet-black glossy spiral ringlets and defined corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face, authentic luminous fair-to-neutral Mediterranean olive complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing, medium-full framing, Full body or medium shot capturing complete anatomical proportions. Seated on edge of minimalist low wooden bench, knees parted slightly, elbows resting on knees while leaning forward, collarbone depression deep, direct intimate gaze. Round variation 3: shoulders pulled back, shoulder blades kissing together, clavicles prominent, with confident, sovereign direct gaze with subtle knowing smirk and relaxed facial composure, voluminous natural 3B/3C spiral corkscrew curls framing face, bare natural eyelids, untreated dark lashes, zero eyeliner, zero eyeshadow, bare uncolored natural satin lips, natural moisture, no lipstick, raw un-retouched matte skin finish, zero foundation, zero bronzer, zero highlighter, delicate vintage black Chantilly lace slip dress unfastened and sliding down hips, in inside sun-drenched morning loft with exposed brickwork, linen-strewn platform bed, and floor mirrors, under soft gentle beauty dish above with faint white bounce card below, smoothing chin shadow while keeping jawline razor-sharp, honest unretouched documentary lens rendering with natural filmic rolloff, crisp skin micro-pores, and zero plastic smoothing, 8k raw photograph, natural dermal texture, authentic pores"
+      },
       "color": "#222",
       "bgcolor": "#000"
+    },
+    {
+      "id": 102,
+      "type": "ZITOutputPathNode",
+      "pos": [
+        -360,
+        -40
+      ],
+      "size": [
+        580,
+        85
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "output_dir",
+          "name": "output_dir",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            1003
+          ]
+        },
+        {
+          "localized_name": "output_subfolder",
+          "name": "output_subfolder",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            1002
+          ]
+        }
+      ],
+      "title": "📁 0. Master Output Render Path",
+      "properties": {
+        "Node name for S&R": "ZITOutputPathNode"
+      },
+      "widgets_values": [
+        "D:\\AI\\Projects\\ComfyUI\\output\\ZIT_Phase1_Workspace"
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
     }
   ],
   "links": [
@@ -1736,6 +1879,22 @@
       101,
       0,
       "STRING"
+    ],
+    [
+      1002,
+      102,
+      1,
+      6,
+      2,
+      "STRING"
+    ],
+    [
+      1003,
+      102,
+      0,
+      23,
+      7,
+      "STRING"
     ]
   ],
   "groups": [
@@ -1743,10 +1902,10 @@
       "id": 1,
       "title": "Phase 3: Tiered Production Studio (Golden Convergence Router)",
       "bounding": [
-        -230,
-        140,
-        2501.078125,
-        1330
+        -370,
+        60,
+        3060,
+        2310
       ],
       "color": "#8AA",
       "flags": {}
@@ -1756,10 +1915,10 @@
   "extra": {
     "ue_links": [],
     "ds": {
-      "scale": 0.5552939518755409,
+      "scale": 0.37927324081384045,
       "offset": [
-        911.1041240177512,
-        190.01016096182272
+        1559.6686555626936,
+        746.3727258102791
       ]
     },
     "links_added_by_ue": [],

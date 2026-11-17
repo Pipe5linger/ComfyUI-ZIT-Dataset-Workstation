@@ -1,0 +1,230 @@
+{
+  "front": [
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T2_03_R1_Standing_Frontal_Contrapposto_s18_00001_.png",
+      "filename": "vespera_T2_03_R1_Standing_Frontal_Contrapposto_s18_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 436.6,
+      "rg_ratio": 1.27,
+      "composite_rank": 410.6,
+      "has_prompt": true,
+      "mtime": 1792571031.4828398
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T2_03_R1_Standing_Frontal_Contrapposto_s2_00001_.png",
+      "filename": "vespera_T2_03_R1_Standing_Frontal_Contrapposto_s2_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 292.1,
+      "rg_ratio": 1.32,
+      "composite_rank": 292.0,
+      "has_prompt": true,
+      "mtime": 1792550662.1428328
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_3_Studio\\vespera_T1_01_SmokeTest_R16_Direct_Frontal_Portrait_s15076_00002_.png",
+      "filename": "vespera_T1_01_SmokeTest_R16_Direct_Frontal_Portrait_s15076_00002_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 287.2,
+      "rg_ratio": 1.3,
+      "composite_rank": 277.3,
+      "has_prompt": true,
+      "mtime": 1793009128.0818195
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T2_03_R3_Standing_Frontal_Contrapposto_s22_00001_.png",
+      "filename": "vespera_T2_03_R3_Standing_Frontal_Contrapposto_s22_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 292.2,
+      "rg_ratio": 1.37,
+      "composite_rank": 269.2,
+      "has_prompt": true,
+      "mtime": 1792551693.5908394
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_3_Studio\\vespera_T1_01_SmokeTest_R16_Direct_Frontal_Portrait_s15076_00003_.png",
+      "filename": "vespera_T1_01_SmokeTest_R16_Direct_Frontal_Portrait_s15076_00003_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 276.9,
+      "rg_ratio": 1.3,
+      "composite_rank": 267.5,
+      "has_prompt": true,
+      "mtime": 1793009170.0400863
+    }
+  ],
+  "left": [
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_4_Studio\\vespera_T1_06_R26_Full_Profile_Left_Silhouette_s782068824926180_00001_.png",
+      "filename": "vespera_T1_06_R26_Full_Profile_Left_Silhouette_s782068824926180_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 223.3,
+      "rg_ratio": 1.4,
+      "composite_rank": 182.7,
+      "has_prompt": true,
+      "mtime": 1793072943.2849643
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\Tier_1\\vespera_R21_T1_03_Three_Quarter_Profile_Left_s1046_00001_.png",
+      "filename": "vespera_R21_T1_03_Three_Quarter_Profile_Left_s1046_00001_.png",
+      "width": 768,
+      "height": 1024,
+      "pore_score": 194.9,
+      "rg_ratio": 1.41,
+      "composite_rank": 149.7,
+      "has_prompt": true,
+      "mtime": 1792531850.8921888
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\Tier_1\\vespera_R21_T1_03_Three_Quarter_Profile_Left_s1046_00001__1.png",
+      "filename": "vespera_R21_T1_03_Three_Quarter_Profile_Left_s1046_00001__1.png",
+      "width": 768,
+      "height": 1024,
+      "pore_score": 194.9,
+      "rg_ratio": 1.41,
+      "composite_rank": 149.7,
+      "has_prompt": true,
+      "mtime": 1792531850.894189
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_4_Studio\\vespera_T1_03_R1_Three_Quarter_Profile_Left_s2_00001_.png",
+      "filename": "vespera_T1_03_R1_Three_Quarter_Profile_Left_s2_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 178.4,
+      "rg_ratio": 1.39,
+      "composite_rank": 141.6,
+      "has_prompt": true,
+      "mtime": 1793073043.0178926
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T1_03_SmokeTest_R3_Three_Quarter_Profile_Left_s11_00002_.png",
+      "filename": "vespera_T1_03_SmokeTest_R3_Three_Quarter_Profile_Left_s11_00002_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 207.2,
+      "rg_ratio": 1.46,
+      "composite_rank": 137.3,
+      "has_prompt": true,
+      "mtime": 1792612836.181194
+    }
+  ],
+  "right": [
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T1_05_R8_Full_Profile_Right_Silhouette_s460_00001_.png",
+      "filename": "vespera_T1_05_R8_Full_Profile_Right_Silhouette_s460_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 289.8,
+      "rg_ratio": 1.41,
+      "composite_rank": 242.9,
+      "has_prompt": true,
+      "mtime": 1792670867.073706
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase3_Golden_Vault_450\\vespera_T1_05_R8_Full_Profile_Right_Silhouette_s460_00001_.png",
+      "filename": "vespera_T1_05_R8_Full_Profile_Right_Silhouette_s460_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 289.8,
+      "rg_ratio": 1.41,
+      "composite_rank": 242.9,
+      "has_prompt": true,
+      "mtime": 1792670867.073706
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase4_Vespera_Dataset\\vespera_T1_05_R8_Full_Profile_Right_Silhouette_s460_00001_.png",
+      "filename": "vespera_T1_05_R8_Full_Profile_Right_Silhouette_s460_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 289.8,
+      "rg_ratio": 1.41,
+      "composite_rank": 242.9,
+      "has_prompt": true,
+      "mtime": 1792670867.073706
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_3_Studio\\vespera_T1_02_R2_Three_Quarter_Profile_Right_s16_00003_.png",
+      "filename": "vespera_T1_02_R2_Three_Quarter_Profile_Right_s16_00003_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 210.3,
+      "rg_ratio": 1.36,
+      "composite_rank": 192.0,
+      "has_prompt": true,
+      "mtime": 1793025675.351716
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_3_Studio\\vespera_T1_02_R2_Three_Quarter_Profile_Right_s16_00002_.png",
+      "filename": "vespera_T1_02_R2_Three_Quarter_Profile_Right_s16_00002_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 203.2,
+      "rg_ratio": 1.36,
+      "composite_rank": 184.9,
+      "has_prompt": true,
+      "mtime": 1793025622.042965
+    }
+  ],
+  "back": [
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T4_02_R1_Back_View_Ringlet_Volume_s42_00001_.png",
+      "filename": "vespera_T4_02_R1_Back_View_Ringlet_Volume_s42_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 600.9,
+      "rg_ratio": 1.2,
+      "composite_rank": 543.1,
+      "has_prompt": true,
+      "mtime": 1792571870.0569668
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase_3_Studio\\vespera_T4_02_SmokeTest_R2_Back_View_Ringlet_Volume_s1009_00001_.png",
+      "filename": "vespera_T4_02_SmokeTest_R2_Back_View_Ringlet_Volume_s1009_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 414.2,
+      "rg_ratio": 1.21,
+      "composite_rank": 359.3,
+      "has_prompt": true,
+      "mtime": 1793037441.6774745
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\vespera_T4_02_R17_Back_View_Ringlet_Volume_s1082_00001_.png",
+      "filename": "vespera_T4_02_R17_Back_View_Ringlet_Volume_s1082_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 392.7,
+      "rg_ratio": 1.21,
+      "composite_rank": 338.8,
+      "has_prompt": true,
+      "mtime": 1792687377.2522452
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase3_Golden_Vault_450\\vespera_T4_02_R17_Back_View_Ringlet_Volume_s1082_00001_.png",
+      "filename": "vespera_T4_02_R17_Back_View_Ringlet_Volume_s1082_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 392.7,
+      "rg_ratio": 1.21,
+      "composite_rank": 338.8,
+      "has_prompt": true,
+      "mtime": 1792687377.2522452
+    },
+    {
+      "path": "D:\\AI\\Projects\\ComfyUI\\output\\Past Renders\\tests\\Phase4_Vespera_Dataset\\vespera_T4_02_R17_Back_View_Ringlet_Volume_s1082_00001_.png",
+      "filename": "vespera_T4_02_R17_Back_View_Ringlet_Volume_s1082_00001_.png",
+      "width": 1024,
+      "height": 1024,
+      "pore_score": 392.7,
+      "rg_ratio": 1.21,
+      "composite_rank": 338.8,
+      "has_prompt": true,
+      "mtime": 1792687377.2522452
+    }
+  ]
+}

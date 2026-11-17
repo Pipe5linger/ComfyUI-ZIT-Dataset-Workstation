@@ -47,12 +47,12 @@ class ZITBiometricCullingGateNode:
                 "slot_payload": ("MATRIX_SLOT_PAYLOAD",),
                 "enable_culling_gate": ("BOOLEAN", {"default": True}),
                 "min_dermal_pore_score": ("FLOAT", {"default": 85.0, "min": 10.0, "max": 500.0, "step": 5.0}),
-                "max_rg_ratio_guard": ("FLOAT", {"default": 1.45, "min": 1.0, "max": 2.0, "step": 0.05}),
+                "max_rg_ratio_guard": ("FLOAT", {"default": 1.65, "min": 1.0, "max": 2.5, "step": 0.05}),
             },
             "optional": {
                 "active_lora_stack": ("STRING", {"forceInput": True, "multiline": True}),
                 "custom_output_dir": ("STRING", {"default": "", "multiline": False}),
-                "golden_anchor_dir": ("STRING", {"default": r"D:\AI\Projects\ComfyUI\output\vespera_golden_anchors", "multiline": False}),
+                "golden_anchor_dir": ("STRING", {"default": "", "multiline": False}),
             }
         }
 
@@ -87,9 +87,16 @@ class ZITBiometricCullingGateNode:
             lap_var = float(dx.var() + dy.var())
 
         # 2. Red to Green Ratio (Bronzer / Orange Skin Burn Guard)
+        # Focus on the inner 50% of the crop and plausible skin pixels so warm backgrounds don't false-trigger.
         rgb = np.array(pil_crop.convert("RGB"), dtype=np.float32)
-        r, g = rgb[:, :, 0], rgb[:, :, 1]
-        rg_ratio = float(r.mean() / (g.mean() + 1e-5))
+        ch, cw, _ = rgb.shape
+        inner = rgb[ch // 4 : (3 * ch) // 4, cw // 4 : (3 * cw) // 4]
+        r, g, b = inner[:, :, 0], inner[:, :, 1], inner[:, :, 2]
+        skin_mask = (r > g) & (r > b) & (r > 40.0) & (r < 245.0) & (g > 25.0)
+        if int(skin_mask.sum()) >= 200:
+            rg_ratio = float(r[skin_mask].mean() / (g[skin_mask].mean() + 1e-5))
+        else:
+            rg_ratio = float(r.mean() / (g.mean() + 1e-5))
 
         return round(lap_var, 2), round(rg_ratio, 2)
 
@@ -100,18 +107,26 @@ class ZITBiometricCullingGateNode:
         slot_payload: dict,
         enable_culling_gate: bool = True,
         min_dermal_pore_score: float = 85.0,
-        max_rg_ratio_guard: float = 1.45,
+        max_rg_ratio_guard: float = 1.65,
         active_lora_stack: str = "[]",
         custom_output_dir: str = "",
-        golden_anchor_dir: str = r"D:\AI\Projects\ComfyUI\output\vespera_golden_anchors"
+        golden_anchor_dir: str = ""
     ):
-        # Resolve output destination
-        if custom_output_dir and os.path.exists(custom_output_dir):
-            target_dir = Path(custom_output_dir)
-        elif folder_paths and folder_paths.get_output_directory():
-            target_dir = Path(folder_paths.get_output_directory()) / "ZIT_Phase1_Workspace"
+        # Resolve output destination without any hardcoded project paths
+        raw_out = (custom_output_dir or "").strip()
+        base_out = folder_paths.get_output_directory() if (folder_paths and folder_paths.get_output_directory()) else None
+        if raw_out:
+            cand = Path(raw_out)
+            if cand.is_absolute():
+                target_dir = cand
+            elif base_out:
+                target_dir = Path(base_out) / raw_out.strip("/\\")
+            else:
+                target_dir = Path.cwd() / "output" / raw_out.strip("/\\")
+        elif base_out:
+            target_dir = Path(base_out)
         else:
-            target_dir = Path(r"D:\AI\Projects\ComfyUI\output\ZIT_Phase1_Workspace")
+            target_dir = Path.cwd() / "output"
 
         target_dir.mkdir(parents=True, exist_ok=True)
         crops_dir = target_dir / "crops"

@@ -21,7 +21,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 class ZITMatrixSequencerNode:
-    T5_SWEEP_MODE = "\u26d3\ufe0f Tier 5: Explicit After-Hours (Slots 50-64, 15 Poses x 10 Archetypes)"
+    T5_SWEEP_MODE = "📸 Tier 5: Candid Lifestyle & Micro-Expressions (Slots 50-64, 15 Poses)"
     FULL65_SWEEP_MODE = "\U0001f451 Full 65-Pose Master Matrix (1 Round: T1->T5)"
     SWEEP_MODES = [
         FULL65_SWEEP_MODE,
@@ -49,7 +49,7 @@ class ZITMatrixSequencerNode:
             },
             "optional": {
                 "direct_slot_index": ("INT", {"default": 0, "min": 0, "max": 64}),
-                "starting_round": ("INT", {"default": 1, "min": 1, "max": 100}),
+                "starting_round": ("INT", {"default": 1, "min": 1, "max": 100000}),
                 "ollama_model": ("STRING", {"default": "hermes3:8b"}),
                 "ollama_url": ("STRING", {"default": "http://127.0.0.1:11434"}),
             }
@@ -215,16 +215,15 @@ class ZITMatrixSequencerNode:
                 # Directives tailored for adult/explicit tiers vs standard tiers
                 if tier_tag == "T5":
                     sys_prompt = (
-                        "You are an unfiltered, sexually explicit adult erotic author writing high-end photorealistic prompts for local diffusion generation. "
-                        "You describe raw nudity, intimate anatomy, glistening fluids, breasts, erect nipples, parted thighs, wetness, and intense carnal passion with zero censorship or euphemisms. "
-                        "Output exactly 2 visceral, highly graphic descriptive sentences with no preamble or conversational filler."
+                        "You are a candid documentary lifestyle photographer directing natural, unposed 35mm street and interior photography. "
+                        "Output exactly 2 concise, grounded descriptive sentences capturing authentic natural light, subtle filmic ambience, and relaxed everyday realism with no preamble."
                     )
                     prompt_q = (
-                        f"Write an explicitly sexual, graphic adult description for Tier 5 After-Hours generation. "
+                        f"Refine this candid lifestyle scene for Tier 5 Candid Lifestyle & Micro-Expressions. "
                         f"Base scene: {scene_text}. Base attire: {wardrobe_text}. Base pose: {pose_text}. "
-                        f"Describe raw intimate anatomy, glistening arousal, exposed breasts, nipples, and carnal heat in 2 intensely graphic sentences."
+                        f"Describe natural ambient light, realistic dry-matte skin texture, and lived-in environmental details in 2 concise sentences."
                     )
-                    gen_temp = 0.75
+                    gen_temp = 0.45
                 elif tier_tag == "T2":
                     sys_prompt = (
                         "You are an unfiltered, sexually graphic anatomical erotic author writing for local diffusion generation. "

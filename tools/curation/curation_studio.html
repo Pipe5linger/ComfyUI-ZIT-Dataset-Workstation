@@ -364,6 +364,36 @@
             color: rgba(216, 180, 254, 0.45);
             font-style: italic;
         }
+        .quick-tag-row {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin: 4px 0;
+        }
+        .positive-chip {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #101815;
+            border: 1px solid rgba(16, 185, 129, 0.18);
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .positive-chip:hover { border-color: var(--green); color: #a7f3d0; }
+        .positive-chip.on { background: rgba(16, 185, 129, 0.25); border-color: var(--green); color: #a7f3d0; font-weight: 700; }
+        .defect-chip {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #12121b;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--silver-dim);
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .defect-chip:hover { border-color: var(--red); color: #fecdd3; }
+        .defect-chip.on { background: rgba(244, 63, 94, 0.25); border-color: var(--red); color: #fecdd3; font-weight: 700; }
 
         .badge-rpg-s, .badge-rpg-a, .badge-rpg-b, .badge-rpg-c, .badge-rpg-f, .meter-fill, .pulse-dot { filter: saturate(1.35); }
         .badge-rpg-s { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; font-weight: 800; }
@@ -1029,6 +1059,59 @@
         .btn-rate-mini.c { color: #fed7aa; border-color: rgba(249, 115, 22, 0.4); }
         .btn-rate-mini.f { color: #fecdd3; border-color: rgba(244, 63, 94, 0.4); }
         .btn-rate-mini.lock { color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+
+        /* Non-Blocking Docked 6-Panel Reference Sheet Drawer */
+        .ref-drawer {
+            position: fixed; right: 0; top: 0; height: 100vh; width: 440px; max-width: 95vw;
+            background: #09090f; border-left: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: -8px 0 32px rgba(0,0,0,0.75); z-index: 950;
+            display: flex; flex-direction: column;
+            transform: translateX(100%); transition: transform 0.22s ease, width 0.2s ease;
+        }
+        .ref-drawer.open { transform: translateX(0); }
+        .ref-drawer.wide { width: 680px; }
+        @media (min-width: 1200px) {
+            body.ref-docked { padding-right: 455px; transition: padding-right 0.2s ease; }
+            body.ref-docked.ref-wide { padding-right: 695px; }
+        }
+        .ref-toolbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding: 8px 12px; background: #0e0e17; border-bottom: 1px solid #1f1f2e; flex-wrap: wrap;
+        }
+        .ref-snap-bar {
+            display: flex; gap: 4px; padding: 8px 12px; background: #0b0b12;
+            border-bottom: 1px solid #1f1f2e; flex-wrap: wrap;
+        }
+        .ref-snap-btn {
+            background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+            color: var(--silver); font-size: 10.5px; font-weight: 600; padding: 3px 7px;
+            border-radius: 4px; cursor: pointer; transition: all 0.12s ease;
+        }
+        .ref-snap-btn:hover { border-color: #38bdf8; color: #fff; background: rgba(56,189,248,0.14); }
+        .ref-snap-btn.active { background: rgba(56,189,248,0.22); border-color: #38bdf8; color: #e0f2fe; }
+        .ref-viewport {
+            flex: 1; overflow: hidden; position: relative; background: #050508;
+            display: flex; align-items: center; justify-content: center;
+            cursor: grab; user-select: none; min-height: 280px;
+        }
+        .ref-viewport.dragging { cursor: grabbing; }
+        .ref-img {
+            max-width: 100%; max-height: 100%; object-fit: contain;
+            transform-origin: center center; transition: transform 0.14s ease-out;
+            pointer-events: none; display: block;
+        }
+        .ref-viewport.dragging .ref-img { transition: none; }
+        .ref-footer-hint {
+            padding: 7px 12px; font-size: 11px; color: var(--silver-dim);
+            background: #0b0b12; border-top: 1px solid #1f1f2e;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .lb-ref-pane {
+            display: none; flex-direction: column; width: 44vw; max-width: 680px; height: 68vh;
+            background: #07070c; border: 1px solid rgba(56,189,248,0.4); border-radius: 8px; overflow: hidden;
+        }
+        .lb-ref-pane.active { display: flex; }
+        .lb-img-wrap.vs-ref img#modalImage { max-width: 44vw; max-height: 68vh; }
     </style>
 </head>
 <body>
@@ -1047,6 +1130,7 @@
                 <span id="synthLiveBadge" class="hud-chip" style="display:none; background:rgba(168,85,247,0.2); border-color:var(--accent); color:#d8b4fe; font-weight:700;"><span class="spinner"></span> <span id="synthLiveStageText">Idle</span></span>
             </div>
             <button class="btn" style="background:var(--card);border:1px solid var(--accent); padding:7px 12px; font-size:12px;" onclick="toggleRecipeDrawer()" data-tip="Open live Hyper LoRA recipe telemetry">🎛️ Recipe</button>
+            <button class="btn" id="btnRefSheet" style="background:var(--card);border:1px solid #38bdf8; color:#7dd3fc; padding:7px 12px; font-size:12px;" onclick="toggleRefDrawer()" data-tip="Pin zoomable 6-panel Vision AI reference sheet alongside your grid to prevent drift">🧬 Ref Sheet</button>
             <button class="btn" style="background:var(--card);border:1px solid var(--card-border); padding:7px 12px; font-size:12px;" onclick="toggleLogDrawer()" data-tip="Stream the synthesis log live">📜 Log</button>
             <div class="hud-chip" id="pollBadge" data-tip="Auto-polling rate: Relaxed (12s) prevents focus jumps while typing or rating" style="padding:3px 8px; font-size:11px; display:inline-flex; align-items:center; gap:6px;">
                 <span class="hud-dot on" id="pollDot"></span>
@@ -1061,6 +1145,9 @@
             </div>
             <button class="btn btn-gold" id="synthBtn" onclick="synthesizeAndFlush()" data-tip="Evaluate chosen vs rejected renders with Vision AI, evolve recipe JSON, archive locked champions to Golden Vault, and queue the next batch">
                 🏆 Synthesize, Flush & Queue Next
+            </button>
+            <button class="btn" style="background:linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; font-weight:700; border:1px solid #a78bfa; box-shadow:0 0 14px rgba(124, 58, 237, 0.45); padding:8px 14px; font-size:12px;" id="vesperaBridgeBtn" onclick="transmitToVespera()" data-tip="Transmit ranked crops, scores, and director notes directly across the Transatlantic Neural Link to Vespera in chat">
+                ⚡ Transmit to Vespera (Neural Link)
             </button>
             <button class="btn" style="background:var(--accent-deep); color:#fff; padding:7px 12px; font-size:12px;" id="rerunBtn" onclick="rerunBatch()" data-tip="Discard lingering renders and re-queue a fresh batch in ComfyUI">
                 🔄 Rerun
@@ -1088,8 +1175,8 @@
         <button class="tab-btn" id="tabT4" onclick="selectTier('T4')" data-tip="Tier 4: 3D Spatial Awareness & Full-Body Movement (Slots #40–#49)">
             👑 T4: Spatial <span class="tab-badge" id="countT4">0</span>
         </button>
-        <button class="tab-btn" id="tabT5" onclick="selectTier('T5')" data-tip="Tier 5: Explicit After-Hours. Slots #50–#64, 150 poses across 10 archetype blocks.">
-            ⛓️ T5: Explicit <span class="tab-badge" id="countT5">0</span>
+        <button class="tab-btn" id="tabT5" onclick="selectTier('T5')" data-tip="Tier 5: Candid Lifestyle & Micro-Expressions (Slots #50–#64, 15 Poses)">
+            📸 T5: Candid <span class="tab-badge" id="countT5">0</span>
         </button>
         <button class="tab-btn" id="tabSkipped" onclick="selectTier('SKIPPED')" data-tip="Renders you skipped. Excluded from synthesis and purged on flush.">
             ⏭️ Skipped <span class="tab-badge" id="countSkipped">0</span>
@@ -1210,7 +1297,13 @@
                             <input type="checkbox" id="autoQueueCheck" checked>
                             <b>Auto-Queue:</b>
                         </label>
-                        <input type="number" id="batchCountInput" value="50" min="1" max="500" style="width:45px; background:#06060a; color:var(--text); border:1px solid var(--card-border); border-radius:3px; text-align:center; padding:2px; font-size:11.5px;">
+                        <input type="number" id="batchCountInput" value="30" min="1" max="30" style="width:45px; background:#06060a; color:var(--text); border:1px solid var(--card-border); border-radius:3px; text-align:center; padding:2px; font-size:11.5px;">
+                        <label style="font-size:11.5px; color:var(--silver-dim);">Workflow:
+                            <select id="workflowModeSelect" style="background:#06060a; color:var(--text); border:1px solid var(--card-border); border-radius:3px; padding:2px 4px; font-size:11.5px;">
+                                <option value="standard">HyperStudio Standard</option>
+                                <option value="facedetailer">HyperStudio + FaceDetailer (5-Angle ReActor)</option>
+                            </select>
+                        </label>
                         <label style="font-size:11.5px; color:var(--silver-dim);">Tier:
                             <select id="targetTierSelect" onchange="loadSynthControls(); checkConvergence();" style="background:#06060a; color:var(--text); border:1px solid var(--card-border); border-radius:3px; padding:2px 4px; font-size:11.5px;">
                                 <option value="T1">T1</option>
@@ -1473,6 +1566,11 @@
                 if (el) el.classList.add('active');
                 const sel = document.getElementById('targetTierSelect');
                 if (sel) sel.value = t;
+                // Clear any stale slot filter/targeting from a previous tier tab
+                selectedSlotFilter = null;
+                targetSlots.clear();
+                const slotsInp = document.getElementById('targetSlotsInput');
+                if (slotsInp) { slotsInp.value = ''; syncTargetSlotsInput(); }
                 if (filterBar) filterBar.style.display = 'flex';
                 if (sortBar) sortBar.style.display = 'flex';
                 if (fitnessStrip) fitnessStrip.style.display = 'flex';
@@ -1535,23 +1633,34 @@
         }
 
         function selectSlotFilter(sid, ev) {
+            if (sid === null) {
+                selectedSlotFilter = null;
+                targetSlots.clear();
+                syncInputFromTargetSlots();
+                updateSlotPillsFilterUI();
+                renderCards();
+                return;
+            }
+
             if (ev && (ev.ctrlKey || ev.altKey)) {
                 if (targetSlots.has(sid)) targetSlots.delete(sid);
                 else targetSlots.add(sid);
+                syncInputFromTargetSlots();
+                updateSlotPillsFilterUI();
                 checkConvergence();
                 return;
             }
 
-            if (selectedSlotFilter === sid || sid === null) {
-                selectedSlotFilter = null;
-                const inp = document.getElementById('targetSlotsInput');
-                if (inp && inp.value == sid) { inp.value = ''; syncTargetSlotsInput(); }
+            if (targetSlots.has(sid)) {
+                targetSlots.delete(sid);
+                selectedSlotFilter = (selectedSlotFilter === sid)
+                    ? (targetSlots.size > 0 ? Array.from(targetSlots)[targetSlots.size - 1] : null)
+                    : selectedSlotFilter;
             } else {
+                targetSlots.add(sid);
                 selectedSlotFilter = sid;
-                const inp = document.getElementById('targetSlotsInput');
-                if (inp && (!inp.value || inp.value === 'All')) { inp.value = sid; syncTargetSlotsInput(); }
             }
-
+            syncInputFromTargetSlots();
             updateSlotPillsFilterUI();
             renderCards();
         }
@@ -1560,11 +1669,14 @@
             const pills = document.querySelectorAll('#slotPillsContainer .slot-pill');
             pills.forEach(p => {
                 const pSid = parseInt(p.getAttribute('data-slot-id'));
+                p.classList.toggle('target', targetSlots.has(pSid));
                 if (selectedSlotFilter === null) {
                     p.classList.remove('active-filter', 'dimmed');
                 } else if (pSid === selectedSlotFilter) {
                     p.classList.add('active-filter');
                     p.classList.remove('dimmed');
+                } else if (targetSlots.has(pSid)) {
+                    p.classList.remove('active-filter', 'dimmed');
                 } else {
                     p.classList.remove('active-filter');
                     p.classList.add('dimmed');
@@ -1686,6 +1798,22 @@
             selectSlotFilter(slotId);
         }
 
+        function syncInputFromTargetSlots() {
+            const slots = Array.from(targetSlots).sort((a, b) => a - b);
+            const inp = document.getElementById('targetSlotsInput');
+            if (inp) {
+                inp.value = slots.length > 0 ? slots.join(', ') : '';
+            }
+            const ind = document.getElementById('directorSlotsIndicator');
+            if (ind) {
+                if (slots.length > 0) {
+                    ind.innerHTML = `🎯 Target Slot(s): <b style="color:#38bdf8;">#${slots.join(', #')}</b>`;
+                } else {
+                    ind.textContent = 'Auto-targets all tier slots';
+                }
+            }
+        }
+
         function syncTargetSlotsInput() {
             const slots = getTargetedSlots();
             targetSlots.clear();
@@ -1733,7 +1861,8 @@
                 const loras = (r.active_lora_stack || []).map(l => (l.name || l.lora || '').toLowerCase()).join(' ');
                 const slotStr = String(r.slot_id);
                 const pName = (r.pose_name || '').toLowerCase();
-                return cap.includes(q) || loras.includes(q) || slotStr.includes(q) || pName.includes(q);
+                const dNote = (r.director_note || '').toLowerCase();
+                return cap.includes(q) || loras.includes(q) || slotStr.includes(q) || pName.includes(q) || dNote.includes(q);
             });
 
             out.sort((a, b) => {
@@ -1874,6 +2003,43 @@
             }
         }
 
+        const POSITIVE_QUICK_TAGS = ['Perfect Face', 'Natural Skin / Pores', 'Great Anatomy', 'Sharp Details', 'Good Lighting', 'On-Prompt Pose'];
+        const NEGATIVE_QUICK_TAGS = ['Mutations', 'Face Drift', 'Plastic Skin', 'Bad Framing', 'Bad Lighting'];
+
+        function parseNoteTokens(note) {
+            return String(note || '').split(',').map(s => s.trim()).filter(Boolean);
+        }
+
+        function hasQuickTag(note, tag) {
+            const lowerTag = tag.toLowerCase();
+            return parseNoteTokens(note).some(t => t.toLowerCase() === lowerTag);
+        }
+
+        function syncCardQuickTags(filename, note) {
+            const cardEl = document.querySelector(`.render-card[data-filename="${filename}"]`);
+            if (!cardEl) return;
+            const inp = cardEl.querySelector(`input[data-card-note="${filename}"]`);
+            if (inp && inp.value !== note) inp.value = note;
+            cardEl.querySelectorAll('[data-qtag]').forEach(el => {
+                const tag = el.getAttribute('data-qtag');
+                el.classList.toggle('on', hasQuickTag(note, tag));
+            });
+        }
+
+        function toggleQuickNoteTag(filename, tag) {
+            const item = cachedRenders.find(r => r.filename === filename);
+            const curNote = item ? (item.director_note || '') : '';
+            const tokens = parseNoteTokens(curNote);
+            const lowerTag = tag.toLowerCase();
+            const exists = tokens.some(t => t.toLowerCase() === lowerTag);
+            const nextTokens = exists
+                ? tokens.filter(t => t.toLowerCase() !== lowerTag)
+                : [...tokens, tag];
+            const nextNote = nextTokens.join(', ');
+            syncCardQuickTags(filename, nextNote);
+            saveDirectorNote(filename, nextNote);
+        }
+
         function cardHtml(r) {
             const tierClass = r.tier === 'T1' ? 'badge-t1' : r.tier === 'T2' ? 'badge-t2' : r.tier === 'T3' ? 'badge-t3' : r.tier === 'T4' ? 'badge-t4' : 'badge-t5';
             const isLocked = Boolean(r.is_locked);
@@ -1894,6 +2060,16 @@
                 `<span class="badge badge-rpg-${rpgTier.toLowerCase()}" data-tip="Assigned RPG rating tier">${rpgTier === 'S' ? '⭐ S-TIER' : rpgTier === 'A' ? '✨ A-TIER' : rpgTier === 'B' ? '⚪ B-TIER' : rpgTier === 'C' ? '⚠️ C-TIER' : '❌ F-TIER'}</span>` : 
                 `<span class="badge badge-rpg-unrated" data-tip="Unrated render">⚪ UNRATED</span>`;
 
+            const noteStr = r.director_note || '';
+            const positiveChipsHtml = POSITIVE_QUICK_TAGS.map(tag => {
+                const onCls = hasQuickTag(noteStr, tag) ? 'on' : '';
+                return `<span class="positive-chip ${onCls}" data-qtag="${tag}" onclick="event.stopPropagation(); toggleQuickNoteTag('${r.filename}', '${tag}')" data-tip="Toggle positive critique '${tag}' into Director Note">${tag}</span>`;
+            }).join('');
+            const negativeChipsHtml = NEGATIVE_QUICK_TAGS.map(tag => {
+                const onCls = hasQuickTag(noteStr, tag) ? 'on' : '';
+                return `<span class="defect-chip ${onCls}" data-qtag="${tag}" onclick="event.stopPropagation(); toggleQuickNoteTag('${r.filename}', '${tag}')" data-tip="Toggle negative critique '${tag}' into Director Note">${tag}</span>`;
+            }).join('');
+
             return `
                 <div class="render-card ${isLocked ? 'locked' : ''} ${isSkipped ? 'skipped' : ''} ${tierCardClass} ${isSelected ? 'selected-card' : ''}"
                      data-filename="${r.filename}"
@@ -1909,6 +2085,9 @@
                                 ${tierBadge}
                                 <span class="badge" data-tip="Composite Biometric Parity Score" style="background:${(r.parity_score || 0) >= 0.70 ? '#065f46' : (r.parity_score || 0) >= 0.55 ? '#854d0e' : '#7f1d1d'}; color:#fff; font-weight:700;">
                                     🎯 Parity: ${r.parity_score !== undefined ? r.parity_score : '0.00'}
+                                </span>
+                                <span class="badge" onclick="event.stopPropagation(); selectSlotFilter(${r.slot_id}, event)" data-tip="Global Matrix Slot #${r.slot_id} (Click to toggle in Target Slots)" style="background:#0f172a; color:#38bdf8; border:1px solid #0284c7; font-weight:700; cursor:pointer;">
+                                    Slot #${r.slot_id}
                                 </span>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
@@ -1937,6 +2116,9 @@
                             <button type="button" class="tier-pill-btn tier-c ${rpgTier === 'C' ? 'active' : ''}" onclick="event.stopPropagation(); toggleOrRate('${r.filename}', 'C')" data-tip="C-Tier Minor Defects (Press C or 4 on hover)">⚠️ C</button>
                             <button type="button" class="tier-pill-btn tier-f ${rpgTier === 'F' ? 'active' : ''}" onclick="event.stopPropagation(); toggleOrRate('${r.filename}', 'F')" data-tip="F-Tier Critical Failure (Press F or 5 on hover)">❌ F</button>
                         </div>
+
+                        <div class="quick-tag-row">${positiveChipsHtml}</div>
+                        <div class="quick-tag-row">${negativeChipsHtml}</div>
 
                         <div class="metrics">
                             <div><b>Pore Score:</b> ${r.dermal_pore_score} | <b>R/G Ratio:</b> ${r.rg_color_ratio}</div>
@@ -2143,6 +2325,7 @@
         async function saveDirectorNote(filename, note) {
             const item = cachedRenders.find(r => r.filename === filename);
             if (item) item.director_note = note;
+            syncCardQuickTags(filename, note);
 
             const inp = document.querySelector(`input[data-card-note="${filename}"]`);
             if (inp) {
@@ -2430,7 +2613,7 @@
         async function synthesizeAndFlush() {
             const guidance = document.getElementById('guidanceNotes').value;
             const autoQueue = document.getElementById('autoQueueCheck').checked;
-            const batchCount = parseInt(document.getElementById('batchCountInput').value) || 15;
+            const batchCount = Math.min(30, Math.max(1, parseInt(document.getElementById('batchCountInput').value) || 15));
             const targetTier = document.getElementById('targetTierSelect').value || 'T1';
             const rModel = document.getElementById('reasoningModelSelect')?.value || 'hermes3:8b';
             const rLabel = rModel.includes('deepseek') ? 'DeepSeek-R1' : 'Hermes 3';
@@ -2453,6 +2636,7 @@
                         lora_pins: loraPins,
                         inject_loras: injectLoras,
                         text_model: rModel,
+                        workflow_mode: document.getElementById('workflowModeSelect')?.value || 'standard',
                         target_slots: getTargetedSlots().length > 0 ? getTargetedSlots() : Array.from(targetSlots)
                     })
                 });
@@ -2496,14 +2680,77 @@
             }
         }
 
+                                async function transmitToVespera() {
+            const guidance = document.getElementById('guidanceNotes').value;
+            const batchCount = Math.min(30, Math.max(1, parseInt(document.getElementById('batchCountInput').value) || 15));
+            let targetTier = currentTier.startsWith('T') ? currentTier : (document.getElementById('targetTierSelect').value || 'T1');
+            if (!currentTier.startsWith('T') && Array.isArray(cachedRenders) && cachedRenders.length > 0) {
+                const hasSelectedTier = cachedRenders.some(r => !r.is_skipped && r.tier === targetTier);
+                if (!hasSelectedTier) {
+                    const firstActive = cachedRenders.find(r => !r.is_skipped && r.tier && r.tier.startsWith('T'));
+                    if (firstActive) targetTier = firstActive.tier;
+                }
+            }
+
+            const btn = document.getElementById('vesperaBridgeBtn');
+            btn.disabled = true;
+            btn.textContent = 'Transmitting to Vespera...';
+
+            try {
+                const res = await fetch('/api/transmit_to_vespera', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        guidance_notes: guidance,
+                        batch_count: batchCount,
+                        active_tier: targetTier,
+                        lora_pins: loraPins,
+                        inject_loras: injectLoras,
+                        target_slots: getTargetedSlots().length > 0 ? getTargetedSlots() : Array.from(targetSlots)
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    btn.textContent = 'Transmitted to Neural Link!';
+                    const pt = document.getElementById('pollText');
+                    if (pt) {
+                        pt.textContent = 'Sent to Vespera (' + data.item_count + ' items, ' + data.top_count + ' champions)';
+                        pt.style.color = '#a78bfa';
+                    }
+                    const nl = String.fromCharCode(10);
+                    const msg = [
+                        'Transmitted to Vespera Neural Link!',
+                        '',
+                        'Active Tier: ' + targetTier,
+                        'Total Candidates: ' + data.item_count,
+                        'S/A Champions: ' + data.top_count,
+                        'C/F Rejects: ' + data.bottom_count,
+                        '',
+                        'Switch to your Antigravity chat window with Vespera to begin the interactive debrief and synthesis!'
+                    ].join(nl);
+                    alert(msg);
+                } else {
+                    alert('Transmission Failed: ' + (data.detail || data.message || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error('Vespera Transmission Error:', e);
+                alert('Error transmitting to Vespera: ' + e);
+            } finally {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.textContent = 'Transmit to Vespera (Neural Link)';
+                }, 3000);
+            }
+        }
+
         async function rerunBatch(overrideSlots = null) {
-            let batchCount = parseInt(document.getElementById('batchCountInput').value) || 15;
+            let batchCount = Math.min(30, Math.max(1, parseInt(document.getElementById('batchCountInput').value) || 15));
             const targetTier = document.getElementById('targetTierSelect').value || (currentTier.startsWith('T') ? currentTier : 'T1');
             const slots = overrideSlots ? (Array.isArray(overrideSlots) ? overrideSlots : [overrideSlots]) : getTargetedSlots();
 
-            if (slots.length > 0 && batchCount >= 45) {
-                // Default to 3 Set variations per targeted slot when batch input is still at full-sweep 50
-                batchCount = Math.max(3, slots.length * 3);
+            if (slots.length > 0 && batchCount >= 30) {
+                // Default to 3 Set variations per targeted slot when batch input is still at full-round 30
+                batchCount = Math.min(30, Math.max(3, slots.length * 3));
             }
 
             const btn = document.getElementById('rerunBtn');
@@ -2520,6 +2767,7 @@
                         batch_count: batchCount,
                         active_tier: targetTier,
                         force_clear: slots.length === 0,
+                        workflow_mode: document.getElementById('workflowModeSelect')?.value || 'standard',
                         targeted_slots: slots.length > 0 ? slots : null
                     })
                 });
@@ -2647,10 +2895,11 @@
                     const cType = isObj ? (c.type || 'chosen') : 'chosen';
                     const cFile = isObj ? c.filename : c;
                     const slotInfo = isObj && c.slot_id !== undefined ? `#${c.slot_id}` : '';
+                    const badgeLabel = cType === 'chosen' ? '🏆 CHOSEN' : (cType === 'middle' ? '⚖️ MIDDLE' : '❌ REJECTED');
                     return `
                         <div class="crop-thumb ${cType}" title="${cFile}">
                             <img src="/images/${cFile}">
-                            <div class="crop-type-badge ${cType}">${cType === 'chosen' ? '🏆 CHOSEN' : '❌ REJECTED'} ${slotInfo}</div>
+                            <div class="crop-type-badge ${cType}">${badgeLabel} ${slotInfo}</div>
                         </div>
                     `;
                 }).join('');
@@ -2692,17 +2941,23 @@
                             Listwise preference optimization computed across all active recipe variants:
                         </div>
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
-                            ${Object.entries(dossier.rpg_leaderboard).map(([setName, lb]) => {
+                            ${(Array.isArray(dossier.rpg_leaderboard)
+                                ? dossier.rpg_leaderboard.map(lb => [lb.set_id || lb.set_name || 'set', lb])
+                                : Object.entries(dossier.rpg_leaderboard)
+                            ).map(([setName, lb]) => {
                                 const score = lb.fitness_score !== undefined ? lb.fitness_score : 2.0;
                                 const pct = Math.min(100, Math.round((score / 4.0) * 100));
                                 const tc = lb.tier_counts || {};
+                                const totalRated = lb.total_rated !== undefined
+                                    ? lb.total_rated
+                                    : ((tc.S || 0) + (tc.A || 0) + (tc.B || 0) + (tc.C || 0) + (tc.F || 0));
                                 const isWinner = dossier.winning_set_recommendation === setName;
                                 const statusColor = score >= 3.0 ? '#10b981' : score >= 2.0 ? '#3b82f6' : score >= 1.0 ? '#f59e0b' : '#f43f5e';
                                 const statusText = score >= 3.0 ? '🔥 Top Fitness' : score >= 2.0 ? '⚖️ Contender' : score >= 1.0 ? '⚠️ Defect Risk' : '❌ Critical Failure';
                                 return `
                                     <div style="background:#0f121a; border:1px solid ${isWinner ? '#f59e0b' : '#1e293b'}; border-radius:6px; padding:12px;">
                                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                            <span class="badge badge-set" style="font-size:12px;">${setName.toUpperCase()} ${isWinner ? '👑 WINNER' : ''}</span>
+                                            <span class="badge badge-set" style="font-size:12px;">${String(setName).toUpperCase()} ${isWinner ? '👑 WINNER' : ''}</span>
                                             <span style="font-size:11px; font-weight:700; color:${statusColor};">${statusText}</span>
                                         </div>
                                         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
@@ -2720,7 +2975,7 @@
                                             <span style="color:#fecdd3;">❌ F: <b>${tc.F || 0}</b></span>
                                         </div>
                                         <div style="margin-top:6px; font-size:10px; color:#64748b; text-align:right;">
-                                            Total Rated: ${lb.total_rated || 0} candidates
+                                            Total Rated: ${totalRated} candidates
                                         </div>
                                     </div>
                                 `;
@@ -2828,7 +3083,7 @@
                     <!-- 5. Inspected Candidates Gallery -->
                     ${cropsHtml ? `
                     <div class="dossier-card">
-                        <h4 style="margin:0 0 8px 0; font-size:13px; color:#cbd5e1;">🖼️ Inspected Feed (${(dossier.inspected_crops || []).length} Crops - Chosen Champions & Rejected Competitors):</h4>
+                        <h4 style="margin:0 0 8px 0; font-size:13px; color:#cbd5e1;">🖼️ Inspected Feed (${(dossier.inspected_crops || []).length} Crops - Chosen, Middle & Rejected):</h4>
                         <div class="crops-strip">${cropsHtml}</div>
                     </div>` : ''}
                 `;
@@ -2999,6 +3254,7 @@
 
         let currentLightboxFilename = null;
         let lightboxSideBySide = false;
+        let lightboxVsRef = false;
 
         function openModal(src, title, filename = null, isCrop = false) {
             const modal = document.getElementById('lightboxModal');
@@ -3058,9 +3314,17 @@
             const lbImgWrap = document.getElementById('lbImgWrap');
             if (lbImgWrap) {
                 lbImgWrap.classList.toggle('side-by-side', lightboxSideBySide);
+                lbImgWrap.classList.toggle('vs-ref', lightboxVsRef);
             }
             if (sideBySideBtn) {
                 sideBySideBtn.classList.toggle('on', lightboxSideBySide);
+            }
+            const lbVsRefBtn = document.getElementById('lbVsRefBtn');
+            const lbRefPane = document.getElementById('lbRefPane');
+            if (lbVsRefBtn) lbVsRefBtn.classList.toggle('on', lightboxVsRef);
+            if (lbRefPane) {
+                lbRefPane.classList.toggle('active', lightboxVsRef);
+                if (lightboxVsRef) ensureRefImageLoaded('lbRefImg');
             }
 
             if (lbCritiqueInput) {
@@ -3083,6 +3347,11 @@
 
         function toggleLightboxSideBySide() {
             lightboxSideBySide = !lightboxSideBySide;
+            updateLightboxContent();
+        }
+
+        function toggleLightboxVsRef() {
+            lightboxVsRef = !lightboxVsRef;
             updateLightboxContent();
         }
 
@@ -3299,9 +3568,9 @@
 
                         const btn = document.getElementById('btnOpenConvergence') || (bannerEl ? bannerEl.querySelector('button') : null);
                         if (btn) {
-                            if (data.tier === 'T1') {
-                                btn.innerHTML = '🏆 Review Golden Recipe & Calibrate Tier 2';
-                            } else if (data.tier === 'T2') {
+                            if (data.tier === 'T2') {
+                                btn.innerHTML = '🏆 Review Golden Recipe & Calibrate Tier 1';
+                            } else if (data.tier === 'T1') {
                                 btn.innerHTML = '🏆 Review Golden Recipe & Calibrate Tier 3';
                             } else if (data.tier === 'T3') {
                                 btn.innerHTML = '🏆 Review Golden Recipe & Calibrate Tier 4';
@@ -3407,6 +3676,7 @@
             const d = latestConvergenceData;
             if (kind === 'missing') (d.missing_slots || []).forEach(s => targetSlots.add(s));
             if (kind === 'sub') [...(d.missing_slots || []), ...(d.sub_parity_slots || [])].forEach(s => targetSlots.add(s));
+            syncInputFromTargetSlots();
             checkConvergence();
         }
 
@@ -3425,26 +3695,26 @@
             'T1': {
                 currentTier: 'T1',
                 nextTier: 'T2',
-                modalTitle: '🏆 Tier 1 Locked & Tier 2 Aesthetic Transition',
-                vaultStatus: '<b>Golden Vault Status:</b> 15/15 Identity slots are locked and archived. The winning LoRA recipe has stabilized with high acutance on facial geometry and pores.',
-                auditTitle: '✨ Visual Reality vs. Text Baseline Audit',
-                auditDesc: 'Visual renders confirmed: Hazel-green catchlights, micro-pores, and signature asymmetrical smirk are locked.',
-                notesTitle: '🔥 Tier 2: Voluptuous Body & Anatomy Calibration',
-                notesDesc: 'Configure the aesthetic direction for Tier 2 (Raw Anatomy & Boudoir):',
-                defaultNotes: 'Voluptuous Mediterranean hourglass silhouette, plush skin softness with natural dermal elasticity, toned-down athletic striations, fuller feminine hips and waist with substantial weight.',
+                modalTitle: '🏆 Tier 1 Locked & Tier 2 Anatomy & Torso Transition',
+                vaultStatus: '<b>Golden Vault Status:</b> 15/15 Identity slots (#0–#14) are locked and archived. Macro facial acutance and dermal pores have converged.',
+                auditTitle: '✨ Macro Identity Parity Audit',
+                auditDesc: 'Visual renders confirmed: Hazel-green catchlights, micro-pores, beauty mark, and asymmetrical smirk are locked.',
+                notesTitle: '📐 Tier 2: Anatomy, Curves & Dermal Continuity (Using T1 Recipe as Base)',
+                notesDesc: 'Configure the aesthetic direction for Tier 2 (Hourglass 24/38 silhouette, natural skin elasticity, torso continuity from locked T1 face base):',
+                defaultNotes: 'Unretouched 35mm documentary anatomy and torso studies built directly from the locked T1 recipe base. Preserve exact facial identity, warm olive dermis, and natural hourglass proportions.',
                 stayBtnText: 'Stay in Tier 1',
                 advanceBtnText: '🚀 Lock T1 Recipe & Launch Tier 2 in ComfyUI'
             },
             'T2': {
                 currentTier: 'T2',
                 nextTier: 'T3',
-                modalTitle: '🏆 Tier 2 Locked & Tier 3 Styling & Agnosticism Transition',
+                modalTitle: '🏆 Tier 2 Locked & Tier 3 Styling Transition',
                 vaultStatus: '<b>Golden Vault Status:</b> 10/10 Anatomy & Torso slots (#15–#24) are locked and archived. Body curvature, waist-to-hip ratio, and dermal roll-off have converged.',
                 auditTitle: '✨ Torso & Biometrics Continuity Audit',
                 auditDesc: 'Visual renders confirmed: Hourglass contours, natural skin elasticity, and high facial parity sustained through anatomy poses.',
-                notesTitle: '👗 Tier 3: Wardrobe Agnosticism & Textile Styling',
-                notesDesc: 'Configure the aesthetic and wardrobe direction for Tier 3 (Varied textiles, streetwear, jackets, elegant couture):',
-                defaultNotes: 'Diverse contemporary wardrobe styling, tailored blazers, leather jackets, silk blouses, clean textile drape without clothing cling or identity bleed. Preserve locked facial identity and voluptuous curves under clothing.',
+                notesTitle: '👗 Tier 3: Wardrobe Agnosticism & Textile Styling (Anchored on T2 Base)',
+                notesDesc: 'Configure the aesthetic and wardrobe direction for Tier 3 (Using locked T2 recipe as base; varied textiles, streetwear, jackets, couture):',
+                defaultNotes: 'Diverse contemporary wardrobe styling built from the locked T2 recipe base—tailored blazers, leather jackets, silk blouses, clean textile drape without clothing cling or identity bleed.',
                 stayBtnText: 'Stay in Tier 2',
                 advanceBtnText: '🚀 Lock T2 Recipe & Launch Tier 3 in ComfyUI'
             },
@@ -3493,6 +3763,7 @@
             const modal = document.getElementById('convergenceModal');
             if (!modal) return;
             const currentT = (['T1', 'T2', 'T3', 'T4', 'T5'].includes(currentTier)) ? currentTier : (activeConvergenceTier || 'T1');
+            activeConvergenceTier = currentT;
             const flow = TIER_FLOW[currentT] || TIER_FLOW['T1'];
 
             const modalTitleEl = document.getElementById('modalConvergenceTitle');
@@ -3746,6 +4017,19 @@
             `;
         }
 
+        async function syncT2MasterCore() {
+            try {
+                const res = await fetch('/api/sync_t2_core', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Sync failed');
+                alert(`🧬 ${data.message}\nComfyUI: ${data.comfy_broadcast}`);
+                await loadRecipeTelemetry();
+                loadSynthControls();
+            } catch (e) {
+                alert(`T2 Master Core sync failed: ${e.message}`);
+            }
+        }
+
         async function saveRecipe(mode) {
             const res = await fetch('/api/recipe_save', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3765,7 +4049,172 @@
             }
         }
 
+        const REF_PANELS = {
+            all: { cx: 0.5, cy: 0.5, scale: 1.0 },
+            1:   { cx: 1/6, cy: 0.25, scale: 2.8 },
+            2:   { cx: 0.5, cy: 0.25, scale: 2.8 },
+            3:   { cx: 5/6, cy: 0.25, scale: 2.8 },
+            4:   { cx: 1/6, cy: 0.75, scale: 2.8 },
+            5:   { cx: 0.5, cy: 0.75, scale: 2.8 },
+            6:   { cx: 5/6, cy: 0.75, scale: 2.8 }
+        };
+
+        function ensureRefImageLoaded(imgId) {
+            const img = document.getElementById(imgId);
+            if (!img || img.getAttribute('src')) return;
+            const relFallback = '../../data/vespera_turnaround_reference.png';
+            if (window.location.protocol === 'file:') {
+                img.src = relFallback;
+            } else {
+                img.onerror = () => {
+                    img.onerror = null;
+                    img.src = relFallback;
+                };
+                img.src = '/api/master_reference?v=' + Date.now();
+            }
+        }
+
+        function createRefZoomViewer(viewportId, imgId, zoomLabelId, snapGroupSelector) {
+            const state = { scale: 1, tx: 0, ty: 0, dragging: false, startX: 0, startY: 0, baseTx: 0, baseTy: 0, activePanel: 'all' };
+
+            function clampPan() {
+                const vp = document.getElementById(viewportId);
+                const img = document.getElementById(imgId);
+                if (!vp || !img || state.scale <= 1.01) {
+                    state.tx = 0; state.ty = 0;
+                    return;
+                }
+                const baseW = img.offsetWidth || img.getBoundingClientRect().width / state.scale;
+                const baseH = img.offsetHeight || img.getBoundingClientRect().height / state.scale;
+                const maxX = Math.max(0, (baseW * state.scale - vp.clientWidth * 0.4) / 2);
+                const maxY = Math.max(0, (baseH * state.scale - vp.clientHeight * 0.4) / 2);
+                state.tx = Math.max(-maxX, Math.min(maxX, state.tx));
+                state.ty = Math.max(-maxY, Math.min(maxY, state.ty));
+            }
+
+            function render() {
+                const img = document.getElementById(imgId);
+                const lbl = document.getElementById(zoomLabelId);
+                if (img) img.style.transform = `translate(${state.tx.toFixed(1)}px, ${state.ty.toFixed(1)}px) scale(${state.scale.toFixed(2)})`;
+                if (lbl) lbl.textContent = `${Math.round(state.scale * 100)}%`;
+                if (snapGroupSelector) {
+                    document.querySelectorAll(snapGroupSelector).forEach(b => {
+                        b.classList.toggle('active', b.dataset.panel === String(state.activePanel));
+                    });
+                }
+            }
+
+            function snapTo(panelKey) {
+                const spec = REF_PANELS[panelKey] || REF_PANELS.all;
+                state.activePanel = String(panelKey);
+                state.scale = spec.scale;
+                const img = document.getElementById(imgId);
+                if (img && spec.scale > 1.01) {
+                    const baseW = img.offsetWidth || img.getBoundingClientRect().width;
+                    const baseH = img.offsetHeight || img.getBoundingClientRect().height;
+                    state.tx = (0.5 - spec.cx) * baseW * state.scale;
+                    state.ty = (0.5 - spec.cy) * baseH * state.scale;
+                } else {
+                    state.tx = 0;
+                    state.ty = 0;
+                }
+                clampPan();
+                render();
+            }
+
+            function zoomBy(factor) {
+                const img = document.getElementById(imgId);
+                const oldScale = state.scale;
+                const nextScale = Math.max(1, Math.min(5, +(oldScale * factor).toFixed(2)));
+                if (nextScale === oldScale) return;
+                const ratio = nextScale / oldScale;
+                state.scale = nextScale;
+                state.tx *= ratio;
+                state.ty *= ratio;
+                state.activePanel = nextScale <= 1.05 ? 'all' : '';
+                if (img) img.dataset.curScale = String(state.scale);
+                clampPan();
+                render();
+            }
+
+            const vp = document.getElementById(viewportId);
+            if (vp && !vp.dataset.boundZoom) {
+                vp.dataset.boundZoom = '1';
+                vp.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    zoomBy(e.deltaY < 0 ? 1.18 : 0.85);
+                }, { passive: false });
+                vp.addEventListener('mousedown', (e) => {
+                    if (e.button !== 0 || state.scale <= 1.01) return;
+                    state.dragging = true;
+                    state.startX = e.clientX;
+                    state.startY = e.clientY;
+                    state.baseTx = state.tx;
+                    state.baseTy = state.ty;
+                    vp.classList.add('dragging');
+                });
+                window.addEventListener('mousemove', (e) => {
+                    if (!state.dragging) return;
+                    state.tx = state.baseTx + (e.clientX - state.startX);
+                    state.ty = state.baseTy + (e.clientY - state.startY);
+                    clampPan();
+                    render();
+                });
+                window.addEventListener('mouseup', () => {
+                    if (!state.dragging) return;
+                    state.dragging = false;
+                    vp.classList.remove('dragging');
+                });
+                vp.addEventListener('dblclick', () => snapTo('all'));
+            }
+            return { snapTo, zoomBy, reset: () => snapTo('all') };
+        }
+
+        let refDrawerViewer = null;
+        let lbRefViewer = null;
+
+        function initRefViewers() {
+            if (!refDrawerViewer) refDrawerViewer = createRefZoomViewer('refDrawerViewport', 'refDrawerImg', 'refDrawerZoomLbl', '#refDrawer .ref-snap-btn');
+            if (!lbRefViewer) lbRefViewer = createRefZoomViewer('lbRefViewport', 'lbRefImg', 'lbRefZoomLbl', '#lbRefPane .ref-snap-btn');
+        }
+
+        function toggleRefDrawer(forceOpen = null) {
+            const drawer = document.getElementById('refDrawer');
+            if (!drawer) return;
+            const willOpen = forceOpen !== null ? forceOpen : !drawer.classList.contains('open');
+            drawer.classList.toggle('open', willOpen);
+            document.body.classList.toggle('ref-docked', willOpen);
+            const btn = document.getElementById('btnRefSheet');
+            if (btn) btn.style.background = willOpen ? 'rgba(56,189,248,0.22)' : 'var(--card)';
+            localStorage.setItem('vespera_ref_open', willOpen ? 'true' : 'false');
+            if (willOpen) {
+                ensureRefImageLoaded('refDrawerImg');
+                initRefViewers();
+            }
+        }
+
+        function toggleRefWidth(forceWide = null) {
+            const drawer = document.getElementById('refDrawer');
+            const btn = document.getElementById('btnRefWidth');
+            if (!drawer) return;
+            const willWide = forceWide !== null ? forceWide : !drawer.classList.contains('wide');
+            drawer.classList.toggle('wide', willWide);
+            document.body.classList.toggle('ref-wide', willWide);
+            if (btn) btn.textContent = willWide ? '◧ Compact' : '◨ Wide';
+            localStorage.setItem('vespera_ref_wide', willWide ? 'true' : 'false');
+        }
+
+        function autoFocusRefForTier() {
+            initRefViewers();
+            const active = (typeof currentTier === 'string' && currentTier.startsWith('T')) ? currentTier : (document.getElementById('targetTierSelect')?.value || 'T2');
+            const targetPanel = active === 'T1' ? '1' : (active === 'T2' ? '4' : 'all');
+            if (refDrawerViewer) refDrawerViewer.snapTo(targetPanel);
+        }
+
         // Initialize and start live auto-poll heartbeat
+        initRefViewers();
+        if (localStorage.getItem('vespera_ref_wide') === 'true') toggleRefWidth(true);
+        if (localStorage.getItem('vespera_ref_open') === 'true') toggleRefDrawer(true);
         setCardSize(currentCardSize);
         if (localStorage.getItem('vespera_deck_collapsed') === 'true') {
             const deck = document.getElementById('consoleDeck');
@@ -3811,6 +4260,7 @@
         <div id="recipeDrawerBody" class="drawer-body"></div>
         <div class="drawer-footer">
             <button class="btn" style="flex:1;" onclick="saveRecipe('download')" data-tip="Download a timestamped JSON snapshot of the current recipe to your browser">📥 Export Snapshot</button>
+            <button class="btn" style="flex:1; background:rgba(56,189,248,0.12); border-color:#0284c7; color:#7dd3fc;" onclick="syncT2MasterCore()" data-tip="Forward-sync T2 facial/dermal core to T3-T5 without stack bloat">🧬 Sync T2 Core → T3–T5</button>
             <button class="btn btn-purple" style="flex:2;" onclick="saveRecipe('sync')" data-tip="Persist the current recipe JSON to disk & write a backup snapshot in data/recipe_snapshots/">💾 Save Recipe JSON</button>
         </div>
     </div>
@@ -3857,6 +4307,45 @@
         </div>
     </div>
 
+    <!-- Non-Blocking Docked 6-Panel Ground-Truth Reference Drawer -->
+    <div id="refDrawer" class="ref-drawer">
+        <div class="drawer-header" style="padding:12px 14px;">
+            <div>
+                <b style="color:#7dd3fc; font-size:13.5px;">🧬 Vision AI Ground-Truth Reference</b>
+                <div style="font-size:11px; color:var(--silver-dim);">1536×1024 Canonical Turnaround Sheet (6 Panels)</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button class="ref-snap-btn" id="btnRefWidth" onclick="toggleRefWidth()" data-tip="Toggle Compact (440px) vs Wide (680px) drawer width">◨ Wide</button>
+                <button class="btn" style="padding:4px 9px; font-size:12px;" onclick="toggleRefDrawer(false)" data-tip="Close reference panel">✕</button>
+            </div>
+        </div>
+        <div class="ref-toolbar">
+            <div style="display:flex; gap:4px; align-items:center;">
+                <button class="ref-snap-btn" onclick="refDrawerViewer && refDrawerViewer.zoomBy(0.8)" title="Zoom Out">−</button>
+                <span id="refDrawerZoomLbl" style="font-size:11px; color:var(--silver-bright); min-width:38px; text-align:center; font-weight:700;">100%</span>
+                <button class="ref-snap-btn" onclick="refDrawerViewer && refDrawerViewer.zoomBy(1.25)" title="Zoom In">+</button>
+                <button class="ref-snap-btn" onclick="refDrawerViewer && refDrawerViewer.reset()" title="Reset to Full 6-Panel Fit">Fit</button>
+            </div>
+            <button class="ref-snap-btn" style="border-color:rgba(168,85,247,0.5); color:#d8b4fe;" onclick="autoFocusRefForTier()" data-tip="Snap to the reference panel most relevant to the active tier (T1->#1 Front, T2->#4 Body, T3-T5->All 6)">🎯 Auto-Focus Tier</button>
+        </div>
+        <div class="ref-snap-bar">
+            <button class="ref-snap-btn active" data-panel="all" onclick="refDrawerViewer && refDrawerViewer.snapTo('all')">All 6</button>
+            <button class="ref-snap-btn" data-panel="1" onclick="refDrawerViewer && refDrawerViewer.snapTo('1')">#1 Front</button>
+            <button class="ref-snap-btn" data-panel="2" onclick="refDrawerViewer && refDrawerViewer.snapTo('2')">#2 R 3/4</button>
+            <button class="ref-snap-btn" data-panel="3" onclick="refDrawerViewer && refDrawerViewer.snapTo('3')">#3 L 3/4</button>
+            <button class="ref-snap-btn" data-panel="4" onclick="refDrawerViewer && refDrawerViewer.snapTo('4')">#4 Body</button>
+            <button class="ref-snap-btn" data-panel="5" onclick="refDrawerViewer && refDrawerViewer.snapTo('5')">#5 Profile</button>
+            <button class="ref-snap-btn" data-panel="6" onclick="refDrawerViewer && refDrawerViewer.snapTo('6')">#6 Torso</button>
+        </div>
+        <div class="ref-viewport" id="refDrawerViewport">
+            <img id="refDrawerImg" class="ref-img" alt="Vespera 6-Panel Turnaround Reference">
+        </div>
+        <div class="ref-footer-hint">
+            <span>Wheel: Zoom (100%–500%) · Drag: Pan · Dbl-Click: Fit</span>
+            <span style="color:#7dd3fc;">Same sheet sent to Vision AI</span>
+        </div>
+    </div>
+
     <!-- Upgraded Dual-Inspection Lightbox Modal -->
     <div id="lightboxModal" class="modal-overlay" onclick="closeModal()">
         <div class="lightbox-container" onclick="event.stopPropagation()">
@@ -3868,6 +4357,7 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:10px;">
                     <button class="chip" id="lbSideBySideBtn" onclick="toggleLightboxSideBySide()" data-tip="Toggle Side-by-Side View (Full Render + 1:1 Face Crop)">👥 Side-by-Side</button>
+                    <button class="chip" id="lbVsRefBtn" onclick="toggleLightboxVsRef()" data-tip="Compare candidate directly beside the zoomable 6-panel Vision AI reference sheet">🧬 vs Ref</button>
                     <div class="lb-ratings">
                         <button class="btn-rate-mini s" onclick="rateCurrentLightbox('S')" title="Rate S (Key: S)">⭐ S</button>
                         <button class="btn-rate-mini a" onclick="rateCurrentLightbox('A')" title="Rate A (Key: A)">✨ A</button>
@@ -3883,6 +4373,29 @@
                 <div class="lb-img-wrap" id="lbImgWrap">
                     <img id="modalImage" class="modal-img" src="" alt="Full Render">
                     <img id="modalCropImage" class="modal-crop-img" src="" alt="Face Crop" style="display:none;">
+                    <div class="lb-ref-pane" id="lbRefPane">
+                        <div class="ref-toolbar">
+                            <span style="font-size:11px; font-weight:700; color:#7dd3fc;">🧬 Ground-Truth 6-Panel Ref</span>
+                            <div style="display:flex; gap:4px; align-items:center;">
+                                <button class="ref-snap-btn" onclick="lbRefViewer && lbRefViewer.zoomBy(0.8)">−</button>
+                                <span id="lbRefZoomLbl" style="font-size:10.5px; color:var(--silver); min-width:34px; text-align:center;">100%</span>
+                                <button class="ref-snap-btn" onclick="lbRefViewer && lbRefViewer.zoomBy(1.25)">+</button>
+                                <button class="ref-snap-btn" onclick="lbRefViewer && lbRefViewer.reset()">Fit</button>
+                            </div>
+                        </div>
+                        <div class="ref-snap-bar">
+                            <button class="ref-snap-btn active" data-panel="all" onclick="lbRefViewer && lbRefViewer.snapTo('all')">All 6</button>
+                            <button class="ref-snap-btn" data-panel="1" onclick="lbRefViewer && lbRefViewer.snapTo('1')">#1 Front</button>
+                            <button class="ref-snap-btn" data-panel="2" onclick="lbRefViewer && lbRefViewer.snapTo('2')">#2 R 3/4</button>
+                            <button class="ref-snap-btn" data-panel="3" onclick="lbRefViewer && lbRefViewer.snapTo('3')">#3 L 3/4</button>
+                            <button class="ref-snap-btn" data-panel="4" onclick="lbRefViewer && lbRefViewer.snapTo('4')">#4 Body</button>
+                            <button class="ref-snap-btn" data-panel="5" onclick="lbRefViewer && lbRefViewer.snapTo('5')">#5 Profile</button>
+                            <button class="ref-snap-btn" data-panel="6" onclick="lbRefViewer && lbRefViewer.snapTo('6')">#6 Torso</button>
+                        </div>
+                        <div class="ref-viewport" id="lbRefViewport">
+                            <img id="lbRefImg" class="ref-img" alt="Vespera 6-Panel Turnaround Reference">
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="lightbox-footer">

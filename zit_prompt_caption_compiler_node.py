@@ -9,7 +9,13 @@ Purpose : Single source of truth for dual-channel compilation:
 """
 
 import re
+from pathlib import Path
 from typing import Dict, Any, Tuple
+
+try:
+    import folder_paths
+except ModuleNotFoundError:
+    folder_paths = None
 
 class ZITPromptCaptionCompilerNode:
     @classmethod
@@ -18,7 +24,7 @@ class ZITPromptCaptionCompilerNode:
             "required": {
                 "character_profile": ("CHARACTER_PROFILE",),
                 "slot_payload": ("MATRIX_SLOT_PAYLOAD",),
-                "output_subfolder": ("STRING", {"default": "ZIT_Phase1_Workspace", "multiline": False}),
+                "output_subfolder": ("STRING", {"default": "", "multiline": False}),
             },
             "optional": {
                 "custom_prompt_suffix": ("STRING", {"default": "8k raw photograph, natural dermal texture, authentic pores", "multiline": False}),
@@ -57,7 +63,7 @@ class ZITPromptCaptionCompilerNode:
         self,
         character_profile: dict,
         slot_payload: dict,
-        output_subfolder: str = "ZIT_Phase1_Workspace",
+        output_subfolder: str = "",
         custom_prompt_suffix: str = "8k raw photograph, natural dermal texture, authentic pores",
         custom_negative_suffix: str = ""
     ):
@@ -85,10 +91,42 @@ class ZITPromptCaptionCompilerNode:
             hair_chunk = hair_arr[h_idx] if hair_arr else "textured updo with spiral tendrils"
 
         # 2. Build Positive Diffusion Prompt (For KSampler)
-        # Phase 1: Inject full invariant biometric description to form identity without LoRA
+        # Phase 1: Inject invariant biometric description to form identity without LoRA
         # Phase 2/3: Pure trigger + light reinforcement
+        inv = character_profile.get("invariant_traits", {})
         if "Phase 1" in phase_mode:
-            bio_core = character_profile.get("full_biometric_str", "")
+            if tier == "T1":
+                # Tier 1 (Macro Face & Headshots): Facial biometrics ONLY.
+                # Never inject navel, gluteal contours, or bust into a close-up macro face framing!
+                bio_parts = [
+                    inv.get("facial_structure", ""),
+                    inv.get("eyes", ""),
+                    inv.get("lips", ""),
+                    inv.get("beauty_mark", ""),
+                    inv.get("hair_base", ""),
+                    inv.get("skin", "")
+                ]
+                bio_core = ", ".join([p for p in bio_parts if p])
+            elif tier in ["T3", "T4", "T5"]:
+                # Tier 3 (Wardrobe Agnosticism), Tier 4 (3D Spatial Movement) & Tier 5 (Candid Lifestyle):
+                # Clothed structural silhouette. Never demand exposed "defined vertical navel" or bare bust tokens
+                # that force the latent diffusion model to unbutton or tear open garments.
+                clothed_silhouette = "voluptuous athletic hourglass silhouette with cinched narrow 24-inch waist, wide 38-inch feminine hips, and elegant tailored posture"
+                bio_parts = [
+                    inv.get("facial_structure", ""),
+                    inv.get("eyes", ""),
+                    inv.get("lips", ""),
+                    inv.get("beauty_mark", ""),
+                    clothed_silhouette,
+                    inv.get("hair_base", ""),
+                    inv.get("skin", "")
+                ]
+                bio_core = ", ".join([p for p in bio_parts if p])
+            else:
+                # Tier 2 (Raw Anatomy & Boudoir) & Tier 5 (After-Hours & Bondage):
+                # Full uninhibited anatomical precision.
+                bio_core = character_profile.get("full_biometric_str", "")
+
             pos_parts = [
                 f"{bio_core}",
                 f"{slot_payload.get('framing', '')} framing",
@@ -124,7 +162,17 @@ class ZITPromptCaptionCompilerNode:
 
         # 3. Build Negative Prompt
         neg_anchor = character_profile.get("negative_prompt_anchor", "")
-        negative_prompt = f"{neg_anchor}, {custom_negative_suffix}".strip(", ")
+        # In Tier 3 & Tier 4 (clothed tiers), enforce active anti-malfunction guards to prevent lewd bias
+        if tier in ["T3", "T4"]:
+            wardrobe_guard = (
+                "wardrobe malfunction, exposed breasts, topless, falling clothes, slipping straps, unbuttoned shirt showing breasts, exposed nipples, nude, naked, "
+                "horse face, long face, narrow elongated jaw, gaunt hollow cheeks, long chin, pointed chin, severe angular jaw, stretched face, "
+                "blush, rouge, pink cheeks, red cheeks, clown makeup, painted blush, rosy cheeks, "
+                "blown out whites, clipped highlights, overexposed stone, oily skin, greasy sheen, shiny forehead, sweat"
+            )
+            negative_prompt = f"{neg_anchor}, {wardrobe_guard}, {custom_negative_suffix}".strip(", ")
+        else:
+            negative_prompt = f"{neg_anchor}, {custom_negative_suffix}".strip(", ")
 
         # 4. Build Training Caption (.txt for ai-toolkit)
         # CRITICAL DISSOCIATION: Start strictly with trigger_word, followed by VARIABLE features only.
@@ -152,8 +200,23 @@ class ZITPromptCaptionCompilerNode:
             f"{cosmetic_prompt_chunk}, pristine eye focus, natural dermal pores"
         )
 
-        # 6. Standardized Filename Prefix
-        sub = output_subfolder.strip("/\\")
+        # 6. Standardized Filename Prefix (supports relative subfolder or absolute path inside ComfyUI output)
+        raw_sub = (output_subfolder or "").strip()
+        sub = ""
+        if raw_sub:
+            cand = Path(raw_sub)
+            if cand.is_absolute():
+                base_out = Path(folder_paths.get_output_directory()).resolve() if (folder_paths and folder_paths.get_output_directory()) else None
+                if base_out:
+                    try:
+                        rel = cand.resolve().relative_to(base_out)
+                        sub = "" if str(rel) == "." else rel.as_posix()
+                    except ValueError:
+                        sub = cand.name
+                else:
+                    sub = cand.name
+            else:
+                sub = raw_sub.strip("/\\").replace("\\", "/")
         slot_in_tier = slot_payload.get("slot_in_tier", slot_id + 1)
         round_num = slot_payload.get("round_number", 1)
         name_tag = f"{tier}_S{slot_in_tier:02d}_R{round_num:02d}"

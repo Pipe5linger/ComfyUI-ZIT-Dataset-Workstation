@@ -1,0 +1,302 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "2": {
+    "inputs": {
+      "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+      "type": "lumina2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "3": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "4": {
+    "inputs": {
+      "active_tier_tag": [
+        "5",
+        1
+      ],
+      "tier_override": "Auto (From Tag)",
+      "set_exploration_mode": "Auto-Cycle Sets (Modulo Seed)",
+      "weight_jitter_bracket": 0.05,
+      "master_identity_weight": 0.0,
+      "tier_stack_multiplier": 1.0,
+      "anti_burn_limiter": "Auto Normalization (2.0 max)",
+      "custom_recipe_path": "data/tier_lora_recipes_phase1.json",
+      "live_recipe_json": "{\"_description\": \"Vespera ZIT v2.0 Phase 1 Foundation Synthesis Recipes: Calibrated helper sliders for baseline anatomy and dermal texture with multi-set genetic exploration.\", \"master_identity\": {\"lora\": \"\", \"default_strength_model\": 0.0, \"default_strength_clip\": 0.0, \"enabled\": false, \"role\": \"Phase 1 Foundation: Identity LoRA disabled. The 50-pose matrix synthesizes the base identity images.\"}, \"tiers\": {\"T1\": {\"name\": \"Tier 1: Identity Anchors & Macro Facial Portraits (Calibrated Master)\", \"description\": \"Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.\", \"active_set\": \"set_c\", \"sets\": {\"set_a\": {\"name\": \"Set C (Unified Calibrated Master: Dermis & Acutance)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"sculpted clavicles, neck fullness, and natural hourglass posture\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"calibrated biological micro-pores preserving warm Mediterranean olive undertones (zero pale desaturation)\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations\"}]}, \"set_b\": {\"name\": \"Set C (Unified Calibrated Master: Dermis & Acutance)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"sculpted clavicles, neck fullness, and natural hourglass posture\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"calibrated biological micro-pores preserving warm Mediterranean olive undertones (zero pale desaturation)\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations\"}]}, \"set_c\": {\"name\": \"Set C (Unified Calibrated Master: Dermis & Acutance)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"sculpted clavicles, neck fullness, and natural hourglass posture\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"calibrated biological micro-pores preserving warm Mediterranean olive undertones (zero pale desaturation)\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations\"}]}}, \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"sculpted clavicles, neck fullness, and natural hourglass posture\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"calibrated biological micro-pores preserving warm Mediterranean olive undertones (zero pale desaturation)\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"razor acuity on 1mm upper-left lip beauty mark and hazel-green iris striations\"}]}, \"T2\": {\"name\": \"Tier 2: Raw Anatomy, Torso & Proportions\", \"description\": \"Mid-shots and cowboy framing: Voluptuous hourglass silhouette, natural waist-to-hip ratio, and soft skin roll-off.\", \"active_set\": \"set_a\", \"sets\": {\"set_a\": {\"name\": \"Consolidated Tier 2 Golden Master\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows in mid-shots\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"pure biological subsurface scattering and natural non-CGI dermal texture\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, lip contour, and hairline acutance\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye specularity\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid daylight roll-off and raw unretouched anatomical skin texture\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"delicate directional rim/key lighting defining the waist indentation and gluteal arch\"}]}, \"set_b\": {\"name\": \"Consolidated Tier 2 Golden Master (Rembrandt Mirror)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows in mid-shots\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"pure biological subsurface scattering and natural non-CGI dermal texture\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, lip contour, and hairline acutance\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye specularity\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid daylight roll-off and raw unretouched anatomical skin texture\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"delicate directional rim/key lighting defining the waist indentation and gluteal arch\"}]}, \"set_c\": {\"name\": \"Consolidated Tier 2 Golden Master (Boudoir Mirror)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows in mid-shots\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"pure biological subsurface scattering and natural non-CGI dermal texture\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, lip contour, and hairline acutance\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye specularity\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid daylight roll-off and raw unretouched anatomical skin texture\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"delicate directional rim/key lighting defining the waist indentation and gluteal arch\"}]}}, \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows in mid-shots\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"pure biological subsurface scattering and natural non-CGI dermal texture\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, lip contour, and hairline acutance\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye specularity\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid daylight roll-off and raw unretouched anatomical skin texture\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"delicate directional rim/key lighting defining the waist indentation and gluteal arch\"}]}, \"T3\": {\"name\": \"Tier 3: Wardrobe Agnosticism & Editorial Styling\", \"description\": \"Varied outfits, jackets, and textiles: Clean drape, fabric acutance, avoiding clothing burn-in into identity.\", \"active_set\": \"set_a\", \"sets\": {\"set_a\": {\"name\": \"Parisian Haute Couture & Photolab\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.55, \"strength_clip\": 0.28, \"enabled\": true, \"role\": \"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.35, \"strength_clip\": 0.18, \"enabled\": true, \"role\": \"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s French-Levantine bone structure and facial maturity\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.24, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"biological skin texture on exposed neck, hands, and collarbones\"}, {\"lora\": \"Photo-Editorial_Photolab.safetensors\", \"strength_model\": 0.22, \"strength_clip\": 0.11, \"enabled\": true, \"role\": \"magazine-grade high-fashion drapery, crisp textile micro-contrast, and editorial acutance\"}, {\"lora\": \"Skin-Warm_Olive_Tone.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"anchors natural Levantine/Mediterranean warmth without amber drift\"}, {\"lora\": \"Detailer-Smoky_Eyeliner.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"defines signature soft-smudged smoky kohl eye\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"candid daylight fabric roll-off and natural lighting fidelity\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"crisp textile seams, button acutance, and fabric weave\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.08, \"strength_clip\": 0.04, \"enabled\": true, \"role\": \"delicate directional studio key light defining fabric folds and silhouette\"}]}, \"set_b\": {\"name\": \"Gothic Elegance & Architectural Suiting\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.55, \"strength_clip\": 0.28, \"enabled\": true, \"role\": \"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.35, \"strength_clip\": 0.18, \"enabled\": true, \"role\": \"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s French-Levantine bone structure and facial maturity\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.24, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"biological skin texture on exposed neck, hands, and collarbones\"}, {\"lora\": \"Experimental-Gothic_Elegance.safetensors\", \"strength_model\": 0.16, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"sharp lapels, structured trench coats, high collars, and rich textures like velvet, brocade, leather\"}, {\"lora\": \"Lighting-Cinematic_Film_Color.safetensors\", \"strength_model\": 0.14, \"strength_clip\": 0.07, \"enabled\": true, \"role\": \"dynamic cinematic lighting separating dark fabrics from background shadows\"}, {\"lora\": \"Realism-Organic_Fidelity.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"raw biological micro-texture on neck, collarbones, and face\"}, {\"lora\": \"Detailer-Sharp_Details.safetensors\", \"strength_model\": 0.14, \"strength_clip\": 0.07, \"enabled\": true, \"role\": \"razor facial acuity and structural garment sharpness\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye catchlights at fashion distance\"}]}, \"set_c\": {\"name\": \"Candid Paris Street Luxe & 35mm Analog\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.55, \"strength_clip\": 0.28, \"enabled\": true, \"role\": \"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.35, \"strength_clip\": 0.18, \"enabled\": true, \"role\": \"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s French-Levantine bone structure and facial maturity\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.24, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"biological skin texture on exposed neck, hands, and collarbones\"}, {\"lora\": \"Photo-Candid_Street.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"natural candid posture in movement, utility jackets, relaxed denim, and tailored casualwear\"}, {\"lora\": \"Realism-Kodak_Portra.safetensors\", \"strength_model\": 0.16, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"world-renowned editorial color roll-off and warm highlight handling\"}, {\"lora\": \"Photo-35mm_Analog_Film.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"authentic organic analog grain that eliminates digital/CGI gloss\"}, {\"lora\": \"Detailer-Detail_Daemon.safetensors\", \"strength_model\": 0.14, \"strength_clip\": 0.07, \"enabled\": true, \"role\": \"fine micro-detail across hair ringlets, skin, and wardrobe textures\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"almond eye specularity\"}]}}, \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.55, \"strength_clip\": 0.28, \"enabled\": true, \"role\": \"preserves dramatic 24-inch waistline and hourglass posture under tailored clothing\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.35, \"strength_clip\": 0.18, \"enabled\": true, \"role\": \"preserves plush, powerful thigh volume in tailored trousers, skirts, and dresses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"preserves wide 38-inch hips and rounded gluteal contours under outerwear\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s French-Levantine bone structure and facial maturity\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.24, \"strength_clip\": 0.12, \"enabled\": true, \"role\": \"biological skin texture on exposed neck, hands, and collarbones\"}, {\"lora\": \"Photo-Editorial_Photolab.safetensors\", \"strength_model\": 0.22, \"strength_clip\": 0.11, \"enabled\": true, \"role\": \"magazine-grade high-fashion drapery, crisp textile micro-contrast, and editorial acutance\"}, {\"lora\": \"Skin-Warm_Olive_Tone.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"anchors natural Levantine/Mediterranean warmth without amber drift\"}, {\"lora\": \"Detailer-Smoky_Eyeliner.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"defines signature soft-smudged smoky kohl eye\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"candid daylight fabric roll-off and natural lighting fidelity\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"crisp textile seams, button acutance, and fabric weave\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.08, \"strength_clip\": 0.04, \"enabled\": true, \"role\": \"delicate directional studio key light defining fabric folds and silhouette\"}]}, \"T4\": {\"name\": \"Tier 4: 3D Spatial Awareness & Dynamic Movement\", \"description\": \"Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.\", \"active_set\": \"set_a\", \"sets\": {\"set_a\": {\"name\": \"Consolidated Tier 4 Golden Master (Kinetic Editorial & Natural Depth)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour in full-body shots\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume from head to toe\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare in dynamic motion\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows at full distance\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"biological skin texture and anti-plastic subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, footwear acutance, and clothing edge clarity\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye catchlights at full-body distance\"}, {\"lora\": \"Fashion-Editorial.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"architectural poise, structural clothing drape, and editorial acutance in motion\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid street depth and motion daylight roll-off\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light separating subject from background architecture\"}]}, \"set_b\": {\"name\": \"Consolidated Tier 4 Golden Master (Mirror B)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour in full-body shots\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume from head to toe\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare in dynamic motion\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows at full distance\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"biological skin texture and anti-plastic subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, footwear acutance, and clothing edge clarity\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye catchlights at full-body distance\"}, {\"lora\": \"Fashion-Editorial.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"architectural poise, structural clothing drape, and editorial acutance in motion\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid street depth and motion daylight roll-off\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light separating subject from background architecture\"}]}, \"set_c\": {\"name\": \"Consolidated Tier 4 Golden Master (Mirror C)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour in full-body shots\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume from head to toe\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare in dynamic motion\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows at full distance\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"biological skin texture and anti-plastic subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, footwear acutance, and clothing edge clarity\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye catchlights at full-body distance\"}, {\"lora\": \"Fashion-Editorial.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"architectural poise, structural clothing drape, and editorial acutance in motion\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid street depth and motion daylight roll-off\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light separating subject from background architecture\"}]}}, \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"cinched athletic 24-inch waist and feminine ribcage contour in full-body shots\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and substantial feminine leg volume from head to toe\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush hip flare in dynamic motion\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"inherited late-30s facial maturity and cheekbone hollows at full distance\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"biological skin texture and anti-plastic subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor facial acuity, footwear acutance, and clothing edge clarity\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"crisp hazel-green almond eye catchlights at full-body distance\"}, {\"lora\": \"Fashion-Editorial.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"architectural poise, structural clothing drape, and editorial acutance in motion\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid street depth and motion daylight roll-off\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light separating subject from background architecture\"}]}, \"T5\": {\"name\": \"Tier 5: Explicit After-Hours, Haute Bondage & Uninhibited Poses\", \"description\": \"Explicit after-hours tier: anatomy fidelity, harness/restraint wardrobe, low-key cinematic rigs, intact identity and natural dermal texture.\", \"active_set\": \"set_a\", \"sets\": {\"set_a\": {\"name\": \"Consolidated Tier 5 Golden Master (Boudoir Velvet & Chiaroscuro Noir)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"dramatic 24-inch waistline, defined ribcage, and hourglass curvature in boudoir poses\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and sensual leg volume in recumbent/boudoir poses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush pelvic flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"pure biological epidermal micro-pores and sensual subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor acuity on skin creases, spinal groove, and lip contour\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"captivating deep hazel-green almond eyes and limbal ring definition\"}, {\"lora\": \"Lighting-Low_Key_Moody.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"atmospheric low-key moody evening shadows across skin and velvet\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light carving gluteal arch and spinal contours\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid unedited dermal roll-off and raw anatomical fidelity\"}]}, \"set_b\": {\"name\": \"Consolidated Tier 5 Golden Master (Mirror B)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"dramatic 24-inch waistline, defined ribcage, and hourglass curvature in boudoir poses\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and sensual leg volume in recumbent/boudoir poses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush pelvic flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"pure biological epidermal micro-pores and sensual subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor acuity on skin creases, spinal groove, and lip contour\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"captivating deep hazel-green almond eyes and limbal ring definition\"}, {\"lora\": \"Lighting-Low_Key_Moody.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"atmospheric low-key moody evening shadows across skin and velvet\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light carving gluteal arch and spinal contours\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid unedited dermal roll-off and raw anatomical fidelity\"}]}, \"set_c\": {\"name\": \"Consolidated Tier 5 Golden Master (Mirror C)\", \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"dramatic 24-inch waistline, defined ribcage, and hourglass curvature in boudoir poses\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and sensual leg volume in recumbent/boudoir poses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush pelvic flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"pure biological epidermal micro-pores and sensual subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor acuity on skin creases, spinal groove, and lip contour\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"captivating deep hazel-green almond eyes and limbal ring definition\"}, {\"lora\": \"Lighting-Low_Key_Moody.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"atmospheric low-key moody evening shadows across skin and velvet\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light carving gluteal arch and spinal contours\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid unedited dermal roll-off and raw anatomical fidelity\"}]}}, \"loras\": [{\"lora\": \"Body-Skinny_Voluptuous_Slider.safetensors\", \"strength_model\": 0.75, \"strength_clip\": 0.38, \"enabled\": true, \"role\": \"dramatic 24-inch waistline, defined ribcage, and hourglass curvature in boudoir poses\"}, {\"lora\": \"Body-Thick_Thighs.safetensors\", \"strength_model\": 0.32, \"strength_clip\": 0.16, \"enabled\": true, \"role\": \"plush full muscular thighs and sensual leg volume in recumbent/boudoir poses\"}, {\"lora\": \"Body-Hips_Slider.safetensors\", \"strength_model\": 0.28, \"strength_clip\": 0.14, \"enabled\": true, \"role\": \"wide 38-inch hips, fuller rounded gluteal contours, and plush pelvic flare\"}, {\"lora\": \"Body-Age_Slider.safetensors\", \"strength_model\": 0.2, \"strength_clip\": 0.1, \"enabled\": true, \"role\": \"mature late-30s French-Levantine bone structure and knowing gaze\"}, {\"lora\": \"Skin-AntiPlastic_Analog.safetensors\", \"strength_model\": 0.3, \"strength_clip\": 0.15, \"enabled\": true, \"role\": \"pure biological epidermal micro-pores and sensual subsurface scattering\"}, {\"lora\": \"Detailer-Fine_Details.safetensors\", \"strength_model\": 0.15, \"strength_clip\": 0.08, \"enabled\": true, \"role\": \"razor acuity on skin creases, spinal groove, and lip contour\"}, {\"lora\": \"Detailer-Eye_MicroDetail.safetensors\", \"strength_model\": 0.12, \"strength_clip\": 0.06, \"enabled\": true, \"role\": \"captivating deep hazel-green almond eyes and limbal ring definition\"}, {\"lora\": \"Lighting-Low_Key_Moody.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"atmospheric low-key moody evening shadows across skin and velvet\"}, {\"lora\": \"Lighting-Rembrandt_Portrait.safetensors\", \"strength_model\": 0.1, \"strength_clip\": 0.05, \"enabled\": true, \"role\": \"directional rim light carving gluteal arch and spinal contours\"}, {\"lora\": \"Realism-Instapic_Natural.safetensors\", \"strength_model\": 0.18, \"strength_clip\": 0.09, \"enabled\": true, \"role\": \"candid unedited dermal roll-off and raw anatomical fidelity\"}]}}}",
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ],
+      "slot_payload": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "ZITHyperLoRALoader",
+    "_meta": {
+      "title": "\u26a1 ZIT Hyper LoRA Loader (Phase 1 Foundation - No Identity LoRA)",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  },
+  "5": {
+    "inputs": {
+      "master_seed": 407,
+      "sweep_mode": "\ud83c\udfb2 Single Slot Direct Index",
+      "generation_engine": "\u26a1 Deterministic JSON Vaults (0 VRAM, 100% Reproducible)",
+      "direct_slot_index": 36,
+      "starting_round": 1,
+      "ollama_model": "hermes3:8b",
+      "ollama_url": "http://127.0.0.1:11434"
+    },
+    "class_type": "ZITMatrixSequencerNode",
+    "_meta": {
+      "title": "\ud83d\udc51 2. 65-Pose Multi-Round Matrix Sequencer (T1-T5)",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  },
+  "6": {
+    "inputs": {
+      "output_subfolder": "ZIT_Phase1_Workspace",
+      "custom_prompt_suffix": "8k raw photograph, natural dermal texture, authentic pores",
+      "custom_negative_suffix": "",
+      "character_profile": [
+        "20",
+        0
+      ],
+      "slot_payload": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "ZITPromptCaptionCompilerNode",
+    "_meta": {
+      "title": "\ud83d\udc51 3. Prompt & Caption Compiler (Dual-Output)",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  },
+  "7": {
+    "inputs": {
+      "text": [
+        "6",
+        0
+      ],
+      "clip": [
+        "4",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "8": {
+    "inputs": {
+      "text": [
+        "6",
+        1
+      ],
+      "clip": [
+        "4",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "9": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "class_type": "EmptySD3LatentImage",
+    "_meta": {
+      "title": "EmptySD3LatentImage",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "10": {
+    "inputs": {
+      "seed": 407,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "FlowMatchEulerDiscreteScheduler",
+      "denoise": 1.0,
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "latent_image": [
+        "9",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "11": {
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "12": {
+    "inputs": {
+      "filename_prefix": [
+        "6",
+        4
+      ],
+      "images": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "\ud83d\udcbe Save Standard Render (Subject_A Phase 1)",
+      "cnr_id": "comfy-core",
+      "ver": "0.31.0"
+    }
+  },
+  "13": {
+    "inputs": {
+      "text_0": "### \u26a1 ZIT Hyper LoRA Loader Report\n**Active Tier**: `Tier 1: Identity Anchors & Macro Facial Portraits` [T1]\n**Active Set**: `[SET_A: Consolidated Golden Master (v2 - Clean Dermis)]` (Mode: `Auto-Cycle Sets (Modulo Seed)`)\n**Master Identity**: `0.00` | **Tier Multiplier**: `1.00` (Cumulative model weight: 1.82 within limit 2.00)\n\n- **Body-Skinny_Voluptuous_Slider.safetensors** [sculpted clavicles, neck fullness, and natural hourglass posture] -> Model: `0.71`, CLIP: `0.36` | *Triggers: None*\n- **Body-Age_Slider.safetensors** [mature late-30s facial structure, cheekbone hollows, and knowing gaze] -> Model: `0.21`, CLIP: `0.10` | *Triggers: None*\n- **Skin-AntiPlastic_Analog.safetensors** [pure biological epidermal micro-pores and subsurface scattering (zero artificial orange bronzer)] -> Model: `0.31`, CLIP: `0.16` | *Triggers: None*\n- **Detailer-Fine_Details.safetensors** [razor facial acuity, lip contour, eyelid creases, and high-fidelity bone definition] -> Model: `0.18`, CLIP: `0.09` | *Triggers: None*\n- **Realism-Instapic_Natural.safetensors** [candid raw skin fidelity and authentic unedited daylight roll-off] -> Model: `0.20`, CLIP: `0.10` | *Triggers: Z_Instapic*\n- **Lighting-Rembrandt_Portrait.safetensors** [delicate directional cheekbone key light without harsh dark shadow cast] -> Model: `0.08`, CLIP: `0.04` | *Triggers: None*\n- **Detailer-Eye_MicroDetail.safetensors** [crisp hazel-green almond iris clarity and limbal ring definition] -> Model: `0.13`, CLIP: `0.07` | *Triggers: None*\n\n**Harvested Trigger Words**: `Z_Instapic`",
+      "text": [
+        "4",
+        2
+      ]
+    },
+    "class_type": "ShowText|pysssss",
+    "_meta": {
+      "title": "Show Text \ud83d\udc0d",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  },
+  "20": {
+    "inputs": {
+      "character_preset": "Vespera",
+      "phase_mode": "Phase 1: Full Biometric Injection (Foundation)",
+      "custom_json_path": "",
+      "custom_biometric_override": ""
+    },
+    "class_type": "ZITCharacterProfileNode",
+    "_meta": {
+      "title": "\ud83d\udc51 1. Character Profile & Invariants",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  },
+  "23": {
+    "inputs": {
+      "enable_culling_gate": true,
+      "min_dermal_pore_score": 85.0,
+      "max_rg_ratio_guard": 1.45,
+      "custom_output_dir": "",
+      "golden_anchor_dir": "D:\\AI\\Projects\\ComfyUI\\output\\vespera_golden_anchors",
+      "image": [
+        "11",
+        0
+      ],
+      "training_caption_txt": [
+        "6",
+        2
+      ],
+      "slot_payload": [
+        "5",
+        0
+      ],
+      "active_lora_stack": [
+        "4",
+        4
+      ]
+    },
+    "class_type": "ZITBiometricCullingGateNode",
+    "_meta": {
+      "title": "\ud83d\udc51 5. Biometric & Quality Culling Gate",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  },
+  "101": {
+    "inputs": {
+      "text_0": "Vespera, alluring woman of French-Levantine and Southern European Mediterranean heritage with a voluptuous athletic hourglass, narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full perfectly rounded gluteal contours, toned thighs, and natural firm high-set D-cup bust, sculpted French-Levantine facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate narrow bridge, captivating deep hazel-green almond-shaped eyes with subtle amber-gold flecks, dark limbal rings, natural lash shadow, full soft naturally contoured satin lips with defined cupid's bow, subtle natural lip moisture, tiny 1mm beauty mark beside the upper-left lip corner, voluminous Mediterranean jet-black glossy spiral ringlets and defined corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face, authentic luminous fair-to-neutral Mediterranean olive complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing, macro framing, Direct frontal close-up portrait with shoulders squared, head held straight, chin slightly lowered, eyes engaging camera directly with symmetrical facial framing, sharp nose bridge, cheekbones and jawline in perfect balance. Round variation 1: chin resting parallel to shoulders, eyes holding intense direct connection with lens, with calm, intense direct gaze with parted soft naturally contoured satin lips and subtle micro-smirk, voluminous natural 3B/3C spiral corkscrew curls framing face, bare natural eyelids, untreated dark lashes, zero eyeliner, zero eyeshadow, bare uncolored natural satin lips, natural moisture, no lipstick, raw un-retouched matte skin finish, zero foundation, zero bronzer, zero highlighter, wearing structured black velvet evening blazer with clean notched lapels framing bare throat, in in a high-end minimalist editorial fashion studio with neutral warm-travertine seamless cyclorama with soft floor shadow, under classic Rembrandt key lighting with authentic triangular cheek catchlight, soft 4:1 fill ratio, deep velvety shadows, shot on Arri Alexa LF with Master Prime 35mm f/1.4, clean linear falloff and natural organic depth, 8k raw photograph, natural dermal texture, authentic pores",
+      "text": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "ShowText|pysssss",
+    "_meta": {
+      "title": "Show Text \ud83d\udc0d",
+      "cnr_id": "comfyui-workflow-encrypt",
+      "ver": "5ec45fdac73d8bd6d732af76bbe81c94413b3e36"
+    }
+  }
+}

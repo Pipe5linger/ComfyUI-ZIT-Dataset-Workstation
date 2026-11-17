@@ -70,12 +70,12 @@ class ZITCharacterProfileNode:
                     "trigger_word": "vespera",
                     "demographics": {"age": "late 30s", "height": "5'5\"", "heritage": "French-Levantine and Mediterranean"},
                     "invariant_traits": {
-                        "facial_structure": "sculpted facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, soft-tapered button nose",
+                        "facial_structure": "sculpted French-Levantine facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate narrow bridge",
                         "eyes": "deep hazel-green almond-shaped eyes with amber-gold flecks, dark limbal rings",
                         "lips": "full soft naturally contoured satin lips with defined cupid's bow",
                         "beauty_mark": "tiny 1mm beauty mark beside upper-left lip corner",
                         "skin": "authentic luminous neutral-warm olive Mediterranean complexion, visible epidermal micro-pores, natural dermal micro-texture, zero plastic CGI smoothing",
-                        "hair_base": "voluminous jet-black 3B/3C spiral corkscrew curls with fine interwoven electric-indigo highlights without bangs framing face",
+                        "hair_base": "voluminous Mediterranean jet-black glossy spiral ringlets and defined corkscrew curls with fine interwoven electric-indigo highlights without bangs framing face",
                         "body_measurements": "narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full rounded gluteal contours, toned thighs, natural firm high-set D-cup bust"
                     },
                     "default_bare_cosmetics": {
