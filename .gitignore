@@ -48,6 +48,8 @@ _rejected_mutations/
 dataset_output/
 curated_lora_dataset/
 orphans/
+Golden_Vault_Archive/
+static/crops/
 
 # Local Environment, Scratch & Volatile State
 .DS_Store
