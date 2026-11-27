@@ -1,0 +1,187 @@
+{
+  "$schema": "vespera-experiment-ledger/v1",
+  "repository": "ComfyUI-ZIT-Dataset-Workstation",
+  "release_target": "v1.0.0-phase1",
+  "generated_from_live_repo": true,
+  "milestones": [
+    {
+      "date": "2026-08-20",
+      "commit": "59d33f9",
+      "label": "Initial v1.0 Commit",
+      "summary": "Initial 4-tier (50-image) prompt workstation and legacy custom nodes."
+    },
+    {
+      "date": "2026-08-25",
+      "commit": "8a5d10e",
+      "label": "Scene & Wardrobe Vaults",
+      "summary": "Externalized wardrobe and scene libraries into deterministic JSON vaults."
+    },
+    {
+      "date": "2026-09-23",
+      "commit": "b148ba7",
+      "label": "2,000+ Sweep Matrix & Resilient VRAM Management",
+      "summary": "Expanded multi-round sweep matrix, decoupled lighting modulations, and added Ollama VRAM auto-purge (keep_alive=0)."
+    },
+    {
+      "date": "2026-10-24",
+      "commit": "1b338e1",
+      "label": "v2.0 Modular Core Overhaul",
+      "summary": "Split monolithic node logic into fault-isolated v2.0 core nodes with legacy backward-compatibility wrappers."
+    },
+    {
+      "date": "2026-11-08",
+      "commit": "9e0deb3",
+      "label": "Dual-Channel Prompt & Caption Compiler",
+      "summary": "Added ZITPromptCaptionCompilerNode for strict invariant biometric dissociation in training .txt captions."
+    },
+    {
+      "date": "2026-11-08",
+      "commit": "0520267",
+      "label": "Tier 2 & Tier 5 Matrix Expansion",
+      "summary": "Expanded matrix to 5 tiers / 65 slots across 35 rounds (2,275 total authored poses)."
+    },
+    {
+      "date": "2026-11-17",
+      "commit": "581a259",
+      "label": "Batch Orchestration & Unified Phase 1 Stack",
+      "summary": "Added batch trigger scripts, unified global LoRA stack across T1-T5, and expanded 450-dataset studio tooling."
+    },
+    {
+      "date": "2026-11-26",
+      "commit": "working-tree-phase1-release",
+      "label": "Phase 1 Release Candidate (v1.0.0-phase1)",
+      "summary": "Added ZITPromptOverrideSwitchNode, Cosplay Studio (9 universes / 59 scenes), Wave 01 Experimental LoRA Audit Ledger, T3/T4 sanitization, comfyui-node-craft skill, and runtime Git hygiene."
+    }
+  ],
+  "vault_inventory": {
+    "source_files": [
+      "data/zit_matrix_poses_2275.json",
+      "data/wardrobe_vault.json",
+      "data/cosplay_themes_vault.json"
+    ],
+    "pose_matrix": {
+      "rounds_supported": 35,
+      "slots_per_round": 65,
+      "total_poses": 2275,
+      "per_tier_poses": {
+        "tier1": 525,
+        "tier2": 350,
+        "tier3": 525,
+        "tier4": 350,
+        "tier5": 525
+      }
+    },
+    "wardrobe_vault": {
+      "total_entries": 270,
+      "categories": 10
+    },
+    "cosplay_themes_vault": {
+      "total_scenes": 59,
+      "universes": {
+        "star_wars": 12,
+        "parisian_noir": 6,
+        "gothic_horror": 6,
+        "usmc_glamour": 4,
+        "dark_comic": 6,
+        "regalia_dune_frazetta": 6,
+        "cthulhu": 6,
+        "cyberpunk": 6,
+        "crossovers": 7
+      }
+    }
+  },
+  "dataset_blueprints": [
+    {
+      "id": "phase1_fresh_250_active",
+      "source_file": "data/dataset_450_config.json",
+      "trigger_prefix": "vespera, ",
+      "total_slots": 65,
+      "target_images": 250,
+      "tier_quotas": {
+        "T1": { "slots": "0-14", "slot_count": 15, "per_slot": 5, "total": 75 },
+        "T2": { "slots": "15-24", "slot_count": 10, "per_slot": 4, "total": 40 },
+        "T3": { "slots": "25-39", "slot_count": 15, "per_slot": 4, "total": 60 },
+        "T4": { "slots": "40-49", "slot_count": 10, "per_slot": 3, "total": 30 },
+        "T5": { "slots": "50-64", "slot_count": 15, "per_slot": 3, "total": 45 }
+      },
+      "captioning_pipeline": {
+        "script": "scripts/run_joycaption_folder.py",
+        "model_id": "fancyfeast/llama-joycaption-beta-one-hf-llava",
+        "quantization": "4-bit NF4",
+        "default_target_words": 110
+      }
+    },
+    {
+      "id": "phase2_450_blueprint",
+      "source_file": "tools/curation/dataset_450_webui.py",
+      "total_slots": 65,
+      "target_images": 450,
+      "tier_quotas": {
+        "T1": 120,
+        "T2": 70,
+        "T3": 105,
+        "T4": 65,
+        "T5": 90
+      }
+    }
+  ],
+  "lora_recipes": [
+    {
+      "id": "phase1_unified_global_stack",
+      "source_file": "data/tier_lora_recipes_phase1.json",
+      "master_identity_enabled": false,
+      "cumulative_model_weight": 1.55,
+      "cumulative_clip_weight": 0.73,
+      "stack": [
+        { "lora": "Body-Skinny_Voluptuous_Slider.safetensors", "strength_model": 0.75, "strength_clip": 0.35, "enabled": true },
+        { "lora": "Body-Age_Slider.safetensors", "strength_model": 0.28, "strength_clip": 0.14, "enabled": true },
+        { "lora": "Realism-Rebel_Authentic.safetensors", "strength_model": 0.26, "strength_clip": 0.12, "enabled": true },
+        { "lora": "Skin-Pore_Texture_Photoreal.safetensors", "strength_model": 0.26, "strength_clip": 0.12, "enabled": true }
+      ]
+    },
+    {
+      "id": "cosplay_pro_v4_inference_stack",
+      "source_file": "data/cosplay_lora_recipes.json",
+      "separate_tier_stacks": false,
+      "unified_source_tier": "T1",
+      "master_identity": {
+        "lora": "vespera_zit_fresh250_6000ada_v4.safetensors",
+        "default_strength_model": 1.0,
+        "default_strength_clip": 1.0,
+        "enabled": true,
+        "role": "Vespera v4 3000-Step Final Identity Anchor"
+      },
+      "optional_modifiers": [
+        { "lora": "Experimental-Scene_Smith.safetensors", "strength_model": 0.3, "strength_clip": 0.3, "enabled": false }
+      ]
+    }
+  ],
+  "experimental_lora_qa_wave01": {
+    "source_file": "data/experimental_lora_audit.json",
+    "summary": {
+      "total_loras_evaluated": 8,
+      "total_blacklisted": 3,
+      "blacklisted_loras": [
+        "Experimental-Another_Earth.safetensors",
+        "Experimental-Daniel_Hahn_Style.safetensors",
+        "Experimental-Midjourney_Aesthetic.safetensors"
+      ]
+    },
+    "results": [
+      { "lora": "Experimental-Another_Earth.safetensors", "tested": 3, "passed": 0, "pass_rate": 0.0, "blacklisted": true },
+      { "lora": "Experimental-Daniel_Hahn_Style.safetensors", "tested": 1, "passed": 0, "pass_rate": 0.0, "blacklisted": true },
+      { "lora": "Experimental-Midjourney_Aesthetic.safetensors", "tested": 1, "passed": 0, "pass_rate": 0.0, "blacklisted": true },
+      { "lora": "Experimental-Scene_Smith.safetensors", "tested": 4, "passed": 0, "pass_rate": 0.0, "blacklisted": false },
+      { "lora": "Experimental-Gothic_Elegance.safetensors", "tested": 2, "passed": 1, "pass_rate": 0.5, "blacklisted": false },
+      { "lora": "Experimental-50s_Noir.safetensors", "tested": 3, "passed": 2, "pass_rate": 0.667, "blacklisted": false },
+      { "lora": "Experimental-Famegrid_Spice.safetensors", "tested": 3, "passed": 1, "pass_rate": 0.333, "blacklisted": false },
+      { "lora": "Experimental-VFX_Aura.safetensors", "tested": 1, "passed": 0, "pass_rate": 0.0, "blacklisted": false }
+    ]
+  },
+  "culling_gate_defaults": {
+    "source_file": "zit_biometric_culling_gate_node.py",
+    "min_dermal_pore_score": 85.0,
+    "max_rg_ratio_guard": 1.65,
+    "face_crop_size_px": 512
+  }
+}
