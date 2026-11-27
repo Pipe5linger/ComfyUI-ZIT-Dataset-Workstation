@@ -1,23 +1,63 @@
-# Python bytecode
+# ==============================================================================
+# ComfyUI-ZIT-Dataset-Workstation (.gitignore)
+# ==============================================================================
+
+# Python & Testing Artifacts
 __pycache__/
 *.py[cod]
 *$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Output datasets generated during testing
+# Runtime SQLite Databases & WAL Sidecars
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+data/curation_manifest.db
+data/dataset_450_manifest.db
+data/sweep_rankings.db
+sweep_rankings.db
+
+# Logs & Transient Telemetry
+*.log
+data/synthesis.log
+logs/
+
+# Rolling Backups & Snapshots (Keep golden config templates tracked, not backups)
+data/backups/
+data/recipe_snapshots/
+*.bak
+*.bak*
+*.bak[0-9]*
+*.pre_sync.bak
+
+# Generated Media, Model Weights & Quarantine Directories
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.safetensors
+*.ckpt
+*.pt
+_rejected_mutations/
 dataset_output/
 curated_lora_dataset/
 orphans/
 
-# OS / Editor clutter
+# Local Environment, Scratch & Volatile State
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-*.bak*
-*.bak[0-9]*
 env.txt
 check_env.py
 check_mutator_csv.py
 dump_env.py
 zit_data_backup.md
 data/mutator_state.json
+scratch/
