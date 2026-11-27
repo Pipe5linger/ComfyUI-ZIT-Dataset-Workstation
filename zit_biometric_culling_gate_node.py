@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from pathlib import Path
 from PIL import Image
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Optional, Tuple
 
 try:
     from scipy.signal import convolve2d
@@ -29,6 +29,70 @@ try:
     import folder_paths
 except ModuleNotFoundError:
     folder_paths = None
+
+try:
+    import cv2
+    from insightface.app import FaceAnalysis
+    HAS_INSIGHTFACE = True
+except Exception:
+    cv2 = None
+    FaceAnalysis = None
+    HAS_INSIGHTFACE = False
+
+_FACE_APP = None
+_CENTROID_CACHE: Dict[str, Tuple[tuple, np.ndarray]] = {}
+
+
+def _get_face_app():
+    """Lazy-initializes InsightFace buffalo_l on CPU so RTX 4070 VRAM stays 100% free for ComfyUI."""
+    global _FACE_APP
+    if _FACE_APP is None and HAS_INSIGHTFACE:
+        app = FaceAnalysis(name="buffalo_l", providers=["CPUExecutionProvider"])
+        app.prepare(ctx_id=-1, det_size=(640, 640))
+        _FACE_APP = app
+    return _FACE_APP
+
+
+def _extract_primary_embedding(bgr_img: np.ndarray) -> Optional[np.ndarray]:
+    app = _get_face_app()
+    if app is None or bgr_img is None:
+        return None
+    faces = app.get(bgr_img)
+    if not faces:
+        return None
+    face = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))
+    emb = face.normed_embedding
+    if emb is None:
+        return None
+    norm = float(np.linalg.norm(emb))
+    return emb / (norm + 1e-12)
+
+
+def _get_golden_centroid(anchor_dir: Path) -> Optional[np.ndarray]:
+    """Computes and caches the L2-normalized buffalo_l centroid for a Golden Reference directory."""
+    if not HAS_INSIGHTFACE or not anchor_dir.exists() or not anchor_dir.is_dir():
+        return None
+    pngs = sorted(anchor_dir.glob("*.png"))
+    if not pngs:
+        return None
+    sig = tuple((p.name, p.stat().st_mtime) for p in pngs)
+    cache_key = str(anchor_dir.resolve())
+    cached = _CENTROID_CACHE.get(cache_key)
+    if cached and cached[0] == sig:
+        return cached[1]
+
+    embs = []
+    for p in pngs:
+        bgr = cv2.imdecode(np.fromfile(str(p), dtype=np.uint8), cv2.IMREAD_COLOR)
+        emb = _extract_primary_embedding(bgr)
+        if emb is not None:
+            embs.append(emb)
+    if not embs:
+        return None
+    centroid = np.vstack(embs).mean(axis=0)
+    centroid = centroid / (float(np.linalg.norm(centroid)) + 1e-12)
+    _CENTROID_CACHE[cache_key] = (sig, centroid)
+    return centroid
 
 # Laplacian Kernel for high-frequency pore acutance
 LAPLACIAN_KERNEL = np.array([
@@ -54,11 +118,12 @@ class ZITBiometricCullingGateNode:
                 "custom_output_dir": ("STRING", {"default": "", "multiline": False}),
                 "golden_anchor_dir": ("STRING", {"default": "", "multiline": False}),
                 "save_txt_caption": ("BOOLEAN", {"default": False}),
+                "min_biometric_sim": ("FLOAT", {"default": 0.65, "min": 0.0, "max": 1.0, "step": 0.01}),
             }
         }
 
-    RETURN_TYPES = ("IMAGE", "STRING", "FLOAT", "FLOAT", "STRING")
-    RETURN_NAMES = ("image", "culling_status", "dermal_pore_score", "rg_color_ratio", "telemetry_json")
+    RETURN_TYPES = ("IMAGE", "STRING", "FLOAT", "FLOAT", "STRING", "FLOAT")
+    RETURN_NAMES = ("image", "culling_status", "dermal_pore_score", "rg_color_ratio", "telemetry_json", "biometric_sim")
     FUNCTION = "evaluate_and_save"
     CATEGORY = "Vespera Dataset Suite/v2 Core"
     OUTPUT_NODE = True
@@ -112,7 +177,8 @@ class ZITBiometricCullingGateNode:
         active_lora_stack: str = "[]",
         custom_output_dir: str = "",
         golden_anchor_dir: str = "",
-        save_txt_caption: bool = False
+        save_txt_caption: bool = False,
+        min_biometric_sim: float = 0.65
     ):
         # Resolve output destination without any hardcoded project paths
         raw_out = (custom_output_dir or "").strip()
@@ -146,12 +212,31 @@ class ZITBiometricCullingGateNode:
         face_crop = self._extract_face_crop(pil_img)
         lap_score, rg_ratio = self._compute_dermal_metrics(face_crop)
 
+        # Optional InsightFace buffalo_l Golden Centroid check
+        biometric_sim = -1.0
+        passed_biometric = True
+        raw_anchor = (golden_anchor_dir or "").strip()
+        if raw_anchor:
+            centroid = _get_golden_centroid(Path(raw_anchor))
+            if centroid is not None and cv2 is not None:
+                bgr_full = cv2.cvtColor(np.array(pil_img.convert("RGB")), cv2.COLOR_RGB2BGR)
+                emb = _extract_primary_embedding(bgr_full)
+                biometric_sim = round(float(emb @ centroid), 4) if emb is not None else 0.0
+                passed_biometric = biometric_sim >= min_biometric_sim
+
         # Quality Gate Check
         passed_pore = lap_score >= min_dermal_pore_score
         passed_color = rg_ratio <= max_rg_ratio_guard
-        is_pass = (passed_pore and passed_color) if enable_culling_gate else True
+        is_pass = (passed_pore and passed_color and passed_biometric) if enable_culling_gate else True
 
-        status = "PASS (10/10)" if is_pass else ("FAIL_PORES_PLASTIC" if not passed_pore else "FAIL_COLOR_BRONZER")
+        if is_pass:
+            status = "PASS (10/10)"
+        elif not passed_biometric:
+            status = "FAIL_BIOMETRIC_DRIFT"
+        elif not passed_pore:
+            status = "FAIL_PORES_PLASTIC"
+        else:
+            status = "FAIL_COLOR_BRONZER"
 
         # Save Image & Crop
         slot_in_tier = slot_payload.get("slot_in_tier", slot_id + 1)
@@ -195,6 +280,8 @@ class ZITBiometricCullingGateNode:
             "is_bare_face": slot_payload.get("is_bare_face", False),
             "dermal_pore_score": lap_score,
             "rg_color_ratio": rg_ratio,
+            "biometric_sim": biometric_sim,
+            "min_biometric_sim": min_biometric_sim,
             "culling_status": status,
             "training_caption": training_caption_txt.strip(),
             "wardrobe": slot_payload.get("wardrobe", ""),
@@ -208,7 +295,7 @@ class ZITBiometricCullingGateNode:
         meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
         telemetry_str = json.dumps(meta)
-        print(f"[ZITBiometricCullingGate] {fname_base} -> Status: {status} | Pore Var: {lap_score} | R/G: {rg_ratio}")
+        print(f"[ZITBiometricCullingGate] {fname_base} -> Status: {status} | Pore Var: {lap_score} | R/G: {rg_ratio} | BioSim: {biometric_sim}")
 
-        return (image, status, lap_score, rg_ratio, telemetry_str)
+        return (image, status, lap_score, rg_ratio, telemetry_str, biometric_sim)
 
