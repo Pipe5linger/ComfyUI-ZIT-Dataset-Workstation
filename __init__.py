@@ -63,6 +63,13 @@ try:
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITOutputPathNode: {e}")
 
+try:
+    from .zit_prompt_override_switch_node import ZITPromptOverrideSwitchNode
+    NODE_CLASS_MAPPINGS["ZITPromptOverrideSwitchNode"] = ZITPromptOverrideSwitchNode
+    NODE_DISPLAY_NAME_MAPPINGS["ZITPromptOverrideSwitchNode"] = "🔀 3b. ZIT Prompt Override Switch (Auto vs Custom)"
+except Exception as e:
+    print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITPromptOverrideSwitchNode: {e}")
+
 
 # ============================================================================
 # 2. LEGACY BACKWARD-COMPATIBILITY WRAPPERS

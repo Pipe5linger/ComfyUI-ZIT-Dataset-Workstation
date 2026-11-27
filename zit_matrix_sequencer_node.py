@@ -13,6 +13,7 @@ Purpose : Multi-round 5-tier matrix sequencer (65 Golden Pose Slots x 35 Rounds 
 import os
 import re
 import json
+import hashlib
 import urllib.request
 from pathlib import Path
 from typing import Dict, Any, Tuple
@@ -23,6 +24,24 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 class ZITMatrixSequencerNode:
     T5_SWEEP_MODE = "📸 Tier 5: Candid Lifestyle & Micro-Expressions (Slots 50-64, 15 Poses)"
     FULL65_SWEEP_MODE = "\U0001f451 Full 65-Pose Master Matrix (1 Round: T1->T5)"
+    COSPLAY_ALL_MODE = "🎭 Cosplay Studio: All 9 Universes Sweep"
+    COSPLAY_UNIVERSE_MODES = {
+        "🎭 Cosplay: Star Wars (OT Canon & Legends)": "star_wars",
+        "🎭 Cosplay: Parisian Noir & Hosiery Boudoir": "parisian_noir",
+        "🎭 Cosplay: Black No. 1 Gothic Horror & Vampire": "gothic_horror",
+        "🎭 Cosplay: USMC Scarlet-Gold Glamour": "usmc_glamour",
+        "🎭 Cosplay: Dark Comic & Action (Catwoman/Selene)": "dark_comic",
+        "🎭 Cosplay: Imperial Regalia, Dune & Frazetta": "regalia_dune_frazetta",
+        "🎭 Cosplay: Lovecraftian Cthulhu & R'lyeh": "cthulhu",
+        "🎭 Cosplay: Cyberpunk 2099 & Android Noir": "cyberpunk",
+        "🎭 Cosplay: Grand Crossover Mashups": "crossovers",
+    }
+    COSPLAY_SPICE_LEVELS = [
+        "All Spice Levels (Mixed)",
+        "Sensual Couture & Glamour",
+        "Boudoir & Hosiery Focus",
+        "Implied-Nude Fine Art",
+    ]
     SWEEP_MODES = [
         FULL65_SWEEP_MODE,
         "👑 Full 50-Pose Master Matrix (1 Round: T1->T4)",
@@ -31,7 +50,9 @@ class ZITMatrixSequencerNode:
         "👗 Tier 3: Wardrobe Agnosticism (Slots 25-39, 15 Poses)",
         "🌐 Tier 4: 3D Spatial Awareness (Slots 40-49, 10 Poses)",
         T5_SWEEP_MODE,
-        "🎲 Single Slot Direct Index"
+        "🎲 Single Slot Direct Index",
+        COSPLAY_ALL_MODE,
+        *COSPLAY_UNIVERSE_MODES.keys(),
     ]
 
     GENERATION_ENGINES = [
@@ -52,6 +73,7 @@ class ZITMatrixSequencerNode:
                 "starting_round": ("INT", {"default": 1, "min": 1, "max": 100000}),
                 "ollama_model": ("STRING", {"default": "hermes3:8b"}),
                 "ollama_url": ("STRING", {"default": "http://127.0.0.1:11434"}),
+                "cosplay_spice_level": (cls.COSPLAY_SPICE_LEVELS, {"default": "All Spice Levels (Mixed)"}),
             }
         }
 
@@ -76,6 +98,63 @@ class ZITMatrixSequencerNode:
                 print(f"[ZITMatrixSequencer] Error loading {filename}: {e}")
         return {}
 
+    def _pick_shuffled_wardrobe(
+        self, tier_tag: str, master_seed: int, slot_idx: int, round_number: int, fallback: str
+    ) -> str:
+        """Deterministically shuffle outfits from wardrobe_vault.json for T1/T3/T4/T5."""
+        if tier_tag == "T2":
+            return fallback
+        wv = self._load_json_vault("wardrobe_vault.json")
+        if not isinstance(wv, dict) or not wv:
+            return fallback
+
+        pool = []
+        for cat, items in wv.items():
+            if not isinstance(items, list):
+                continue
+            # Keep intimate boudoir out of T1/T4/T5 unless it's T3 (Wardrobe Agnosticism)
+            if tier_tag != "T3" and "Boudoir" in cat:
+                continue
+            pool.extend([x for x in items if isinstance(x, str) and x.strip()])
+
+        if not pool:
+            return fallback
+        digest = hashlib.sha256(f"{master_seed}:{slot_idx}:{round_number}".encode("utf-8")).digest()
+        idx = int.from_bytes(digest[:4], "big") % len(pool)
+        return pool[idx]
+
+    @staticmethod
+    def _sanitize_t3_t4_fields(
+        tier_tag: str, pose_text: str, scene_text: str, lighting_text: str
+    ) -> Tuple[str, str, str]:
+        """Keep T3/T4 prompts subtle and conflict-free (no 3D jargon, Round variation glue, or clashing studio rigs)."""
+        if tier_tag not in ("T3", "T4"):
+            return pose_text, scene_text, lighting_text
+
+        # Strip conflicting "Round variation N: ..." second-scene/pose suffixes
+        p = re.sub(r"\s*Round variation\s+\d+\s*:.*$", "", pose_text or "", flags=re.IGNORECASE).strip()
+        # Strip proportion-warping 3D/fisheye/editorial boilerplate
+        strip_patterns = [
+            r"Full[\s-]body shot(?:\s+from)?\s+head[\s-]to[\s-]toe\s+capturing\s+complete\s+3D\s+spatial\s+perspective\.?\s*",
+            r"Dynamic high-fashion editorial pose\.?\s*",
+            r",?\s*creating spatial tension between foreground and background\.?",
+            r"\s*into the 3D scene\b",
+            r"\b120 degrees\s*",
+        ]
+        for pat in strip_patterns:
+            p = re.sub(pat, " ", p, flags=re.IGNORECASE)
+        p = re.sub(r"\s+", " ", p).strip(" ,.")
+
+        # Strip awkward leading "situated " so compiler doesn't emit "in situated ..."
+        s = re.sub(r"^\s*situated\s+", "", (scene_text or "").strip(), flags=re.IGNORECASE).strip()
+
+        # Replace harsh clashing studio lighting rigs on T3/T4 with subtle scene-coherent ambient light
+        l = (lighting_text or "").strip()
+        if re.search(r"ringlight|rembrandt|chiaroscuro", l, flags=re.IGNORECASE):
+            l = "soft natural ambient light matching the surrounding environment"
+
+        return p or "standing casually in a natural relaxed posture", s, l
+
     def _purge_ollama_vram(self, ollama_url: str, model: str):
         try:
             url = f"{ollama_url.rstrip('/')}/api/generate"
@@ -84,6 +163,152 @@ class ZITMatrixSequencerNode:
             urllib.request.urlopen(req, timeout=2.0)
         except Exception:
             pass
+
+    def _sequence_cosplay_slot(
+        self,
+        master_seed: int,
+        sweep_mode: str,
+        generation_engine: str,
+        starting_round: int,
+        ollama_model: str,
+        ollama_url: str,
+        cosplay_spice_level: str,
+    ):
+        """Sequences a Cosplay Studio scene across 9 curated universes with optional spice filter and Ollama enrichment."""
+        cosplay_vault = self._load_json_vault("cosplay_themes_vault.json")
+        target_universe = self.COSPLAY_UNIVERSE_MODES.get(sweep_mode)
+
+        pool = []
+        if target_universe:
+            for item in cosplay_vault.get(target_universe, []):
+                entry = dict(item)
+                entry.setdefault("_universe", target_universe)
+                pool.append(entry)
+        else:
+            for ukey, items in cosplay_vault.items():
+                if isinstance(items, list):
+                    for item in items:
+                        entry = dict(item)
+                        entry.setdefault("_universe", ukey)
+                        pool.append(entry)
+
+        spice_filter = None
+        if "Couture" in cosplay_spice_level:
+            spice_filter = "couture"
+        elif "Boudoir" in cosplay_spice_level:
+            spice_filter = "boudoir"
+        elif "Implied-Nude" in cosplay_spice_level:
+            spice_filter = "implied_nude"
+
+        if spice_filter:
+            filtered = [x for x in pool if x.get("spice") == spice_filter]
+            if filtered:
+                pool = filtered
+
+        if not pool:
+            pool = [{
+                "name": "Cosplay_Fallback",
+                "_universe": "parisian_noir",
+                "tier": "T5",
+                "spice": "boudoir",
+                "framing": "cinematic widescreen 16:9",
+                "pose": "lounging in a confident hourglass silhouette",
+                "expression": "captivating Parisian half-smirk",
+                "wardrobe": "plunging black Chantilly lace corset and ultra-sheer glossy black pantyhose",
+                "footwear": "red-sole patent stilettos",
+                "env": "candlelit Parisian penthouse overlooking midnight rain",
+                "lighting": "warm candlelit chiaroscuro",
+                "optics": "50mm raw film photograph",
+            }]
+
+        total = len(pool)
+        idx = (int(master_seed) + max(0, int(starting_round) - 1)) % total
+        round_number = (int(master_seed) // total) + int(starting_round)
+        base_slot = pool[idx]
+
+        tier_tag = base_slot.get("tier", "T5")
+        scene_text = base_slot.get("env", "")
+        wardrobe_text = base_slot.get("wardrobe", "")
+        footwear_text = base_slot.get("footwear", "")
+        lighting_text = base_slot.get("lighting", "")
+        optics_text = base_slot.get("optics", "35mm anamorphic raw film photograph")
+        framing_text = base_slot.get("framing", "cinematic widescreen 16:9")
+        pose_text = base_slot.get("pose", "standing in a poised hourglass silhouette")
+        expression_text = base_slot.get("expression", "captivating subtle half-smirk")
+        universe_tag = base_slot.get("_universe", "cosplay")
+
+        ollama_status_log = "Cosplay Vault"
+        if "Hybrid Ollama" in generation_engine:
+            target_model = (ollama_model or "").strip()
+            if not target_model or "http" in target_model or "127.0.0.1" in target_model:
+                target_model = "hermes3:8b"
+            clean_url = (ollama_url or "").strip()
+            if not clean_url or not clean_url.startswith("http"):
+                clean_url = "http://127.0.0.1:11434"
+            try:
+                print(f"\n[ZITMatrixSequencer] 🎭 Calling Ollama ({target_model}) for Cosplay [{universe_tag}:{base_slot.get('name')}]...")
+                sys_prompt = (
+                    "You are an acclaimed cinema art director crafting atmospheric, tasteful sensual fine-art cosplay photography descriptions. "
+                    "Expand only environmental textures, mood, and practical lighting in 2 vivid descriptive sentences with no preamble."
+                )
+                prompt_q = (
+                    f"Universe: {universe_tag}. Base scene: {scene_text}. Wardrobe: {wardrobe_text}. Lighting: {lighting_text}. "
+                    "Add 2 rich sentences of atmospheric set dressing, reflections, and cinematic lighting detail."
+                )
+                req_payload = {
+                    "model": target_model,
+                    "system": sys_prompt,
+                    "prompt": prompt_q,
+                    "stream": False,
+                    "options": {"num_predict": 220, "temperature": 0.55},
+                }
+                req = urllib.request.Request(
+                    f"{clean_url.rstrip('/')}/api/generate",
+                    data=json.dumps(req_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=45.0) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    raw_synth = data.get("response", "").strip()
+                    synth_resp = raw_synth.split("</think>")[-1].strip() if "</think>" in raw_synth else re.sub(r"<think>.*?</think>", "", raw_synth, flags=re.DOTALL).strip()
+                    synth_resp = re.sub(r'^(Here (is|are)[^:]*:|Sure,?[^:]*:)\s*', '', synth_resp, flags=re.IGNORECASE).strip(' "\'\n\r')
+                    if synth_resp:
+                        scene_text = f"{scene_text}, {synth_resp}"
+                        ollama_status_log = f"🧠 Ollama Cosplay ({target_model}) ✅"
+            except Exception as e:
+                ollama_status_log = f"⚠️ Ollama Fallback ({e})"
+            finally:
+                self._purge_ollama_vram(clean_url, target_model)
+
+        payload = {
+            "slot_id": idx,
+            "slot_in_tier": idx + 1,
+            "round_number": round_number,
+            "tier": tier_tag,
+            "framing": framing_text,
+            "pose": pose_text,
+            "expression": expression_text,
+            "is_bare_face": False,
+            "skip_wardrobe_guard": True,
+            "wardrobe": wardrobe_text,
+            "footwear": footwear_text,
+            "scene": scene_text,
+            "lighting": lighting_text,
+            "optics": optics_text,
+            "seed": master_seed,
+            "pose_name": base_slot.get("name", f"Cosplay_{idx+1:02d}"),
+            "pose_index": idx,
+            "archetype_block": round_number - 1,
+            "physics": "",
+            "universe": universe_tag,
+            "spice": base_slot.get("spice", "couture"),
+        }
+
+        telemetry = (
+            f"🎭 {base_slot.get('name')} [{universe_tag} · {base_slot.get('spice')}] | "
+            f"Slot {idx+1}/{total} | Tier: {tier_tag} | Engine: {ollama_status_log} | Seed: {master_seed}"
+        )
+        return (payload, tier_tag, idx, telemetry)
 
     def sequence_slot(
         self,
@@ -94,8 +319,20 @@ class ZITMatrixSequencerNode:
         starting_round: int = 1,
         ollama_model: str = "hermes3:8b",
         ollama_url: str = "http://127.0.0.1:11434",
+        cosplay_spice_level: str = "All Spice Levels (Mixed)",
         **kwargs
     ):
+        if sweep_mode == self.COSPLAY_ALL_MODE or sweep_mode in self.COSPLAY_UNIVERSE_MODES:
+            return self._sequence_cosplay_slot(
+                master_seed=master_seed,
+                sweep_mode=sweep_mode,
+                generation_engine=generation_engine,
+                starting_round=starting_round,
+                ollama_model=ollama_model,
+                ollama_url=ollama_url,
+                cosplay_spice_level=cosplay_spice_level,
+            )
+
         # 1. Load Master 2,275 Pose Vault (35 rounds x 65 slots)
         matrix_vault = self._load_json_vault("zit_matrix_poses_2275.json")
         t1_poses = matrix_vault.get("tier1", [])
@@ -188,7 +425,10 @@ class ZITMatrixSequencerNode:
         is_bare_face = (tier_tag in ["T1", "T2"])
 
         # 6. Extract Wardrobe, Scene, Lighting & Optics
-        wardrobe_text = base_slot.get("attire", "")
+        raw_attire = base_slot.get("attire", "")
+        wardrobe_text = self._pick_shuffled_wardrobe(
+            tier_tag, master_seed, active_slot_idx, round_number, raw_attire
+        )
         footwear_text = base_slot.get("footwear", "")
         scene_text = base_slot.get("env", "")
         lighting_text = base_slot.get("lighting", "")
@@ -197,6 +437,11 @@ class ZITMatrixSequencerNode:
         pose_text = base_slot.get("pose", "standing confidently")
         physics_text = base_slot.get("physics", "")
         expression_text = base_slot.get("expression", "calm direct gaze with subtle knowing micro-smirk")
+
+        # 6b. Subtlety & de-confliction safeguard for T3 & T4 only (T1/T2/T5 untouched)
+        pose_text, scene_text, lighting_text = self._sanitize_t3_t4_fields(
+            tier_tag, pose_text, scene_text, lighting_text
+        )
 
         # 7. Hybrid Ollama Synthesis (if requested)
         ollama_status_log = "Deterministic Vault"

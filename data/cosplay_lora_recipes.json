@@ -1,0 +1,47 @@
+{
+  "_description": "Vespera ZIT Cosplay Pro Dedicated LoRA Stack Recipe (Isolated from Dataset Curation Phase 1-3 JSONs).",
+  "separate_tier_stacks": false,
+  "unified_source_tier": "T1",
+  "master_identity": {
+    "lora": "vespera_zit_fresh250_6000ada_v4.safetensors",
+    "default_strength_model": 1.0,
+    "default_strength_clip": 1.0,
+    "enabled": true,
+    "role": "Vespera v4 3000-Step Final Identity Anchor"
+  },
+  "tiers": {
+    "T1": {
+      "name": "Tier 1: Portraits & Primary Unified Cosplay Stack",
+      "description": "Primary Cosplay stack (used across all tiers when Separate Tier Stacks is OFF).",
+      "loras": [
+        {
+          "lora": "Experimental-Scene_Smith.safetensors",
+          "strength_model": 0.30,
+          "strength_clip": 0.30,
+          "enabled": false,
+          "role": "Optional environmental depth booster (toggle on to engage)"
+        }
+      ]
+    },
+    "T2": {
+      "name": "Tier 2: Intimate Boudoir & Fine Art",
+      "description": "Optional per-tier stack for intimate/implied-nude cosplay poses.",
+      "loras": []
+    },
+    "T3": {
+      "name": "Tier 3: High Couture & Armored Cosplay",
+      "description": "Optional per-tier stack for structured cosplay outfits & corsets.",
+      "loras": []
+    },
+    "T4": {
+      "name": "Tier 4: Epic Spatial & Action Scenes",
+      "description": "Optional per-tier stack for wide-angle environmental cosplay scenes.",
+      "loras": []
+    },
+    "T5": {
+      "name": "Tier 5: After-Hours & Crossover Mashups",
+      "description": "Optional per-tier stack for dark noir, gothic & crossover frames.",
+      "loras": []
+    }
+  }
+}

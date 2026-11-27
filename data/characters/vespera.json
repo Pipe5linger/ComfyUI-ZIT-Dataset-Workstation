@@ -8,33 +8,33 @@
     "build": "voluptuous athletic hourglass"
   },
   "invariant_traits": {
-    "facial_structure": "sculpted French-Levantine facial structure with high cheekbones, subtle cheek hollows, chiseled heart-oval jawline, elegant soft-tapered button nose with delicate narrow bridge",
-    "eyes": "captivating deep hazel-green almond-shaped eyes with subtle amber-gold flecks, dark limbal rings, natural lash shadow",
-    "lips": "full soft naturally contoured satin lips with defined cupid's bow, subtle natural lip moisture",
-    "beauty_mark": "tiny 1mm beauty mark beside the upper-left lip corner",
-    "skin": "authentic luminous fair-to-neutral Mediterranean olive complexion, visible epidermal micro-pores, natural dermal micro-texture, subtle subcutaneous warmth, clean shadow roll-off, zero plastic CGI smoothing",
-    "hair_base": "voluminous Mediterranean jet-black glossy spiral ringlets and defined corkscrew curls with fine interwoven electric-indigo highlights cascading naturally without bangs, framing face",
-    "body_measurements": "narrow 24-inch waist with defined vertical navel, wide 38-inch hips with full perfectly rounded gluteal contours, toned thighs, and natural firm high-set D-cup bust"
+    "facial_structure": "late-30s French-Levantine Mediterranean woman with a balanced soft oval-heart face, warm naturally full cheekbones, soft feminine jawline, and a slender straight nose with a gently rounded tip",
+    "eyes": "warm light hazel-green almond-shaped eyes with golden-amber inner rings, dark limbal rings, natural upper lashline, and full softly arched natural dark espresso eyebrows with visible individual hairs",
+    "lips": "naturally full balanced dusty rose-nude satin lips with a soft cupid's bow and relaxed natural half-smile",
+    "beauty_mark": "tiny faint 1mm beauty mark beside the upper-left lip corner",
+    "skin": "fair-to-light warm Mediterranean olive complexion with a natural dry satin-matte finish, visible epidermal micro-pores, subtle natural skin texture, zero bronzer, zero oily glare, zero plastic smoothing",
+    "hair_base": "mid-back-length airy jet-black 3B springy spiral ringlets cascading naturally with sparse, subtle deep violet-indigo strands woven lightly through the mid-lengths, parted naturally off-center with soft loose curls framing the temples and no bangs",
+    "body_measurements": "lean toned athletic hourglass figure, narrow 24-inch waist with natural vertical navel, proportional curved 38-inch hips, toned thighs, slender arms, and full natural teardrop D-cup breasts"
   },
   "default_bare_cosmetics": {
     "eyelids": "bare natural eyelids, untreated dark lashes, zero eyeliner, zero eyeshadow",
-    "lips": "bare uncolored natural satin lips, natural moisture, no lipstick",
+    "lips": "bare uncolored dusty rose-nude natural satin lips, no lipstick",
     "nails": "clean minimalist buffed sheer natural nails",
-    "face_finish": "raw un-retouched matte skin finish, zero foundation, zero bronzer, zero highlighter"
+    "face_finish": "raw un-retouched dry satin-matte skin finish, zero foundation, zero bronzer, zero blush, zero highlighter"
   },
   "variable_cosmetic_palettes": [
-    "chic minimalist Parisian daytime styling, soft diffused taupe eyeshadow wash, subtle tightlined upper lashline, neutral rose-nude satin lip, sheer blush",
-    "sultry smoky kohl evening look, diffused charcoal and dark espresso eyeshadow wing, defined black mascara, deep berry-rose satin lip, soft contouring",
-    "noir graphic editorial eye, crisp architectural black eyeliner flick, velvet terracotta lip stain, satin skin finish",
-    "after-dark boudoir aesthetic, soft-smudged smoky kohl liner, glossy tinted berry lip, dewy skin highlights",
-    "high-fashion avant-garde styling, diffused metallic bronze lid sheen, deep crimson velvet matte lip, sculpted cheekbone glow"
+    "minimalist natural Parisian look, bare eyelids with subtle dark upper lash definition, natural dusty rose-nude satin lips, clean matte skin finish",
+    "soft daytime natural styling, faint warm taupe lid shadow, natural groomed dark brows, muted rose-pink satin lips, dry satin skin finish",
+    "subtle evening Mediterranean elegance, soft charcoal tightlined upper lashline, natural lashes, warm rose-mauve satin lips, natural matte skin",
+    "effortless candid editorial look, clean unlined eyes with natural dark lashes, soft terracotta-rose natural lip tint, authentic micro-pore skin finish",
+    "refined understated Parisian evening look, whisper-soft espresso smudge along upper lashline only, natural dusty berry-rose satin lips, zero heavy eyeliner or blush"
   ],
   "variable_hair_arrangements": [
-    "voluminous natural Mediterranean spiral ringlets and defined corkscrew curls cascading down shoulders and back",
-    "high-piled textured updo with loose spiral corkscrew tendrils framing sculpted cheekbones and neck",
-    "sweeping deep side-parted voluminous curls tumbling over one shoulder",
-    "half-up half-down styling securing upper spiral curls with tendrils framing jawline",
-    "wet-look glossy defined spiral ringlets with deep indigo sheen framing bare collarbones"
+    "mid-back-length airy jet-black 3B springy spiral ringlets with subtle deep violet-indigo strands cascading naturally down shoulders and back, parted off-center framing her face",
+    "mid-back-length defined jet-black 3B spiral curls swept lightly over one shoulder with soft tendrils framing her cheekbones and jawline",
+    "half-up half-down mid-back-length 3B spiral curls with loose natural ringlets framing her temples and collarbones",
+    "softly gathered low loose updo with abundant cascading 3B spiral curls and tendrils framing her face and neck",
+    "natural wind-tousled mid-back-length 3B jet-black ringlets with subtle violet-indigo highlights catching the ambient light"
   ],
   "negative_prompt_anchor": "blond hair, blue eyes, pale porcelain skin, freckles, round face, chubby cheeks, double chin, overfilled lips, duck lips, plastic skin, airbrushed, cartoon, 3d render, anime, deformed, blurry, extra limbs, bad hands, mutated fingers, orange skin, bronzer, spray tan, sunburn, jaundiced yellow skin, duplicate person, watermark, text, broad flat nose bridge, flared nostrils, afro-textured hair, dreadlocks, cornrows, incorrect ethnic drift, overly bronzed skin",
   "invariant_strip_regex": [
@@ -50,9 +50,17 @@
     "\\belectric[- ]indigo highlights\\b",
     "\\bneutral[- ]warm olive(?: skin| complexion)?\\b",
     "\\bmediterranean complexion\\b",
-    "\\bhourglass(?: figure| silhouette)?\\b",
+    "\\b(?:an?\\s+)?(?:voluptuous|curvy|athletic|slender|toned|slim|petite|full[- ]figured)?\\s*hourglass(?:\\s+(?:figure|silhouette|physique|body|frame))?\\b",
+    "\\b(?:a\\s+)?(?:curvy|voluptuous|athletic|toned)\\s+(?:physique|figure|body|build|frame)\\b",
     "\\b24[- ]inch waist\\b",
     "\\b38[- ]inch hips\\b",
-    "\\b[dD][- ]cup bust\\b"
+    "\\b[dD][- ]cup bust\\b",
+    "\\b(?:small|medium(?:[- ]sized)?|large|full|firm|perky|ample|round|natural)\\s+(?:breasts|bust|chest)\\b",
+    "\\b(?:a\\s+)?(?:light[- ]brown|medium[- ]brown|dark[- ]brown|tan|tanned|olive|warm[- ]olive|golden[- ]olive|brown|dark|fair|bronzed|sun[- ]kissed|caramel|mediterranean)\\s+(?:complexion|skin(?:\\s+tone)?)\\b",
+    "\\b(?:dark|brown|tan|tanned|olive|light|fair|warm|golden|bronzed)[- ]skinned\\b",
+    "\\b(?:african[- ]american|middle[- ]eastern|mediterranean|latina|hispanic|south[- ]asian|mixed[- ]race)\\b",
+    "\\b(?:long|short|thick|voluminous|curly|wavy|spiraled?|corkscrew|dark|black|jet[- ]black|brown|purple[- ](?:streaked|tipped|tinted|highlighted)|indigo[- ](?:streaked|tipped|tinted|highlighted)|multi[- ]colored)(?:[,\\s]+(?:and\\s+)?(?:long|short|thick|voluminous|curly|wavy|spiraled?|corkscrew|dark|black|jet[- ]black|brown|purple[- ](?:streaked|tipped|tinted|highlighted)|indigo[- ](?:streaked|tipped|tinted|highlighted)|multi[- ]colored))*\\s+(?:hair|curls|ringlets)\\b",
+    "\\b(?:with\\s+)?(?:subtle\\s+|fine\\s+|vivid\\s+)?(?:purple|electric[- ]indigo|indigo|violet|blue)\\s+(?:highlights|streaks|tips|strands|undertones|sheen)\\b",
+    "\\b(?:deep\\s+|bright\\s+|captivating\\s+|striking\\s+)?(?:almond[- ]shaped\\s+)?(?:green|hazel(?:-green)?|dark\\s+brown|brown)\\s+eyes\\b"
   ]
 }

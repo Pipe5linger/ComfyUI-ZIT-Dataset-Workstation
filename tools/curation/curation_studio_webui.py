@@ -41,6 +41,8 @@ CROPS_DIR = WORKSPACE_DIR / "crops"
 GOLDEN_ANCHOR_DIR = WORKSPACE_DIR / "Golden_Vault_Archive"
 DATASET_EXPORT_DIR = Path(r"D:\AI\Projects\ai-toolkit\datasets\vespera_v2_phase1")
 RECIPE_PATH = BASE_DIR / "data" / "tier_lora_recipes_phase1.json"
+DATASET_450_RECIPE_PATH = BASE_DIR / "data" / "dataset_450_recipes.json"
+COMFY_NODE_RECIPE_PATH = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\tier_lora_recipes_phase1.json")
 DB_PATH = BASE_DIR / "data" / "curation_manifest.db"
 DOSSIER_PATH = BASE_DIR / "data" / "latest_synthesis_dossier.json"
 EVOLVED_CHAR_PATH = BASE_DIR / "data" / "characters" / "vespera_evolved.json"
@@ -813,7 +815,7 @@ def parse_guidance_intent(notes: str) -> dict:
 
 
 MAX_HELPER_LORAS = 4  # 1 baseline character LoRA (master_identity) + max 4 helper LoRAs = 5 max total
-MAX_BATCH_PER_ROUND = 30  # Hard cap: no more than 30 renders per round regardless of tier
+MAX_BATCH_PER_ROUND = 40  # Hard cap: supports 31-render half-tier cross-tier sweeps
 
 
 def deduplicate_lora_stack(loras: list, max_loras: int = MAX_HELPER_LORAS) -> list:
@@ -833,6 +835,72 @@ def deduplicate_lora_stack(loras: list, max_loras: int = MAX_HELPER_LORAS) -> li
             seen[name] = entry
             deduped.append(entry)
     return deduped[:max_loras]
+
+
+def _sync_global_stack_across_tiers(base_recipe: dict, global_loras: list) -> dict:
+    """Sanitize and mirror one locked LoRA stack identically across T1-T5 and set_a/b/c."""
+    sanitized = []
+    for entry in global_loras or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("lora") or "").strip()
+        if not name or name == "None":
+            continue
+        try:
+            sm = round(max(0.0, min(2.0, float(entry.get("strength_model", 0.3)))), 2)
+        except (TypeError, ValueError):
+            sm = 0.3
+        try:
+            sc_raw = entry.get("strength_clip")
+            sc = round(max(0.0, min(2.0, float(sc_raw if sc_raw is not None else sm * 0.5))), 2)
+        except (TypeError, ValueError):
+            sc = round(sm * 0.5, 2)
+        sanitized.append({
+            "lora": name,
+            "strength_model": sm,
+            "strength_clip": sc,
+            "enabled": bool(entry.get("enabled", True)),
+            "role": str(entry.get("role") or "unified global stack").strip(),
+        })
+    clean_stack = deduplicate_lora_stack(sanitized, MAX_HELPER_LORAS)
+    base_recipe["global_stack"] = copy.deepcopy(clean_stack)
+    tiers = base_recipe.setdefault("tiers", {})
+    for t in ("T1", "T2", "T3", "T4", "T5"):
+        tdef = tiers.setdefault(t, {"name": f"Tier {t}", "description": ""})
+        tdef["active_set"] = "set_a"
+        tdef["loras"] = copy.deepcopy(clean_stack)
+        sets = tdef.setdefault("sets", {})
+        for sk in ("set_a", "set_b", "set_c"):
+            sets[sk] = {
+                "name": "Unified Global Master Stack",
+                "loras": copy.deepcopy(clean_stack),
+            }
+    return base_recipe
+
+
+def _save_and_broadcast_unified_recipe(base_recipe: dict) -> str:
+    """Atomically write RECIPE_PATH, mirror to dataset_450 & ComfyUI node copies, and reload ComfyUI."""
+    temp_path = RECIPE_PATH.with_suffix(".tmp")
+    temp_path.write_text(json.dumps(base_recipe, indent=2, ensure_ascii=False), encoding="utf-8")
+    temp_path.replace(RECIPE_PATH)
+    for copy_target in (DATASET_450_RECIPE_PATH, COMFY_NODE_RECIPE_PATH):
+        if copy_target.parent.exists():
+            try:
+                shutil.copy2(RECIPE_PATH, copy_target)
+            except Exception:
+                pass
+    try:
+        req = urllib.request.Request(
+            f"{COMFY_URL}/vespera/tier_recipes/revert",
+            data=json.dumps({"phase": "Phase 1"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            if resp.status == 200:
+                return "Success: ComfyUI LoRA Loader Reloaded Live!"
+    except Exception as e:
+        return f"Offline / Manual Revert Required ({e})"
+    return "Skipped (ComfyUI non-200)"
 
 def match_lora_name(target: str, lora_filename: str) -> bool:
     """Robust token-aware matcher for LoRA names and target keywords."""
@@ -1160,6 +1228,9 @@ def trigger_comfy_auto_queue(
                 if "live_recipe_json" in inputs:
                     inputs["live_recipe_json"] = recipe_str
 
+        if str(active_tier or "").upper() == "ALL" and not targeted_slots:
+            targeted_slots = [0, 2, 5, 15, 17, 20, 25, 27, 30, 40, 42, 45, 50, 52, 55]
+
         tier_mode_map = TIER_SWEEP_MODES
         for nid, ninfo in base_prompt_graph.items():
             inputs = ninfo.get("inputs", {})
@@ -1172,7 +1243,7 @@ def trigger_comfy_auto_queue(
                 if "tier_override" in inputs:
                     inputs["tier_override"] = "Auto (From Tag)"
                 if "set_exploration_mode" in inputs:
-                    inputs["set_exploration_mode"] = "Auto-Cycle Sets (Modulo Seed)"
+                    inputs["set_exploration_mode"] = "Bypass Sets (Use Raw Tier Recipe)"
 
         seed_nodes = []
         current_base_seed = 0
@@ -1319,14 +1390,14 @@ def synthesize_recipe(body: dict = Body(default={})):
     effective_guidance = guidance_notes.strip()
     auto_queue = body.get("auto_queue", True)
     batch_count = max(1, min(MAX_BATCH_PER_ROUND, int(body.get("batch_count", 30))))
-    active_tier = body.get("active_tier", "T1")
+    active_tier = str(body.get("active_tier", "ALL") or "ALL").upper().strip()
     mutation_mode = body.get("mutation_mode", "balanced")      # micro | balanced | wild
     lora_pins = body.get("lora_pins", {}) or {}                # {"file.safetensors": "pin"|"ban"}
     pinned_lora_names = {k for k, v in lora_pins.items() if v == "pin"}
     banned_lora_names = {k for k, v in lora_pins.items() if v == "ban"}
     inject_loras = body.get("inject_loras", []) or []          # ["file.safetensors", ...]
     raw_target_slots = [int(s) for s in (body.get("target_slots") or []) if str(s).isdigit()]
-    valid_tier_slots = set(TIER_SLOT_BLUEPRINTS.get(active_tier, {}).get("slots", []))
+    valid_tier_slots = set() if active_tier == "ALL" else set(TIER_SLOT_BLUEPRINTS.get(active_tier, {}).get("slots", []))
     target_slots_override = [s for s in raw_target_slots if not valid_tier_slots or s in valid_tier_slots]
     if raw_target_slots and not target_slots_override:
         synth_log(f"IGNORED OUT-OF-TIER SLOTS {raw_target_slots} for {active_tier} (valid={sorted(valid_tier_slots)})")
@@ -1350,28 +1421,35 @@ def synthesize_recipe(body: dict = Body(default={})):
     with open(RECIPE_PATH, "r", encoding="utf-8") as f:
         base_recipe = json.load(f)
 
-    if active_tier not in base_recipe.get("tiers", {}):
+    if active_tier != "ALL" and active_tier not in base_recipe.get("tiers", {}):
         active_tier = "T1"
 
-    tier_def = base_recipe["tiers"][active_tier]
+    if base_recipe.get("global_stack"):
+        _sync_global_stack_across_tiers(base_recipe, base_recipe["global_stack"])
+
+    seed_tier_key = "T1" if active_tier == "ALL" else active_tier
+    tier_def = copy.deepcopy(base_recipe.setdefault("tiers", {}).setdefault(seed_tier_key, {"sets": {}, "loras": []}))
 
     # Gather workspace renders and match their assigned RPG tier
-    meta_files = list(WORKSPACE_DIR.glob(f"{active_tier}_Slot*.meta.json"))
-    if not meta_files:
-        all_metas = list(WORKSPACE_DIR.glob("*.meta.json"))
-        # If requested tier has zero files on disk, auto-detect active tier present in workspace
-        present_tiers = []
-        for mf in all_metas:
-            try:
-                tk = norm_tier(json.loads(mf.read_text(encoding="utf-8")).get("tier", ""))
-                if tk and tk not in present_tiers:
-                    present_tiers.append(tk)
-            except Exception:
-                pass
-        if active_tier not in present_tiers and len(present_tiers) == 1:
-            active_tier = present_tiers[0]
-            tier_def = base_recipe.get("tiers", {}).get(active_tier, {})
-        meta_files = all_metas
+    if active_tier == "ALL":
+        meta_files = list(WORKSPACE_DIR.glob("*.meta.json"))
+    else:
+        meta_files = list(WORKSPACE_DIR.glob(f"{active_tier}_Slot*.meta.json"))
+        if not meta_files:
+            all_metas = list(WORKSPACE_DIR.glob("*.meta.json"))
+            # If requested tier has zero files on disk, auto-detect active tier present in workspace
+            present_tiers = []
+            for mf in all_metas:
+                try:
+                    tk = norm_tier(json.loads(mf.read_text(encoding="utf-8")).get("tier", ""))
+                    if tk and tk not in present_tiers:
+                        present_tiers.append(tk)
+                except Exception:
+                    pass
+            if active_tier not in present_tiers and len(present_tiers) == 1:
+                active_tier = present_tiers[0]
+                tier_def = copy.deepcopy(base_recipe.get("tiers", {}).get(active_tier, {}))
+            meta_files = all_metas
 
     if not meta_files:
         # If no workspace renders exist on disk, allow auto-queuing next batch without blocking
@@ -1403,7 +1481,7 @@ def synthesize_recipe(body: dict = Body(default={})):
             m_fname = m_data.get("filename", mf.stem + ".png")
             raw_t = m_data.get("tier", "T1")
             t_key = norm_tier(raw_t)
-            if t_key != active_tier:
+            if active_tier != "ALL" and t_key != active_tier:
                 continue
 
             lk_info = locks_map.get(m_fname, {})
@@ -1768,37 +1846,13 @@ def synthesize_recipe(body: dict = Body(default={})):
 
         rec_win = dossier.get("winning_set_recommendation")
         if rec_win in sets_dict:
-            tier_def["active_set"] = rec_win
+            chosen_loras = sets_dict[rec_win].get("loras", [])
+        else:
+            chosen_loras = sets_dict.get("set_a", {}).get("loras", tier_def.get("loras", []))
 
-        active_set_id = tier_def.get("active_set", "set_a")
-        if active_set_id in sets_dict:
-            tier_def["loras"] = copy.deepcopy(sets_dict[active_set_id]["loras"])
-
-        # 3. Save to Disk Atomically & Sync ComfyUI Custom Node Data Copy
-        temp_path = RECIPE_PATH.with_suffix(".tmp")
-        with open(temp_path, "w", encoding="utf-8") as f:
-            json.dump(base_recipe, f, indent=2)
-        temp_path.replace(RECIPE_PATH)
-        comfy_recipe_copy = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\tier_lora_recipes_phase1.json")
-        if comfy_recipe_copy.parent.exists():
-            try:
-                shutil.copy2(RECIPE_PATH, comfy_recipe_copy)
-            except Exception:
-                pass
-
-        # 4. Broadcast live cache eviction to ComfyUI
-        broadcast_status = "Skipped (ComfyUI offline)"
-        try:
-            req = urllib.request.Request(
-                f"{COMFY_URL}/vespera/tier_recipes/revert",
-                data=json.dumps({"phase": "Phase 1"}).encode("utf-8"),
-                headers={"Content-Type": "application/json"}
-            )
-            with urllib.request.urlopen(req, timeout=2.5) as resp:
-                if resp.status == 200:
-                    broadcast_status = "Success: ComfyUI LoRA Loader Reloaded Live!"
-        except Exception as e:
-            broadcast_status = f"Offline / Manual Revert Required ({e})"
+        # 3. Mirror Unified Global Stack across T1-T5, Save Atomically & Broadcast to ComfyUI
+        _sync_global_stack_across_tiers(base_recipe, chosen_loras)
+        broadcast_status = _save_and_broadcast_unified_recipe(base_recipe)
 
         # 5. Flush & Archive Champions; Purge Rejected Renders
         set_synth_stage("Flushing Champions & Updating ComfyUI")
@@ -1807,35 +1861,37 @@ def synthesize_recipe(body: dict = Body(default={})):
         # 6. Auto-Queue next batch if requested (Targeted Evolution Sweep)
         queue_result = "Auto-queue disabled"
         if auto_queue:
-            conv_info = get_tier_convergence(tier=active_tier, target_per_slot=1, min_yield_pct=70.0, target_parity=0.70)
-            missing_slots = conv_info.get("missing_slots", [])
-            sub_slots = conv_info.get("sub_parity_slots", [])
-
-            # Priority: missing slots first, followed by sub-parity slots needing refinement
-            unsatisfied_slots = []
-            for s in missing_slots + sub_slots:
-                if s not in unsatisfied_slots:
-                    unsatisfied_slots.append(s)
-
             if target_slots_override:
                 queue_slots = target_slots_override
                 queue_reason = "ui-selected slots"
             elif director_slots:
                 queue_slots = director_slots
                 queue_reason = "director-specified"
-            elif unsatisfied_slots:
-                queue_slots = unsatisfied_slots
-                queue_reason = f"unsatisfied auto (missing={missing_slots}, sub-parity={sub_slots})"
-            else:
+            elif active_tier == "ALL":
                 queue_slots = None
-                queue_reason = "tier converged - sweeping full tier"
+                queue_reason = "unified 5-tier parity sweep"
+            else:
+                conv_info = get_tier_convergence(tier=active_tier, target_per_slot=1, min_yield_pct=70.0, target_parity=0.70)
+                missing_slots = conv_info.get("missing_slots", [])
+                sub_slots = conv_info.get("sub_parity_slots", [])
+                unsatisfied_slots = []
+                for s in missing_slots + sub_slots:
+                    if s not in unsatisfied_slots:
+                        unsatisfied_slots.append(s)
+                if unsatisfied_slots:
+                    queue_slots = unsatisfied_slots
+                    queue_reason = f"unsatisfied auto (missing={missing_slots}, sub-parity={sub_slots})"
+                else:
+                    queue_slots = None
+                    queue_reason = "tier converged - sweeping full tier"
 
             synth_log(f"QUEUE: tier={active_tier} batch={batch_count} slots={queue_slots} ({queue_reason})")
             queue_result = trigger_comfy_auto_queue(
                 batch_count=batch_count,
                 updated_recipe=base_recipe,
                 active_tier=active_tier,
-                targeted_slots=queue_slots
+                targeted_slots=queue_slots,
+                workflow_mode=str(body.get("workflow_mode") or "standard"),
             )
             synth_log(f"QUEUE RESULT: {queue_result}")
 
@@ -2477,35 +2533,19 @@ def _propagate_t2_master_core(base_recipe: dict) -> dict:
 
 @app.post("/api/sync_t2_core")
 def sync_t2_core():
-    """Manually propagates T2's Master Core (face/dermis/realism) forward to T3-T5."""
+    """Mirrors the Unified Global Stack identically across T1-T5 and syncs all recipe copies."""
     if not RECIPE_PATH.exists():
         raise HTTPException(status_code=404, detail="Recipe JSON not found")
     base_recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
-    summary = _propagate_t2_master_core(base_recipe)
-    temp_path = RECIPE_PATH.with_suffix(".tmp")
-    with open(temp_path, "w", encoding="utf-8") as f:
-        json.dump(base_recipe, f, indent=2)
-    temp_path.replace(RECIPE_PATH)
-
-    broadcast_status = "Skipped (ComfyUI offline)"
-    try:
-        req = urllib.request.Request(
-            f"{COMFY_URL}/vespera/tier_recipes/revert",
-            data=json.dumps({"phase": "Phase 1"}).encode("utf-8"),
-            headers={"Content-Type": "application/json"}
-        )
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
-            if resp.status == 200:
-                broadcast_status = "Success: ComfyUI LoRA Loader Reloaded Live!"
-    except Exception as e:
-        broadcast_status = f"Offline / Manual Revert Required ({e})"
-
+    seed_stack = base_recipe.get("global_stack") or (base_recipe.get("tiers", {}).get("T1", {}).get("loras") or [])
+    _sync_global_stack_across_tiers(base_recipe, seed_stack)
+    broadcast_status = _save_and_broadcast_unified_recipe(base_recipe)
     return {
         "status": "success",
-        "updated_tiers": summary["updated_tiers"],
-        "core_loras": summary["core_loras"],
+        "updated_tiers": ["T1", "T2", "T3", "T4", "T5"],
+        "core_loras": [x.get("lora") for x in base_recipe.get("global_stack", [])],
         "comfy_broadcast": broadcast_status,
-        "message": f"Propagated T2 Master Core ({len(summary['core_loras'])} anchors) to {', '.join(summary['updated_tiers']) or 'none'}."
+        "message": f"Synced Unified Global Stack ({len(base_recipe.get('global_stack', []))} LoRAs) across T1–T5."
     }
 
 
@@ -2811,9 +2851,76 @@ def get_recipe_telemetry():
     return {"recipes": recipe, "recipe": recipe, "available_loras": available, "path": str(RECIPE_PATH)}
 
 
+@app.post("/api/save_global_stack")
+def save_global_stack(body: dict = Body(...)):
+    """Save one Unified Global Stack, mirror identically across T1-T5, sync 8886/ComfyUI, and reload live."""
+    loras = body.get("loras")
+    if not isinstance(loras, list):
+        raise HTTPException(status_code=400, detail="Expected 'loras' list in request body.")
+    base_recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8")) if RECIPE_PATH.exists() else {"tiers": {}}
+    _sync_global_stack_across_tiers(base_recipe, loras)
+    broadcast_status = _save_and_broadcast_unified_recipe(base_recipe)
+    return {
+        "status": "ok",
+        "global_stack": base_recipe["global_stack"],
+        "recipe": base_recipe,
+        "comfy_broadcast": broadcast_status,
+        "message": f"Saved Unified Global Stack ({len(base_recipe['global_stack'])} LoRAs) across T1–T5! ({broadcast_status})",
+    }
+
+
+@app.post("/api/queue_parity_test")
+def queue_parity_test(body: dict = Body(default={})):
+    """Queue 1-3 representative slots per tier, or half of each tier (T1:7, T2:5, T3:7, T4:5, T5:7 = 31)."""
+    mode = str(body.get("mode") or "").strip().lower()
+    workflow_mode = str(body.get("workflow_mode") or "standard").strip().lower()
+    if mode == "half_tiers":
+        slots = [
+            0, 2, 4, 7, 9, 11, 14,
+            15, 17, 19, 21, 24,
+            25, 27, 29, 32, 34, 36, 39,
+            40, 42, 44, 46, 49,
+            50, 52, 54, 57, 59, 61, 64,
+        ]
+    else:
+        per_tier = max(1, min(3, int(body.get("per_tier", 2))))
+        rep_slots_by_tier = {
+            "T1": [0, 2, 5],
+            "T2": [15, 17, 20],
+            "T3": [25, 27, 30],
+            "T4": [40, 42, 45],
+            "T5": [50, 52, 55],
+        }
+        slots = []
+        for t in ("T1", "T2", "T3", "T4", "T5"):
+            slots.extend(rep_slots_by_tier[t][:per_tier])
+
+    base_recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8")) if RECIPE_PATH.exists() else {}
+    if base_recipe.get("global_stack"):
+        _sync_global_stack_across_tiers(base_recipe, base_recipe["global_stack"])
+
+    queue_res = trigger_comfy_auto_queue(
+        batch_count=len(slots),
+        updated_recipe=base_recipe,
+        active_tier="ALL",
+        targeted_slots=slots,
+        workflow_mode=workflow_mode,
+    )
+    if not queue_res.startswith("Success:"):
+        raise HTTPException(status_code=502, detail=queue_res)
+    label = "Half-Tier Sweep (T1:7, T2:5, T3:7, T4:5, T5:7)" if mode == "half_tiers" else "cross-tier parity renders"
+    return {
+        "status": "queued",
+        "queued": len(slots),
+        "jobs": slots,
+        "queue_result": queue_res,
+        "message": f"Queued {len(slots)} {label} across T1–T5!",
+    }
+
+
 @app.post("/api/recipe_save")
 def save_recipe_telemetry(body: dict = Body(default={})):
-    """Snapshots a timestamped backup, atomically saves the recipe JSON, and broadcasts reload to ComfyUI."""
+    """Snapshots a timestamped backup, atomically saves the unified recipe JSON, and broadcasts reload to ComfyUI."""
     recipe = body.get("recipe")
     if not isinstance(recipe, dict) or "tiers" not in recipe:
         if RECIPE_PATH.exists():
@@ -2821,11 +2928,14 @@ def save_recipe_telemetry(body: dict = Body(default={})):
         else:
             raise HTTPException(status_code=400, detail="Invalid recipe payload")
 
-    for t_val in recipe.get("tiers", {}).values():
-        for s_val in t_val.get("sets", {}).values():
-            s_val["loras"] = deduplicate_lora_stack(s_val.get("loras", []), MAX_HELPER_LORAS)
-        if "loras" in t_val and isinstance(t_val["loras"], list):
-            t_val["loras"] = deduplicate_lora_stack(t_val["loras"], MAX_HELPER_LORAS)
+    if isinstance(recipe.get("global_stack"), list):
+        _sync_global_stack_across_tiers(recipe, recipe["global_stack"])
+    else:
+        for t_val in recipe.get("tiers", {}).values():
+            for s_val in t_val.get("sets", {}).values():
+                s_val["loras"] = deduplicate_lora_stack(s_val.get("loras", []), MAX_HELPER_LORAS)
+            if "loras" in t_val and isinstance(t_val["loras"], list):
+                t_val["loras"] = deduplicate_lora_stack(t_val["loras"], MAX_HELPER_LORAS)
 
     snap_dir = BASE_DIR / "data" / "recipe_snapshots"
     snap_dir.mkdir(parents=True, exist_ok=True)
@@ -2835,23 +2945,9 @@ def save_recipe_telemetry(body: dict = Body(default={})):
     else:
         snap_path.write_text(json.dumps(recipe, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    broadcast_status = "Skipped (download mode)"
     if body.get("mode", "sync") == "sync":
-        tmp = RECIPE_PATH.with_suffix(".tmp")
-        tmp.write_text(json.dumps(recipe, indent=2, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(RECIPE_PATH)
-
-    broadcast_status = "Skipped (ComfyUI offline)"
-    try:
-        req = urllib.request.Request(
-            f"{COMFY_URL}/vespera/tier_recipes/revert",
-            data=json.dumps({"phase": "Phase 1"}).encode("utf-8"),
-            headers={"Content-Type": "application/json"}
-        )
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
-            if resp.status == 200:
-                broadcast_status = "Success: ComfyUI LoRA Loader Reloaded Live!"
-    except Exception as e:
-        broadcast_status = f"Offline / Manual Revert Required ({e})"
+        broadcast_status = _save_and_broadcast_unified_recipe(recipe)
 
     return {"status": "success", "snapshot_path": str(snap_path), "snapshot": str(snap_path), "comfy_broadcast": broadcast_status}
 

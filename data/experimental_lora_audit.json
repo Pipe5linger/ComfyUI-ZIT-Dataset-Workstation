@@ -1,0 +1,81 @@
+{
+  "_description": "Persistent QA audit ledger for Z-Image-Turbo Experimental LoRAs from Wave 01 visual review.",
+  "blacklisted": [
+    "Experimental-Another_Earth.safetensors",
+    "Experimental-Daniel_Hahn_Style.safetensors",
+    "Experimental-Midjourney_Aesthetic.safetensors"
+  ],
+  "loras": {
+    "Experimental-Another_Earth.safetensors": {
+      "tested": 3,
+      "passed": 0,
+      "blacklisted": true,
+      "notes": [
+        "W01_01: Face drift off Vespera + blaster turned into revolver",
+        "W01_02: Chopped curls to chin bob + Carrie face drift + stretched hand",
+        "W01_09: Face drift + missing back arm + sunken ribs"
+      ]
+    },
+    "Experimental-Daniel_Hahn_Style.safetensors": {
+      "tested": 1,
+      "passed": 0,
+      "blacklisted": true,
+      "notes": [
+        "W01_09: Heavy face drift + sunken ribcage + missing arm occlusion"
+      ]
+    },
+    "Experimental-Midjourney_Aesthetic.safetensors": {
+      "tested": 1,
+      "passed": 0,
+      "blacklisted": true,
+      "notes": [
+        "W01_07: Hallucinated tan strap artifact behind calves + short bob drift"
+      ]
+    },
+    "Experimental-Scene_Smith.safetensors": {
+      "tested": 4,
+      "passed": 0,
+      "blacklisted": false,
+      "notes": [
+        "W01_03: White scratchy streak bleed on inner left forearm (stacked w/ Gothic_Elegance)",
+        "W01_04: Floating hallway door artifact + face age drift (stacked w/ 50s_Noir)"
+      ]
+    },
+    "Experimental-Gothic_Elegance.safetensors": {
+      "tested": 2,
+      "passed": 1,
+      "blacklisted": false,
+      "notes": [
+        "W01_08: Strong Vespera likeness & curls, minor long fingertip nitpick",
+        "W01_03: Forearm streak bleed when paired with Scene_Smith"
+      ]
+    },
+    "Experimental-50s_Noir.safetensors": {
+      "tested": 3,
+      "passed": 2,
+      "blacklisted": false,
+      "notes": [
+        "W01_05: Clean hands and face",
+        "W01_08: Strong likeness and mood",
+        "W01_04: Retro aging drift when paired with Scene_Smith"
+      ]
+    },
+    "Experimental-Famegrid_Spice.safetensors": {
+      "tested": 3,
+      "passed": 1,
+      "blacklisted": false,
+      "notes": [
+        "W01_05: Clean pass",
+        "W01_02 & W01_07: Paired with Another_Earth / Midjourney_Aesthetic"
+      ]
+    },
+    "Experimental-VFX_Aura.safetensors": {
+      "tested": 1,
+      "passed": 0,
+      "blacklisted": false,
+      "notes": [
+        "W01_06: Clean hangar and hands, slight facial hardening paired with Scene_Smith"
+      ]
+    }
+  }
+}

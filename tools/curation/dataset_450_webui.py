@@ -49,6 +49,7 @@ CONFIG_PATH = DATA_DIR / "dataset_450_config.json"
 DB_PATH = DATA_DIR / "dataset_450_manifest.db"
 RECIPE_PATH = DATA_DIR / "tier_lora_recipes_phase1.json"
 DATASET_RECIPE_PATH = DATA_DIR / "dataset_450_recipes.json"
+COMFY_NODE_RECIPE_PATH = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\tier_lora_recipes_phase1.json")
 DATASET_DOSSIER_PATH = DATA_DIR / "dataset_450_synthesis_dossier.json"
 API_PROMPT_TEMPLATE_PATH = DATA_DIR / "phase1_api_prompt_template.json"
 API_PROMPT_TEMPLATE_FACEDETAILER_PATH = DATA_DIR / "phase1_api_prompt_template_facedetailer.json"
@@ -109,25 +110,82 @@ _CAPTION_JOB: Dict[str, Any] = {
 _SYNTH_STATE: Dict[str, Any] = {"running": False, "stage": "Idle", "updated_at": 0.0}
 
 
+def _sanitize_lora_stack(loras: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Normalize a list of LoRA slot dicts for unified global persistence."""
+    cleaned: List[Dict[str, Any]] = []
+    seen: set = set()
+    for entry in loras or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("lora") or "").strip()
+        if not name or name == "None" or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        try:
+            sm = round(max(0.0, min(2.0, float(entry.get("strength_model", 0.3)))), 2)
+        except (TypeError, ValueError):
+            sm = 0.3
+        try:
+            sc_raw = entry.get("strength_clip")
+            sc = round(max(0.0, min(2.0, float(sc_raw if sc_raw is not None else sm * 0.5))), 2)
+        except (TypeError, ValueError):
+            sc = round(sm * 0.5, 2)
+        cleaned.append({
+            "lora": name,
+            "strength_model": sm,
+            "strength_clip": sc,
+            "enabled": bool(entry.get("enabled", True)),
+            "role": str(entry.get("role") or "unified global stack").strip(),
+        })
+    return cleaned
+
+
+def _sync_global_stack_across_tiers(recipe_data: Dict[str, Any], global_loras: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Mirror one locked LoRA stack identically across T1-T5 and set_a/b/c."""
+    clean_stack = _sanitize_lora_stack(global_loras)
+    recipe_data["global_stack"] = copy.deepcopy(clean_stack)
+    tiers = recipe_data.setdefault("tiers", {})
+    for t in ("T1", "T2", "T3", "T4", "T5"):
+        tdef = tiers.setdefault(t, {"name": f"Tier {t}", "description": ""})
+        tdef["active_set"] = "set_a"
+        tdef["loras"] = copy.deepcopy(clean_stack)
+        sets = tdef.setdefault("sets", {})
+        for sk in ("set_a", "set_b", "set_c"):
+            sets[sk] = {
+                "name": "Unified Global Master Stack",
+                "loras": copy.deepcopy(clean_stack),
+            }
+    return recipe_data
+
+
 def load_dataset_recipes() -> Dict[str, Any]:
-    """Load dedicated 450-dataset recipes, seeding from 8885 baseline if absent."""
+    """Load dedicated 450-dataset recipes, ensuring global_stack is populated."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if not DATASET_RECIPE_PATH.exists() and RECIPE_PATH.exists():
         shutil.copy2(RECIPE_PATH, DATASET_RECIPE_PATH)
+    data: Dict[str, Any] = {"tiers": {}}
     if DATASET_RECIPE_PATH.exists():
         try:
-            return json.loads(DATASET_RECIPE_PATH.read_text(encoding="utf-8"))
+            data = json.loads(DATASET_RECIPE_PATH.read_text(encoding="utf-8"))
         except Exception:
             pass
-    return {"tiers": {}}
+    if "global_stack" not in data or not isinstance(data.get("global_stack"), list):
+        t1 = (data.get("tiers") or {}).get("T1", {})
+        fallback = t1.get("loras") or ((t1.get("sets") or {}).get("set_a") or {}).get("loras") or []
+        if fallback:
+            _sync_global_stack_across_tiers(data, fallback)
+    return data
 
 
 def save_dataset_recipes(recipe_data: Dict[str, Any]) -> None:
-    """Atomically persist dedicated 450-dataset recipes."""
+    """Atomically persist dedicated 450-dataset recipes and sync Phase 1 JSON copies."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     tmp = DATASET_RECIPE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(recipe_data, indent=2), encoding="utf-8")
     tmp.replace(DATASET_RECIPE_PATH)
+    shutil.copy2(DATASET_RECIPE_PATH, RECIPE_PATH)
+    if COMFY_NODE_RECIPE_PATH.parent.exists():
+        shutil.copy2(DATASET_RECIPE_PATH, COMFY_NODE_RECIPE_PATH)
 
 
 def default_slot_quotas() -> Dict[str, int]:
@@ -1184,47 +1242,18 @@ def _load_base_prompt_graph(workflow_mode: str = "standard") -> Optional[dict]:
     return None
 
 
-@app.post("/api/queue_deficit_comfy")
-def queue_deficit_comfy(body: dict = Body(default={})):
-    """Compute exact per-slot deficits and queue ONLY needed slots in ComfyUI."""
-    cfg = load_config()
-    ws = str(body.get("workspace_dir") or cfg["workspace_dir"]).strip()
-    ws_path = Path(ws)
-    tier_filter = body.get("tier")
-    explicit_slots = body.get("slot_ids")
-    max_queue = max(1, min(200, int(body.get("max_queue", 60))))
-    dry_run = bool(body.get("dry_run", False))
+def _dispatch_slot_jobs_to_comfy(
+    jobs: List[int],
+    renders: List[Dict[str, Any]],
+    ws_path: Path,
+    workflow_mode: str = "standard",
+    exploration_mode: str = "Bypass Sets (Use Raw Tier Recipe)",
+) -> int:
+    """Queue a list of slot IDs in ComfyUI using the locked Global Stack recipe."""
+    base_graph = _load_base_prompt_graph(workflow_mode=workflow_mode)
+    if not base_graph:
+        raise HTTPException(status_code=500, detail="No ZITMatrixSequencerNode workflow in ComfyUI history or template.")
 
-    feed = get_renders(tier="ALL", workspace_dir=ws)
-    slot_cov = feed["balance"]["slot_coverage"]
-    renders = feed["renders"]
-
-    # Build deficit queue plan: [(slot_id, count_needed), ...]
-    plan: List[Dict[str, Any]] = []
-    for sid in range(65):
-        sc = slot_cov.get(str(sid))
-        if not sc or sc["deficit"] <= 0:
-            continue
-        if tier_filter and tier_filter != "ALL" and sc["tier"] != tier_filter:
-            continue
-        if explicit_slots and sid not in explicit_slots:
-            continue
-        plan.append({"slot_id": sid, "tier": sc["tier"], "need": sc["deficit"], "name": sc["name"]})
-
-    if not plan:
-        return {"status": "complete", "queued": 0, "plan": [], "message": "No underfilled slots match your selection!"}
-
-    # Flatten to individual jobs capped by max_queue
-    jobs: List[int] = []
-    for item in plan:
-        for _ in range(item["need"]):
-            if len(jobs) >= max_queue:
-                break
-            jobs.append(item["slot_id"])
-        if len(jobs) >= max_queue:
-            break
-
-    # Determine highest existing seed / round per slot so new renders never collide
     max_round_by_slot: Dict[int, int] = {}
     max_seed = 100
     for r in renders:
@@ -1232,27 +1261,12 @@ def queue_deficit_comfy(body: dict = Body(default={})):
         max_round_by_slot[sid] = max(max_round_by_slot.get(sid, 0), int(r["round_number"] or 0))
         max_seed = max(max_seed, int(r["seed"] or 0))
 
-    if dry_run:
-        return {
-            "status": "dry_run",
-            "total_deficit": sum(p["need"] for p in plan),
-            "queued": len(jobs),
-            "plan": plan,
-            "jobs": jobs,
-            "workspace_dir": ws,
-        }
-
-    workflow_mode = str(body.get("workflow_mode") or cfg.get("workflow_mode") or "standard").strip().lower()
-    base_graph = _load_base_prompt_graph(workflow_mode=workflow_mode)
-    if not base_graph:
-        raise HTTPException(status_code=500, detail="No ZITMatrixSequencerNode workflow in ComfyUI history or template.")
-
     ws_path.mkdir(parents=True, exist_ok=True)
     recipe_data = load_dataset_recipes()
+    if recipe_data.get("global_stack"):
+        _sync_global_stack_across_tiers(recipe_data, recipe_data["global_stack"])
     recipe_str = json.dumps(recipe_data) if recipe_data else ""
-    exploration_mode = str(body.get("exploration_mode") or "Auto-Cycle Sets (Modulo Seed)")
 
-    # Prepare base graph defaults: Auto-Cycle Sets + route directly to active workspace_dir
     for _, ninfo in base_graph.items():
         ctype = ninfo.get("class_type", "")
         inputs = ninfo.get("inputs", {})
@@ -1317,6 +1331,134 @@ def queue_deficit_comfy(body: dict = Body(default={})):
         raise HTTPException(status_code=502, detail=f"ComfyUI rejected prompt (HTTP {exc.code}): {err_body}")
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Failed to reach ComfyUI at {COMFY_URL}: {exc}")
+
+    return queued
+
+
+@app.post("/api/save_global_stack")
+def save_global_stack(body: dict = Body(...)):
+    """Save one unified LoRA stack and mirror it identically across T1-T5."""
+    loras = body.get("loras")
+    if not isinstance(loras, list):
+        raise HTTPException(status_code=400, detail="Expected 'loras' list in request body.")
+    recipe_data = load_dataset_recipes()
+    _sync_global_stack_across_tiers(recipe_data, loras)
+    save_dataset_recipes(recipe_data)
+    return {
+        "status": "ok",
+        "global_stack": recipe_data["global_stack"],
+        "recipe": recipe_data,
+        "message": f"Saved Unified Global Stack ({len(recipe_data['global_stack'])} LoRAs) across T1–T5!",
+    }
+
+
+@app.post("/api/queue_parity_test")
+def queue_parity_test(body: dict = Body(default={})):
+    """Queue representative slots across T1-T5, or half of each tier (T1:7, T2:5, T3:7, T4:5, T5:7 = 31)."""
+    cfg = load_config()
+    ws = str(body.get("workspace_dir") or cfg["workspace_dir"]).strip()
+    ws_path = Path(ws)
+    mode = str(body.get("mode") or "").strip().lower()
+    workflow_mode = str(body.get("workflow_mode") or cfg.get("workflow_mode") or "standard").strip().lower()
+
+    if mode == "half_tiers":
+        jobs = [
+            0, 2, 4, 7, 9, 11, 14,
+            15, 17, 19, 21, 24,
+            25, 27, 29, 32, 34, 36, 39,
+            40, 42, 44, 46, 49,
+            50, 52, 54, 57, 59, 61, 64,
+        ]
+    else:
+        per_tier = max(1, min(3, int(body.get("per_tier", 1))))
+        rep_slots_by_tier = {
+            "T1": [0, 2, 5],
+            "T2": [15, 17, 20],
+            "T3": [25, 27, 30],
+            "T4": [40, 42, 45],
+            "T5": [50, 52, 55],
+        }
+        jobs = []
+        for t in ("T1", "T2", "T3", "T4", "T5"):
+            jobs.extend(rep_slots_by_tier[t][:per_tier])
+
+    feed = get_renders(tier="ALL", workspace_dir=ws)
+    queued = _dispatch_slot_jobs_to_comfy(
+        jobs=jobs,
+        renders=feed["renders"],
+        ws_path=ws_path,
+        workflow_mode=workflow_mode,
+        exploration_mode="Bypass Sets (Use Raw Tier Recipe)",
+    )
+    label = "Half-Tier Sweep (T1:7, T2:5, T3:7, T4:5, T5:7)" if mode == "half_tiers" else "cross-tier parity test render(s)"
+    return {
+        "status": "queued",
+        "queued": queued,
+        "jobs": jobs,
+        "workspace_dir": ws,
+        "message": f"Queued {queued} {label} into {ws_path.name}!",
+    }
+
+
+@app.post("/api/queue_deficit_comfy")
+def queue_deficit_comfy(body: dict = Body(default={})):
+    """Compute exact per-slot deficits and queue ONLY needed slots in ComfyUI."""
+    cfg = load_config()
+    ws = str(body.get("workspace_dir") or cfg["workspace_dir"]).strip()
+    ws_path = Path(ws)
+    tier_filter = body.get("tier")
+    explicit_slots = body.get("slot_ids")
+    max_queue = max(1, min(200, int(body.get("max_queue", 60))))
+    dry_run = bool(body.get("dry_run", False))
+
+    feed = get_renders(tier="ALL", workspace_dir=ws)
+    slot_cov = feed["balance"]["slot_coverage"]
+    renders = feed["renders"]
+
+    # Build deficit queue plan: [(slot_id, count_needed), ...]
+    plan: List[Dict[str, Any]] = []
+    for sid in range(65):
+        sc = slot_cov.get(str(sid))
+        if not sc or sc["deficit"] <= 0:
+            continue
+        if tier_filter and tier_filter != "ALL" and sc["tier"] != tier_filter:
+            continue
+        if explicit_slots and sid not in explicit_slots:
+            continue
+        plan.append({"slot_id": sid, "tier": sc["tier"], "need": sc["deficit"], "name": sc["name"]})
+
+    if not plan:
+        return {"status": "complete", "queued": 0, "plan": [], "message": "No underfilled slots match your selection!"}
+
+    # Flatten to individual jobs capped by max_queue
+    jobs: List[int] = []
+    for item in plan:
+        for _ in range(item["need"]):
+            if len(jobs) >= max_queue:
+                break
+            jobs.append(item["slot_id"])
+        if len(jobs) >= max_queue:
+            break
+
+    if dry_run:
+        return {
+            "status": "dry_run",
+            "total_deficit": sum(p["need"] for p in plan),
+            "queued": len(jobs),
+            "plan": plan,
+            "jobs": jobs,
+            "workspace_dir": ws,
+        }
+
+    workflow_mode = str(body.get("workflow_mode") or cfg.get("workflow_mode") or "standard").strip().lower()
+    exploration_mode = str(body.get("exploration_mode") or "Bypass Sets (Use Raw Tier Recipe)")
+    queued = _dispatch_slot_jobs_to_comfy(
+        jobs=jobs,
+        renders=renders,
+        ws_path=ws_path,
+        workflow_mode=workflow_mode,
+        exploration_mode=exploration_mode,
+    )
 
     return {
         "status": "queued",
@@ -1393,30 +1535,29 @@ def synthesize_and_queue(body: dict = Body(default={})):
     renders = feed["renders"]
     tier_balance = feed["balance"]["tier_balance"]
 
-    # Resolve target tier (explicit T1..T5, or largest-deficit tier with renders)
+    # Resolve target tier (ALL = cross-tier unified parity evaluation, or explicit T1..T5)
     if req_tier in TIER_SLOT_BLUEPRINTS:
         active_tier = req_tier
+        tier_items = [r for r in renders if r["tier"] == active_tier and not r["is_skipped"]]
     else:
-        ranked_tiers = sorted(
-            TIER_SLOT_BLUEPRINTS.keys(),
-            key=lambda t: (tier_balance[t]["deficit"] > 0, tier_balance[t]["deficit"]),
-            reverse=True,
-        )
-        active_tier = ranked_tiers[0] if ranked_tiers else "T1"
+        active_tier = "ALL"
+        tier_items = [r for r in renders if not r["is_skipped"]]
 
-    tier_items = [r for r in renders if r["tier"] == active_tier and not r["is_skipped"]]
     recipe_data = load_dataset_recipes()
-    tier_def = recipe_data.setdefault("tiers", {}).setdefault(active_tier, {"sets": {}, "loras": []})
+    if recipe_data.get("global_stack"):
+        _sync_global_stack_across_tiers(recipe_data, recipe_data["global_stack"])
+    seed_tier_key = active_tier if active_tier in TIER_SLOT_BLUEPRINTS else "T1"
+    tier_def = copy.deepcopy(recipe_data.setdefault("tiers", {}).setdefault(seed_tier_key, {"sets": {}, "loras": []}))
 
     if not tier_items:
         q_res = None
         if auto_queue:
             q_res = queue_deficit_comfy({
                 "workspace_dir": ws,
-                "tier": None if req_tier == "AUTO" else active_tier,
+                "tier": None if active_tier == "ALL" else active_tier,
                 "slot_ids": explicit_slots,
                 "max_queue": max_queue,
-                "exploration_mode": "Auto-Cycle Sets (Modulo Seed)",
+                "exploration_mode": "Bypass Sets (Use Raw Tier Recipe)",
                 "workflow_mode": workflow_mode,
             })
         return {
@@ -1439,10 +1580,10 @@ def synthesize_and_queue(body: dict = Body(default={})):
         if auto_queue:
             q_res = queue_deficit_comfy({
                 "workspace_dir": ws,
-                "tier": None if req_tier == "AUTO" else active_tier,
+                "tier": None if active_tier == "ALL" else active_tier,
                 "slot_ids": explicit_slots,
                 "max_queue": max_queue,
-                "exploration_mode": "Auto-Cycle Sets (Modulo Seed)",
+                "exploration_mode": "Bypass Sets (Use Raw Tier Recipe)",
                 "workflow_mode": workflow_mode,
             })
         return {
@@ -1472,7 +1613,7 @@ def synthesize_and_queue(body: dict = Body(default={})):
         combined = " | ".join(parts)
         it["_combined_critique"] = combined
         if combined:
-            card_critiques.append(f"Slot #{it['slot_id']} ({it.get('rpg_tier') or 'Unrated'}): {combined}")
+            card_critiques.append(f"[{it.get('tier', 'T1')} Slot #{it['slot_id']}] ({it.get('rpg_tier') or 'Unrated'}): {combined}")
 
     guidance_sections = [s for s in (guidance_notes, ("DIRECTOR CARD CRITIQUES:\n" + "\n".join(card_critiques)) if card_critiques else "") if s]
     effective_guidance = "\n\n".join(guidance_sections)
@@ -1617,9 +1758,11 @@ def synthesize_and_queue(body: dict = Body(default={})):
 
         win_set = dossier.get("winning_set_recommendation")
         if win_set in sets_dict:
-            tier_def["active_set"] = win_set
-            tier_def["loras"] = copy.deepcopy(sets_dict[win_set].get("loras", []))
+            chosen_loras = sets_dict[win_set].get("loras", [])
+        else:
+            chosen_loras = sets_dict.get("set_a", {}).get("loras", tier_def.get("loras", []))
 
+        _sync_global_stack_across_tiers(recipe_data, chosen_loras)
         save_dataset_recipes(recipe_data)
         DATASET_DOSSIER_PATH.write_text(json.dumps(dossier, indent=2), encoding="utf-8")
 
@@ -1640,10 +1783,10 @@ def synthesize_and_queue(body: dict = Body(default={})):
         if auto_queue:
             queue_res = queue_deficit_comfy({
                 "workspace_dir": ws,
-                "tier": None if req_tier == "AUTO" else active_tier,
+                "tier": None if active_tier == "ALL" else active_tier,
                 "slot_ids": explicit_slots,
                 "max_queue": max_queue,
-                "exploration_mode": "Auto-Cycle Sets (Modulo Seed)",
+                "exploration_mode": "Bypass Sets (Use Raw Tier Recipe)",
                 "workflow_mode": workflow_mode,
             })
 
@@ -1655,7 +1798,7 @@ def synthesize_and_queue(body: dict = Body(default={})):
             "dossier": dossier,
             "purge_result": purge_res,
             "queue_result": queue_res,
-            "message": f"Synthesized {active_tier} Set A/B/C recipes via {vision_model} + {text_model}!" + (f" {queue_res.get('message', '')}" if queue_res else ""),
+            "message": f"Synthesized Unified Global Stack ({active_tier}) via {vision_model} + {text_model} and synced across T1–T5!" + (f" {queue_res.get('message', '')}" if queue_res else ""),
         }
     finally:
         _set_synth_stage("Idle")
@@ -1807,7 +1950,7 @@ def stage_and_caption(body: dict = Body(...)):
                 "started_at": time.time(),
                 "finished_at": 0.0,
                 "returncode": None,
-                "logs": [f"[*] Staged {len(staged_files)} PNGs -> {staging_path}. Launching JoyCaption Alpha Two..."],
+                "logs": [f"[*] Staged {len(staged_files)} PNGs -> {staging_path}. Launching JoyCaption Beta One..."],
                 "process": None,
             }
         )
@@ -1823,7 +1966,7 @@ def stage_and_caption(body: dict = Body(...)):
         "status": "started",
         "staged_count": len(staged_files),
         "staging_dir": str(staging_path),
-        "message": f"Staged {len(staged_files)} PNG(s) and started JoyCaption Alpha Two pass!",
+        "message": f"Staged {len(staged_files)} PNG(s) and started JoyCaption Beta One pass!",
     }
 
 

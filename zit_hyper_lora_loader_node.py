@@ -67,19 +67,43 @@ def _phase_recipe_path(phase: str) -> Path:
     return DATA_DIR / "tier_lora_recipes.json"
 
 
+def _resolve_recipe_path(custom_path: str = "", phase: str = DEFAULT_PHASE) -> Path:
+    """Resolve explicit custom recipe path first, falling back to phase-specific JSON."""
+    if custom_path and str(custom_path).strip():
+        cp = Path(str(custom_path).strip())
+        if cp.is_absolute():
+            return cp
+        rel_repo = Path(__file__).resolve().parent / cp
+        if rel_repo.exists() or ("/" in str(cp) or "\\" in str(cp)):
+            return rel_repo
+        rel_data = DATA_DIR / cp.name
+        if rel_data.exists():
+            return rel_data
+        if folder_paths:
+            rel_comfy = Path(folder_paths.base_path) / cp
+            if rel_comfy.exists():
+                return rel_comfy
+        return rel_data
+    return _phase_recipe_path(phase)
+
+
 if _HAS_PROMPT_SERVER and getattr(PromptServer, "instance", None) is not None:
 
     @PromptServer.instance.routes.get("/vespera/tier_recipes")
     async def api_get_tier_recipes(request):
         ph = _norm_phase(request.query.get("phase", "Phase 1"))
-        disk_data = _load_recipe_json("", ph, "")
-        active = copy.deepcopy(_LIVE_STAGED[ph]) if ph in _LIVE_STAGED else copy.deepcopy(disk_data)
+        custom_path = str(request.query.get("custom_path", "") or "").strip()
+        target_path = _resolve_recipe_path(custom_path, ph)
+        cache_key = str(target_path)
+        disk_data = _load_recipe_json(custom_path, ph, "")
+        active = copy.deepcopy(_LIVE_STAGED[cache_key]) if cache_key in _LIVE_STAGED else copy.deepcopy(disk_data)
         return web.json_response({
             "status": "ok",
             "phase": ph,
+            "recipe_file": target_path.name,
             "recipe": active,
             "saved_recipe": disk_data,
-            "has_unsaved_changes": bool(_UNSAVED.get(ph, False)),
+            "has_unsaved_changes": bool(_UNSAVED.get(cache_key, False)),
             "revision": _STAGED_REVISION,
             "available_loras": _get_available_loras()
         })
@@ -90,13 +114,22 @@ if _HAS_PROMPT_SERVER and getattr(PromptServer, "instance", None) is not None:
         try:
             body = await request.json()
             ph = _norm_phase(body.get("phase", "Phase 1"))
+            custom_path = str(body.get("custom_path", "") or "").strip()
+            target_path = _resolve_recipe_path(custom_path, ph)
+            cache_key = str(target_path)
             recipe_payload = body.get("recipe")
             if not isinstance(recipe_payload, dict) or "tiers" not in recipe_payload:
                 return web.json_response({"status": "error", "message": "Invalid recipe payload structure"}, status=400)
-            _LIVE_STAGED[ph] = copy.deepcopy(recipe_payload)
-            _UNSAVED[ph] = True
+            _LIVE_STAGED[cache_key] = copy.deepcopy(recipe_payload)
+            _UNSAVED[cache_key] = True
             _STAGED_REVISION += 1
-            return web.json_response({"status": "ok", "phase": ph, "has_unsaved_changes": True, "revision": _STAGED_REVISION})
+            return web.json_response({
+                "status": "ok",
+                "phase": ph,
+                "recipe_file": target_path.name,
+                "has_unsaved_changes": True,
+                "revision": _STAGED_REVISION,
+            })
         except Exception as e:
             return web.json_response({"status": "error", "message": str(e)}, status=500)
 
@@ -106,25 +139,27 @@ if _HAS_PROMPT_SERVER and getattr(PromptServer, "instance", None) is not None:
         try:
             body = await request.json()
             ph = _norm_phase(body.get("phase", "Phase 1"))
+            custom_path = str(body.get("custom_path", "") or "").strip()
+            target_path = _resolve_recipe_path(custom_path, ph)
+            cache_key = str(target_path)
             recipe_payload = body.get("recipe")
             if not isinstance(recipe_payload, dict) or "tiers" not in recipe_payload:
-                if ph in _LIVE_STAGED:
-                    recipe_payload = _LIVE_STAGED[ph]
+                if cache_key in _LIVE_STAGED:
+                    recipe_payload = _LIVE_STAGED[cache_key]
                 else:
                     return web.json_response({"status": "error", "message": "No valid recipe payload to save"}, status=400)
 
-            target_path = _phase_recipe_path(ph)
             target_path.parent.mkdir(parents=True, exist_ok=True)
             with open(target_path, "w", encoding="utf-8") as f:
                 json.dump(recipe_payload, f, indent=2, ensure_ascii=False)
 
-            _RECIPE_CACHE[str(target_path)] = {"mtime": os.path.getmtime(target_path), "data": copy.deepcopy(recipe_payload)}
-            _LIVE_STAGED[ph] = copy.deepcopy(recipe_payload)
-            _UNSAVED[ph] = False
+            _RECIPE_CACHE[cache_key] = {"mtime": os.path.getmtime(target_path), "data": copy.deepcopy(recipe_payload)}
+            _LIVE_STAGED[cache_key] = copy.deepcopy(recipe_payload)
+            _UNSAVED[cache_key] = False
             _STAGED_REVISION += 1
             print(f"[ZIT HyperLoader] Saved {ph} recipes to disk: {target_path}")
             return web.json_response({
-                "status": "ok", "phase": ph, "has_unsaved_changes": False,
+                "status": "ok", "phase": ph, "recipe_file": target_path.name, "has_unsaved_changes": False,
                 "revision": _STAGED_REVISION, "recipe": recipe_payload,
                 "message": f"Saved permanently to {target_path.name}"
             })
@@ -140,12 +175,15 @@ if _HAS_PROMPT_SERVER and getattr(PromptServer, "instance", None) is not None:
             except Exception:
                 body = {}
             ph = _norm_phase(body.get("phase", "Phase 1"))
-            _RECIPE_CACHE.pop(str(_phase_recipe_path(ph)), None)
-            disk_data = _load_recipe_json("", ph, "")
-            _LIVE_STAGED.pop(ph, None)
-            _UNSAVED[ph] = False
+            custom_path = str(body.get("custom_path", "") or "").strip()
+            target_path = _resolve_recipe_path(custom_path, ph)
+            cache_key = str(target_path)
+            _RECIPE_CACHE.pop(cache_key, None)
+            disk_data = _load_recipe_json(custom_path, ph, "")
+            _LIVE_STAGED.pop(cache_key, None)
+            _UNSAVED[cache_key] = False
             _STAGED_REVISION += 1
-            return web.json_response({"status": "ok", "phase": ph, "has_unsaved_changes": False,
+            return web.json_response({"status": "ok", "phase": ph, "recipe_file": target_path.name, "has_unsaved_changes": False,
                                       "revision": _STAGED_REVISION, "recipe": disk_data})
         except Exception as e:
             return web.json_response({"status": "error", "message": str(e)}, status=500)
@@ -165,20 +203,8 @@ def _load_recipe_json(custom_path: str = "", phase_config=None, live_json: str =
     elif isinstance(phase_config, str) and phase_config.strip():
         phase = phase_config.strip()
 
-    target_path = None
-    if custom_path and str(custom_path).strip():
-        cp = Path(str(custom_path).strip())
-        if cp.is_absolute() and cp.exists():
-            target_path = cp
-        elif (Path(__file__).resolve().parent / cp).exists():
-            target_path = Path(__file__).resolve().parent / cp
-        elif (DATA_DIR / cp.name).exists():
-            target_path = DATA_DIR / cp.name
-        elif folder_paths and (Path(folder_paths.base_path) / cp).exists():
-            target_path = Path(folder_paths.base_path) / cp
-        else:
-            target_path = _phase_recipe_path(phase)
-    else:
+    target_path = _resolve_recipe_path(custom_path, phase)
+    if not target_path.exists():
         target_path = _phase_recipe_path(phase)
 
     if not target_path.exists():
@@ -346,9 +372,15 @@ class ZITHyperLoRALoaderNode:
     @classmethod
     def IS_CHANGED(cls, custom_recipe_path: str = "", live_recipe_json: str = "", phase_config=None, **kwargs):
         try:
+            import hashlib
+            h = hashlib.md5()
             if live_recipe_json and str(live_recipe_json).strip():
-                import hashlib
-                return hashlib.md5(str(live_recipe_json).encode("utf-8")).hexdigest()
+                h.update(str(live_recipe_json).encode("utf-8"))
+                return h.hexdigest()
+            p = _resolve_recipe_path(custom_recipe_path, phase_config.get("phase") if isinstance(phase_config, dict) else DEFAULT_PHASE)
+            mtime = os.path.getmtime(p) if p.exists() else 0
+            h.update(f"{p}|{mtime}".encode("utf-8"))
+            return h.hexdigest()
         except Exception:
             pass
         return float("nan")
@@ -427,7 +459,9 @@ class ZITHyperLoRALoaderNode:
             else:
                 resolved_tier = "T1"
         else:
-            tag_upper = str(active_tier_tag).upper()
+            payload_tier = str(slot_payload.get("tier", "")).strip() if isinstance(slot_payload, dict) else ""
+            tag_source = payload_tier if payload_tier else str(active_tier_tag)
+            tag_upper = tag_source.upper()
             if "T1" in tag_upper:
                 resolved_tier = "T1"
             elif "T2" in tag_upper:
@@ -441,8 +475,13 @@ class ZITHyperLoRALoaderNode:
             else:
                 resolved_tier = "T1"
 
-        tier_config = recipe_data.get("tiers", {}).get(resolved_tier, {})
-        tier_name = tier_config.get("name", f"Tier {resolved_tier}")
+        separate_tier_stacks = recipe_data.get("separate_tier_stacks", True)
+        unified_source_tier = str(recipe_data.get("unified_source_tier", "T1") or "T1")
+        if separate_tier_stacks:
+            tier_config = recipe_data.get("tiers", {}).get(resolved_tier, {})
+        else:
+            tier_config = recipe_data.get("tiers", {}).get(unified_source_tier, {})
+        tier_name = recipe_data.get("tiers", {}).get(resolved_tier, {}).get("name", f"Tier {resolved_tier}")
 
         # Resolve LoRA Set Archetype for this Tier
         sets_dict = tier_config.get("sets", {})
@@ -473,12 +512,12 @@ class ZITHyperLoRALoaderNode:
 
         active_slots = []
 
-        # 2. Master Identity LoRA (Strictly Disabled in Phase 1 Foundation)
+        # 2. Master Identity LoRA (Blocked ONLY when explicitly attached to a Phase 1 curation run)
         phase_str = _norm_phase(phase_config.get("phase") if isinstance(phase_config, dict) else DEFAULT_PHASE)
-        is_phase_1 = (phase_str == "Phase 1")
+        is_phase_1_curation = (phase_config is not None) and (phase_str == "Phase 1")
 
         master_identity = recipe_data.get("master_identity", {})
-        if not is_phase_1 and master_identity.get("enabled", False) and master_identity_weight > 0.0:
+        if not is_phase_1_curation and master_identity.get("enabled", False) and master_identity_weight > 0.0:
             m_lora = master_identity.get("lora", "")
             if m_lora and m_lora != "None":
                 m_path = folder_paths.get_full_path("loras", m_lora)
@@ -597,6 +636,8 @@ class ZITHyperLoRALoaderNode:
         trigger_tags_out = ", ".join(all_triggers)
         report_md = f"### ⚡ ZIT Hyper LoRA Loader Report\n"
         report_md += f"**Active Tier**: `{tier_name}` [{resolved_tier}]\n"
+        stack_mode_str = "Per-Tier (Separate)" if separate_tier_stacks else f"Unified (All Tiers → {unified_source_tier})"
+        report_md += f"**Stack Mode**: `{stack_mode_str}`\n"
         report_md += f"**Active Set**: `[{chosen_set_id.upper()}: {chosen_set_name}]` (Mode: `{set_exploration_mode}`)\n"
         report_md += f"**Master Identity**: `{master_identity_weight:.2f}` | **Tier Multiplier**: `{tier_stack_multiplier:.2f}`{anti_burn_note}\n\n"
         if applied_lines:

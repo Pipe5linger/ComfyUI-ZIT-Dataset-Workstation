@@ -1152,6 +1152,12 @@
             <button class="btn" style="background:var(--accent-deep); color:#fff; padding:7px 12px; font-size:12px;" id="rerunBtn" onclick="rerunBatch()" data-tip="Discard lingering renders and re-queue a fresh batch in ComfyUI">
                 🔄 Rerun
             </button>
+            <button class="btn" style="background:#065f46; border:1px solid #34d399; color:#ecfdf5; padding:7px 12px; font-size:12px;" id="paritySweepBtn" onclick="queueParitySweep8885(2)" data-tip="Queue 10 renders (2 per tier T1-T5) with the locked Unified Global Stack">
+                🧪 5-Tier Parity Sweep (10)
+            </button>
+            <button class="btn" style="background:#0f766e; border:1px solid #2dd4bf; color:#ecfdf5; padding:7px 12px; font-size:12px;" id="halfTierSweepBtn" onclick="queueParitySweep8885(0, 'half_tiers')" data-tip="Queue half of each tier (T1:7, T2:5, T3:7, T4:5, T5:7 = 31 renders) with the locked Unified Global Stack">
+                🧪 Half-Tier Sweep (31)
+            </button>
             <button class="btn" style="background:var(--card); color:var(--silver); border-color:var(--card-border); padding:7px 12px; font-size:12px;" onclick="clearWorkspace()" data-tip="Wipe un-locked lingering renders from workspace">
                 🗑️ Reset
             </button>
@@ -1306,6 +1312,7 @@
                         </label>
                         <label style="font-size:11.5px; color:var(--silver-dim);">Tier:
                             <select id="targetTierSelect" onchange="loadSynthControls(); checkConvergence();" style="background:#06060a; color:var(--text); border:1px solid var(--card-border); border-radius:3px; padding:2px 4px; font-size:11.5px;">
+                                <option value="ALL" selected>ALL (T1–T5 Unified)</option>
                                 <option value="T1">T1</option>
                                 <option value="T2">T2</option>
                                 <option value="T3">T3</option>
@@ -2542,11 +2549,17 @@
                 loras = targetItem.active_lora_stack;
                 const setLabel = (targetItem.set_name || targetItem.set_id || 'Default').toUpperCase();
                 sourceLabel = `[Selected: ${targetItem.tier} · Slot #${targetItem.slot_id} · ${setLabel}]`;
-            } else if (recipeData && recipeData.tiers) {
-                const t = document.getElementById('targetTierSelect')?.value || 'T1';
-                const tCfg = recipeData.tiers[t] || recipeData.tiers.T1 || {};
-                loras = tCfg.loras || [];
-                sourceLabel = `[Recipe Defaults for ${t}]`;
+            } else if (recipeData && (recipeData.global_stack || recipeData.tiers)) {
+                const t = document.getElementById('targetTierSelect')?.value || 'ALL';
+                if (Array.isArray(recipeData.global_stack) && recipeData.global_stack.length) {
+                    loras = recipeData.global_stack;
+                    sourceLabel = `[Unified Global Stack · Locked T1–T5]`;
+                } else {
+                    const tKey = (t === 'ALL' || !recipeData.tiers?.[t]) ? 'T1' : t;
+                    const tCfg = recipeData.tiers[tKey] || {};
+                    loras = tCfg.loras || [];
+                    sourceLabel = `[Unified Global Stack · ${tKey}]`;
+                }
             }
 
             if (headerInfo) {
@@ -2740,6 +2753,37 @@
                     btn.disabled = false;
                     btn.textContent = 'Transmit to Vespera (Neural Link)';
                 }, 3000);
+            }
+        }
+
+        async function queueParitySweep8885(perTier = 2, mode = null) {
+            const btnId = mode === 'half_tiers' ? 'halfTierSweepBtn' : 'paritySweepBtn';
+            const btn = document.getElementById(btnId);
+            const orig = btn ? btn.textContent : '';
+            if (btn) { btn.disabled = true; btn.textContent = mode === 'half_tiers' ? '⏳ Queuing 31...' : '⏳ Queuing T1–T5...'; }
+            try {
+                const res = await fetch('/api/queue_parity_test', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        per_tier: perTier,
+                        mode: mode,
+                        workflow_mode: document.getElementById('workflowModeSelect')?.value || 'standard'
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Parity sweep queue failed');
+                const pt = document.getElementById('pollText');
+                if (pt) {
+                    pt.textContent = `🧪 ${data.message}`;
+                    pt.style.color = '#34d399';
+                }
+                alert(data.message);
+                await pollHud();
+            } catch (e) {
+                alert(`🚨 Parity Sweep Failed:\n\n${e.message}`);
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = orig || '🧪 5-Tier Parity Sweep (10)'; }
             }
         }
 
@@ -3919,10 +3963,15 @@
             if (el.classList.contains('open')) await loadRecipeDrawer();
         }
 
+        let drawerStack = [];
+
         async function loadRecipeDrawer() {
             recipeTelemetry = await (await fetch('/api/recipe_telemetry')).json();
-            const selTier = document.getElementById('targetTierSelect')?.value || 'T3';
-            drawerTier = ['T1', 'T2', 'T3', 'T4', 'T5'].includes(currentTier) ? currentTier : selTier;
+            const r = recipeTelemetry.recipes || {};
+            const baseLoras = (Array.isArray(r.global_stack) && r.global_stack.length)
+                ? r.global_stack
+                : (r.tiers?.T1?.loras || []);
+            drawerStack = JSON.parse(JSON.stringify(baseLoras));
             renderRecipeDrawer();
         }
 
@@ -3930,64 +3979,63 @@
             if (!recipeTelemetry) return;
             const r = recipeTelemetry.recipes || {};
             const master = r.master_identity_lock || r.master_identity || {};
-            const tierObj = r.tiers?.[drawerTier] || {};
-            const sets = tierObj.sets || { set_a: { label: 'Active', loras: tierObj.loras || [] } };
-            if (!sets[drawerSet]) drawerSet = Object.keys(sets)[0] || 'set_a';
-            const loras = (sets[drawerSet]?.loras) || [];
+            const avail = recipeTelemetry.available_loras || [];
+            const loras = drawerStack || [];
 
-            const tierPills = ['T1', 'T2', 'T3', 'T4', 'T5'].map(t => {
-                const cnt = (r.tiers?.[t]?.sets?.[drawerSet]?.loras || r.tiers?.[t]?.loras || []).length;
-                const activeCls = drawerTier === t ? 'on' : '';
-                return `<button class="chip ${activeCls}" onclick="drawerTier='${t}';renderRecipeDrawer()" data-tip="Inspect ${t} recipe stack">${t} <span style="font-size:10px; opacity:0.8;">(${cnt})</span></button>`;
-            }).join('');
+            let totalModel = 0;
+            loras.forEach(l => {
+                if (l.enabled !== false) totalModel += Math.abs(Number(l.strength_model || 0));
+            });
+            const weightColor = totalModel > 2.0 ? '#fb7185' : (totalModel > 1.75 ? '#fcd34d' : '#6ee7b7');
 
-            const setPills = Object.keys(sets).map(s => {
-                const activeCls = drawerSet === s ? 'on' : '';
-                return `<button class="chip ${activeCls}" onclick="drawerSet='${s}';renderRecipeDrawer()" data-tip="Inspect ${s} candidate stack">${s.toUpperCase()}</button>`;
-            }).join('');
-
-            const masterName = master.lora || master.lora_name || 'PRE_vespera_zit_v1.safetensors';
+            const masterName = master.lora || master.lora_name || 'Disabled (Phase 1 Base Synthesis)';
             const masterInfo = formatLoraDisplay(masterName, master.strength_model);
 
-            const lorasHtml = loras.map(l => {
+            const lorasHtml = loras.map((l, idx) => {
                 const rawName = l.lora || l.name || l.lora_name || '';
                 const mdl = Number(l.strength_model !== undefined ? l.strength_model : 0).toFixed(2);
                 const clip = Number(l.strength_clip !== undefined ? l.strength_clip : (l.strength_model ? l.strength_model * 0.5 : 0)).toFixed(2);
                 const info = formatLoraDisplay(rawName, mdl);
-                const roleDesc = l.role || l.purpose || 'Active stack component';
+                const roleDesc = l.role || l.purpose || 'Unified Global Stack component';
 
                 return `
                     <div class="lora-slot-card">
                         <div class="lora-slot-header">
                             <div style="display:flex; gap:8px; align-items:center; flex:1; min-width:0;">
-                                <input type="checkbox" ${l.enabled !== false ? 'checked' : ''} disabled style="accent-color:var(--purple-vibrant);">
+                                <input type="checkbox" ${l.enabled !== false ? 'checked' : ''} onchange="drawerStack[${idx}].enabled=this.checked; renderRecipeDrawer();" style="accent-color:var(--purple-vibrant);">
                                 <span class="cat-chip cat-${(info.cat || 'realism').toLowerCase().replace(/[^a-z0-9]/g, '')}">${info.cat || 'LoRA'}</span>
                                 <b class="lora-name-label" title="${rawName}">${info.name}</b>
                             </div>
-                            <span class="pill-weight">${mdl}</span>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <span class="pill-weight" id="drawerPillW_${idx}">${mdl}</span>
+                                <button class="chip" style="padding:2px 6px; border-color:rgba(244,63,94,0.5); color:#fecdd3;" onclick="removeDrawerLora(${idx})" title="Remove LoRA from Global Stack">🗑️</button>
+                            </div>
                         </div>
                         <div class="lora-slider-row">
                             <span class="slider-tag">MDL</span>
-                            <input type="range" class="recipe-slider" min="0" max="1.5" step="0.01" value="${mdl}" disabled>
-                            <span class="slider-num">${mdl}</span>
+                            <input type="range" class="recipe-slider" id="drawerMdlRange_${idx}" min="0" max="1.5" step="0.01" value="${mdl}" oninput="updateDrawerLoraWeight(${idx}, 'model', this.value, true)">
+                            <span class="slider-num" id="drawerMdlNum_${idx}">${mdl}</span>
                         </div>
                         <div class="lora-slider-row">
                             <span class="slider-tag">CLIP</span>
-                            <input type="range" class="recipe-slider" min="0" max="1.5" step="0.01" value="${clip}" disabled>
-                            <span class="slider-num">${clip}</span>
+                            <input type="range" class="recipe-slider" id="drawerClipRange_${idx}" min="0" max="1.5" step="0.01" value="${clip}" oninput="updateDrawerLoraWeight(${idx}, 'clip', this.value, false)">
+                            <span class="slider-num" id="drawerClipNum_${idx}">${clip}</span>
                         </div>
                         <div class="lora-role-tag">${roleDesc}</div>
                     </div>
                 `;
             }).join('');
 
+            const addOpts = '<option value="">+ Add LoRA to Global Stack…</option>' +
+                avail.map(n => `<option value="${n}">${n.replace('.safetensors', '')}</option>`).join('');
+
             document.getElementById('recipeDrawerBody').innerHTML = `
                 <div class="master-lock-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <span style="color:#fde68a; font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px;">
-                            👑 MASTER IDENTITY LOCK · PHASE ${r.phase || 1}
+                            🔒 UNIFIED GLOBAL STACK · T1–T5 LOCKED
                         </span>
-                        <span class="badge" style="background:#065f46; color:#a7f3d0; font-size:10px;">✔ Synced</span>
+                        <span class="badge" id="drawerTotalBadge" style="background:#065f46; color:${weightColor}; font-size:10.5px;">Total Model: ${totalModel.toFixed(2)} / 2.00</span>
                     </div>
                     <div style="display:flex; gap:8px; align-items:center;">
                         <input type="checkbox" ${master.enabled !== false ? 'checked' : ''} disabled style="accent-color:#f59e0b;">
@@ -3997,24 +4045,86 @@
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:8px; background:#0f0f18; padding:10px 12px; border-radius:8px; border:1px solid #1f1f2e;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:11px; font-weight:700; color:var(--silver-dim); text-transform:uppercase; letter-spacing:0.5px;">Select Tier:</span>
-                        <div style="display:flex; gap:5px;">${tierPills}</div>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:11px; font-weight:700; color:var(--silver-dim); text-transform:uppercase; letter-spacing:0.5px;">Candidate Set:</span>
-                        <div style="display:flex; gap:5px; align-items:center;">
-                            ${setPills}
-                            <span style="font-size:11px; color:var(--silver-dim); margin-left:6px;">(${loras.length} active)</span>
-                        </div>
-                    </div>
+                <div style="display:flex; gap:8px; align-items:center; background:#0f0f18; padding:10px 12px; border-radius:8px; border:1px solid #1f1f2e;">
+                    <select id="drawerAddLoraSel" onchange="addDrawerLora()" style="flex:1; background:#07070c; color:#fff; border:1px solid var(--card-border); border-radius:6px; padding:6px 8px; font-size:12px;">
+                        ${addOpts}
+                    </select>
+                    <span style="font-size:11px; color:var(--silver-dim);">${loras.length} active (max 4)</span>
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
-                    ${lorasHtml || '<div style="color:var(--silver-dim); font-size:12px; text-align:center; padding:20px;">No LoRAs in this set.</div>'}
+                    ${lorasHtml || '<div style="color:var(--silver-dim); font-size:12px; text-align:center; padding:20px;">No LoRAs in Global Stack. Add one above!</div>'}
                 </div>
             `;
+        }
+
+        function updateDrawerLoraWeight(idx, field, val, syncClip) {
+            if (!drawerStack[idx]) return;
+            const num = Math.max(0, Math.min(2.0, parseFloat(val) || 0));
+            if (field === 'model') {
+                drawerStack[idx].strength_model = Number(num.toFixed(2));
+                if (syncClip) drawerStack[idx].strength_clip = Number((num * 0.5).toFixed(2));
+            } else {
+                drawerStack[idx].strength_clip = Number(num.toFixed(2));
+            }
+            const mdl = Number(drawerStack[idx].strength_model || 0).toFixed(2);
+            const clip = Number(drawerStack[idx].strength_clip || 0).toFixed(2);
+            const pillW = document.getElementById(`drawerPillW_${idx}`);
+            const mdlNum = document.getElementById(`drawerMdlNum_${idx}`);
+            const clipRange = document.getElementById(`drawerClipRange_${idx}`);
+            const clipNum = document.getElementById(`drawerClipNum_${idx}`);
+            if (pillW) pillW.textContent = mdl;
+            if (mdlNum) mdlNum.textContent = mdl;
+            if (clipRange && field === 'model' && syncClip) clipRange.value = clip;
+            if (clipNum) clipNum.textContent = clip;
+
+            let totalModel = 0;
+            drawerStack.forEach(l => {
+                if (l.enabled !== false) totalModel += Math.abs(Number(l.strength_model || 0));
+            });
+            const totalBadge = document.getElementById('drawerTotalBadge');
+            if (totalBadge) {
+                totalBadge.textContent = `Total Model: ${totalModel.toFixed(2)} / 2.00`;
+                totalBadge.style.color = totalModel > 2.0 ? '#fb7185' : (totalModel > 1.75 ? '#fcd34d' : '#6ee7b7');
+            }
+        }
+
+        function addDrawerLora() {
+            const sel = document.getElementById('drawerAddLoraSel');
+            if (!sel || !sel.value) return;
+            const fname = sel.value;
+            if (!drawerStack.some(x => x.lora === fname)) {
+                drawerStack.push({
+                    lora: fname,
+                    strength_model: 0.25,
+                    strength_clip: 0.12,
+                    enabled: true,
+                    role: 'added in Recipe Drawer'
+                });
+            }
+            renderRecipeDrawer();
+        }
+
+        function removeDrawerLora(idx) {
+            drawerStack.splice(idx, 1);
+            renderRecipeDrawer();
+        }
+
+        async function saveGlobalStackDrawer() {
+            try {
+                const res = await fetch('/api/save_global_stack', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ loras: drawerStack })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Save failed');
+                await loadRecipeDrawer();
+                await loadSynthControls();
+                alert(`✅ ${data.message}`);
+            } catch (e) {
+                alert(`🚨 Failed saving Global Stack: ${e.message}`);
+            }
         }
 
         async function syncT2MasterCore() {
@@ -4023,10 +4133,10 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'Sync failed');
                 alert(`🧬 ${data.message}\nComfyUI: ${data.comfy_broadcast}`);
-                await loadRecipeTelemetry();
-                loadSynthControls();
+                await loadRecipeDrawer();
+                await loadSynthControls();
             } catch (e) {
-                alert(`T2 Master Core sync failed: ${e.message}`);
+                alert(`Global Stack sync failed: ${e.message}`);
             }
         }
 
@@ -4252,16 +4362,15 @@
     <div id="recipeDrawer" class="drawer">
         <div class="drawer-header">
             <div>
-                <b style="color:#fff;font-size:14px;">🧬 Hyper-LoRA Telemetry Inspector</b>
-                <div style="font-size:11px;color:var(--text-muted);">Semi-functional mirror of ZIT Hyper-LoRA Loader · Read-only sliders · Save Recipe Only</div>
+                <b style="color:#fff;font-size:14px;">🔒 Unified Global Stack Editor (T1–T5)</b>
+                <div style="font-size:11px;color:var(--text-muted);">Live MDL/CLIP sliders · Syncs identically across T1–T5, Port 8886 &amp; ComfyUI</div>
             </div>
             <button class="btn" onclick="toggleRecipeDrawer()" data-tip="Close Hyper-LoRA drawer">✕</button>
         </div>
         <div id="recipeDrawerBody" class="drawer-body"></div>
         <div class="drawer-footer">
             <button class="btn" style="flex:1;" onclick="saveRecipe('download')" data-tip="Download a timestamped JSON snapshot of the current recipe to your browser">📥 Export Snapshot</button>
-            <button class="btn" style="flex:1; background:rgba(56,189,248,0.12); border-color:#0284c7; color:#7dd3fc;" onclick="syncT2MasterCore()" data-tip="Forward-sync T2 facial/dermal core to T3-T5 without stack bloat">🧬 Sync T2 Core → T3–T5</button>
-            <button class="btn btn-purple" style="flex:2;" onclick="saveRecipe('sync')" data-tip="Persist the current recipe JSON to disk & write a backup snapshot in data/recipe_snapshots/">💾 Save Recipe JSON</button>
+            <button class="btn btn-purple" style="flex:2;" onclick="saveGlobalStackDrawer()" data-tip="Save Unified Global Stack identically across T1–T5, Port 8886, and reload ComfyUI live">💾 Save &amp; Lock Global Stack (T1–T5)</button>
         </div>
     </div>
 

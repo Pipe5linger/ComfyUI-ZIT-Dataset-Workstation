@@ -357,6 +357,50 @@ function injectStyles() {
             border-color: #f87171;
             color: #ffffff;
         }
+        .vesp-stack-mode-bar {
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 7px;
+            padding: 5px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 10.5px;
+        }
+        .vesp-stack-mode-bar.unified {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(30, 27, 75, 0.65));
+            border-color: rgba(52, 211, 153, 0.5);
+        }
+        .vesp-stack-mode-btn {
+            background: rgba(147, 51, 234, 0.32);
+            border: 1px solid rgba(192, 132, 252, 0.5);
+            color: #f3e8ff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .vesp-stack-mode-btn:hover {
+            background: rgba(147, 51, 234, 0.58);
+            color: #ffffff;
+        }
+        .vesp-stack-mode-btn.unified {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: rgba(52, 211, 153, 0.6);
+            color: #a7f3d0;
+        }
+        .vesp-stack-mode-btn.unified:hover {
+            background: rgba(16, 185, 129, 0.45);
+            color: #ffffff;
+        }
+        .vesp-tab-btn.unified-dim {
+            opacity: 0.45;
+            pointer-events: none;
+        }
         .vesp-empty-msg {
             text-align: center;
             padding: 18px 8px;
@@ -449,6 +493,9 @@ function buildRouterUI(node) {
                 rw.inputEl.style.height = "0px";
             }
         }
+        if (typeof node.__vespera_refresh_recipe === "function") {
+            node.__vespera_refresh_recipe();
+        }
         return;
     }
     node.__vespera_ui_mounted = true;
@@ -463,6 +510,8 @@ function buildRouterUI(node) {
         splitState: {}, // key: `${tier}_${idx}` -> boolean
         stageTimer: null,
         phase: "Phase 1",
+        customPath: "",
+        recipeFileLabel: "",
     };
 
     const root = document.createElement("div");
@@ -526,7 +575,11 @@ function buildRouterUI(node) {
     masterBar.appendChild(masterSplitContainer);
     root.appendChild(masterBar);
 
-    // 2. Tier Tabs Bar
+    // 2. Separate Tier Stacks ON/OFF Toggle Bar + Tier Tabs Bar
+    const stackModeBar = document.createElement("div");
+    stackModeBar.className = "vesp-stack-mode-bar";
+    root.appendChild(stackModeBar);
+
     const tabsBar = document.createElement("div");
     tabsBar.className = "vesp-tabs";
     root.appendChild(tabsBar);
@@ -586,6 +639,16 @@ function buildRouterUI(node) {
         return "Phase 1";
     }
 
+    function getCustomRecipePath() {
+        const w = node.widgets?.find((w) => w.name === "custom_recipe_path");
+        return w && w.value ? String(w.value).trim() : "";
+    }
+
+    function hasPhaseConfigLink() {
+        const idx = node.inputs?.findIndex((i) => i.name === "phase_config");
+        return idx >= 0 && node.inputs[idx].link != null;
+    }
+
     function getRecipeJsonWidget() {
         const w = node.widgets?.find((w) => w.name === "live_recipe_json");
         if (w) {
@@ -639,7 +702,7 @@ function buildRouterUI(node) {
                 await fetch("/vespera/tier_recipes/stage", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ recipe: state.recipe, phase: state.phase }),
+                    body: JSON.stringify({ recipe: state.recipe, phase: state.phase, custom_path: state.customPath }),
                 });
             } catch (err) {
                 console.error("[Vespera Router UI] Failed staging recipe:", err);
@@ -699,21 +762,78 @@ function buildRouterUI(node) {
         lockBar.appendChild(actionBtn);
     }
 
+    function isSeparateTierStacks() {
+        return state.recipe?.separate_tier_stacks !== false;
+    }
+
+    function getEffectiveEditTier() {
+        if (isSeparateTierStacks()) return state.activeTab;
+        return state.recipe?.unified_source_tier || "T1";
+    }
+
+    function renderStackModeBar() {
+        stackModeBar.innerHTML = "";
+        const separate = isSeparateTierStacks();
+        const unifiedSrc = state.recipe?.unified_source_tier || "T1";
+        stackModeBar.className = `vesp-stack-mode-bar ${separate ? "" : "unified"}`;
+
+        const label = document.createElement("div");
+        label.className = "vesp-lock-indicator";
+        if (separate) {
+            label.innerHTML = `<span>🔀 Tier Stacks: <b style="color:#d8b4fe;">ON</b> (Separate T1–T5)</span>`;
+        } else {
+            label.innerHTML = `<span>🔗 Tier Stacks: <b style="color:#6ee7b7;">OFF</b> (1 Unified Stack → All Tiers)</span>`;
+        }
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = `vesp-stack-mode-btn ${separate ? "" : "unified"}`;
+        toggleBtn.textContent = separate ? "🔗 Separate Stacks: ON → Switch OFF" : "🔀 Separate Stacks: OFF → Switch ON";
+        toggleBtn.title = separate
+            ? "Switch OFF separate per-tier stacks so one single LoRA stack applies across all tiers (T1–T5)"
+            : "Switch ON separate per-tier stacks so T1–T5 each use their own independent LoRA list";
+        toggleBtn.addEventListener("click", () => {
+            if (!state.recipe) return;
+            if (separate) {
+                const tiers = state.recipe.tiers || {};
+                const curHasSlots = (tiers[state.activeTab]?.loras || []).length > 0;
+                const firstPopulated = Object.keys(TIER_META).find((k) => (tiers[k]?.loras || []).length > 0) || "T1";
+                state.recipe.unified_source_tier = curHasSlots ? state.activeTab : firstPopulated;
+                state.recipe.separate_tier_stacks = false;
+                state.activeTab = state.recipe.unified_source_tier;
+            } else {
+                state.recipe.separate_tier_stacks = true;
+            }
+            renderAll();
+            scheduleStageUpdate();
+        });
+
+        stackModeBar.appendChild(label);
+        stackModeBar.appendChild(toggleBtn);
+    }
+
     function renderTabs() {
         tabsBar.innerHTML = "";
         const tiers = state.recipe?.tiers || {};
+        const separate = isSeparateTierStacks();
+        const unifiedSrc = state.recipe?.unified_source_tier || "T1";
+
         for (const [tKey, meta] of Object.entries(TIER_META)) {
             const btn = document.createElement("button");
-            btn.className = `vesp-tab-btn ${state.activeTab === tKey ? "active" : ""}`;
-            const loras = tiers[tKey]?.loras || [];
+            const isUnifiedSource = !separate && tKey === unifiedSrc;
+            const isActive = separate ? state.activeTab === tKey : isUnifiedSource;
+            btn.className = `vesp-tab-btn ${isActive ? "active" : ""} ${!separate && !isUnifiedSource ? "unified-dim" : ""}`;
+
+            const displayTier = separate ? tKey : unifiedSrc;
+            const loras = tiers[displayTier]?.loras || [];
             const enabledCount = loras.filter((l) => l.enabled !== false).length;
 
             btn.innerHTML = `
-                <span>${meta.icon} ${tKey}</span>
+                <span>${separate ? meta.icon : "🔗"} ${tKey}</span>
                 <span class="vesp-tab-count">${enabledCount}/${loras.length}</span>
             `;
-            btn.title = meta.title;
+            btn.title = separate ? meta.title : `Unified Mode: ${tKey} uses ${unifiedSrc}'s stack`;
             btn.addEventListener("click", () => {
+                if (!separate) return;
                 state.activeTab = tKey;
                 renderAll();
             });
@@ -837,14 +957,14 @@ function buildRouterUI(node) {
 
     function renderActiveTierSlots() {
         slotsList.innerHTML = "";
-        const tKey = state.activeTab;
+        const separate = isSeparateTierStacks();
+        const tKey = getEffectiveEditTier();
         const meta = TIER_META[tKey];
         const tierObj = state.recipe?.tiers?.[tKey];
 
-        tierHeader.innerHTML = `
-            <span style="font-weight:600; color:#d8b4fe;">${meta.icon} ${meta.short}</span>
-            <span>${(tierObj?.loras || []).length} LoRA slot(s)</span>
-        `;
+        tierHeader.innerHTML = separate
+            ? `<span style="font-weight:600; color:#d8b4fe;">${meta.icon} ${meta.short}</span><span>${(tierObj?.loras || []).length} LoRA slot(s)</span>`
+            : `<span style="font-weight:600; color:#6ee7b7;">🔗 Unified Stack (All Tiers T1–T5 · Source: ${tKey})</span><span>${(tierObj?.loras || []).length} LoRA slot(s)</span>`;
 
         if (!tierObj || !Array.isArray(tierObj.loras) || tierObj.loras.length === 0) {
             const empty = document.createElement("div");
@@ -1026,6 +1146,7 @@ function buildRouterUI(node) {
     function renderAll() {
         if (!state.recipe) return;
         renderMasterBar();
+        renderStackModeBar();
         renderTabs();
         renderTierLockBar();
         renderActiveTierSlots();
@@ -1036,7 +1157,7 @@ function buildRouterUI(node) {
 
     addSlotBtn.addEventListener("click", () => {
         if (!state.recipe) return;
-        const tKey = state.activeTab;
+        const tKey = getEffectiveEditTier();
         state.recipe.tiers = state.recipe.tiers || {};
         state.recipe.tiers[tKey] = state.recipe.tiers[tKey] || {
             name: TIER_META[tKey].title,
@@ -1061,7 +1182,11 @@ function buildRouterUI(node) {
 
     revertBtn.addEventListener("click", async () => {
         try {
-            const res = await fetch("/vespera/tier_recipes/revert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phase: state.phase }) });
+            const res = await fetch("/vespera/tier_recipes/revert", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ phase: state.phase, custom_path: state.customPath }),
+            });
             const data = await res.json();
             if (data.status === "ok") {
                 state.recipe = data.recipe;
@@ -1080,16 +1205,17 @@ function buildRouterUI(node) {
             const res = await fetch("/vespera/tier_recipes/save", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ recipe: state.recipe, phase: state.phase }),
+                body: JSON.stringify({ recipe: state.recipe, phase: state.phase, custom_path: state.customPath }),
             });
             const data = await res.json();
             if (data.status === "ok") {
                 state.recipe = data.recipe;
                 state.hasUnsavedChanges = false;
+                if (data.recipe_file) state.recipeFileLabel = data.recipe_file;
                 syncToNodeWidget();
                 updateStatusUI();
                 saveBtn.classList.add("saved-flash");
-                saveBtn.textContent = "✅ Saved to tier_lora_recipes.json!";
+                saveBtn.textContent = `✅ Saved to ${data.recipe_file || "recipe JSON"}!`;
                 setTimeout(() => {
                     saveBtn.classList.remove("saved-flash");
                     updateStatusUI();
@@ -1103,13 +1229,18 @@ function buildRouterUI(node) {
     // --- Initial Fetch from Server ---
     async function loadInitialData() {
         try {
-            const res = await fetch(`/vespera/tier_recipes?phase=${encodeURIComponent(state.phase)}`);
+            const q = `phase=${encodeURIComponent(state.phase)}&custom_path=${encodeURIComponent(state.customPath || "")}`;
+            const res = await fetch(`/vespera/tier_recipes?${q}`);
             if (res.ok) {
                 const data = await res.json();
                 if (data.status === "ok") {
                     state.recipe = data.recipe;
                     state.availableLoras = data.available_loras || [];
                     state.hasUnsavedChanges = Boolean(data.has_unsaved_changes);
+                    state.recipeFileLabel = data.recipe_file || "";
+                    if (state.recipe?.separate_tier_stacks === false && state.recipe?.unified_source_tier) {
+                        state.activeTab = state.recipe.unified_source_tier;
+                    }
                     syncToNodeWidget();
                     renderAll();
                     return;
@@ -1137,17 +1268,30 @@ function buildRouterUI(node) {
     }
 
     function applyPhaseBadge() {
-        masterTitle.innerHTML = `<span>👑 Master Identity Lock</span><span style="margin-left:6px;color:#fcd34d;">· ${state.phase}</span>`;
+        let badgeLabel = state.phase;
+        if (state.customPath) {
+            const base = state.customPath.split(/[\\/]/).pop() || state.customPath;
+            badgeLabel = base.replace(/\.json$/i, "");
+        } else if (!hasPhaseConfigLink()) {
+            badgeLabel = "Standalone Inference";
+        }
+        masterTitle.innerHTML = `<span>👑 Master Identity Lock</span><span style="margin-left:6px;color:#fcd34d;">· ${badgeLabel}</span>`;
     }
-    applyPhaseBadge();
-    setInterval(() => {
+
+    function checkAndReloadRecipe() {
         const ph = getPhase();
-        if (ph !== state.phase) {
+        const cp = getCustomRecipePath();
+        if (ph !== state.phase || cp !== state.customPath) {
             state.phase = ph;
+            state.customPath = cp;
             applyPhaseBadge();
             loadInitialData();
         }
-    }, 700);
+    }
+    node.__vespera_refresh_recipe = checkAndReloadRecipe;
+
+    applyPhaseBadge();
+    setInterval(checkAndReloadRecipe, 700);
 
     const domWidget = node.addDOMWidget("vespera_tier_router_ui", "div", root, {
         serialize: false,
@@ -1161,6 +1305,7 @@ function buildRouterUI(node) {
     }
 
     state.phase = getPhase();
+    state.customPath = getCustomRecipePath();
     applyPhaseBadge();
     loadInitialData();
 }

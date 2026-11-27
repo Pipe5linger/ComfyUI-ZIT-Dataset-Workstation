@@ -127,6 +127,11 @@ class ZITPromptCaptionCompilerNode:
                 # Full uninhibited anatomical precision.
                 bio_core = character_profile.get("full_biometric_str", "")
 
+            scene_clean = re.sub(r"^\s*situated\s+", "", (slot_payload.get("scene", "") or "").strip(), flags=re.IGNORECASE)
+            scene_part = f"in {scene_clean}" if scene_clean else ""
+            lighting_clean = (slot_payload.get("lighting", "") or "").strip()
+            lighting_part = f"under {lighting_clean}" if lighting_clean else ""
+
             pos_parts = [
                 f"{bio_core}",
                 f"{slot_payload.get('framing', '')} framing",
@@ -136,13 +141,18 @@ class ZITPromptCaptionCompilerNode:
                 cosmetic_prompt_chunk,
                 slot_payload.get("wardrobe", ""),
                 slot_payload.get("footwear", ""),
-                f"in {slot_payload.get('scene', '')}",
-                f"under {slot_payload.get('lighting', '')}",
+                scene_part,
+                lighting_part,
                 slot_payload.get("optics", ""),
                 custom_prompt_suffix
             ]
         else:
             # Phase 2 or Phase 3: LoRA is active, rely on trigger word to prevent prompt overload
+            scene_clean = re.sub(r"^\s*situated\s+", "", (slot_payload.get("scene", "") or "").strip(), flags=re.IGNORECASE)
+            scene_part = f"in {scene_clean}" if scene_clean else ""
+            lighting_clean = (slot_payload.get("lighting", "") or "").strip()
+            lighting_part = f"under {lighting_clean}" if lighting_clean else ""
+
             pos_parts = [
                 f"photograph of {trigger}",
                 f"{slot_payload.get('framing', '')} shot",
@@ -152,8 +162,8 @@ class ZITPromptCaptionCompilerNode:
                 cosmetic_prompt_chunk,
                 slot_payload.get("wardrobe", ""),
                 slot_payload.get("footwear", ""),
-                f"in {slot_payload.get('scene', '')}",
-                f"under {slot_payload.get('lighting', '')}",
+                scene_part,
+                lighting_part,
                 slot_payload.get("optics", ""),
                 custom_prompt_suffix
             ]
@@ -162,8 +172,8 @@ class ZITPromptCaptionCompilerNode:
 
         # 3. Build Negative Prompt
         neg_anchor = character_profile.get("negative_prompt_anchor", "")
-        # In Tier 3 & Tier 4 (clothed tiers), enforce active anti-malfunction guards to prevent lewd bias
-        if tier in ["T3", "T4"]:
+        # In Tier 3 & Tier 4 (clothed dataset curation tiers), enforce anti-malfunction guards unless skipped (Cosplay Studio)
+        if tier in ["T3", "T4"] and not slot_payload.get("skip_wardrobe_guard", False):
             wardrobe_guard = (
                 "wardrobe malfunction, exposed breasts, topless, falling clothes, slipping straps, unbuttoned shirt showing breasts, exposed nipples, nude, naked, "
                 "horse face, long face, narrow elongated jaw, gaunt hollow cheeks, long chin, pointed chin, severe angular jaw, stretched face, "
@@ -219,7 +229,11 @@ class ZITPromptCaptionCompilerNode:
                 sub = raw_sub.strip("/\\").replace("\\", "/")
         slot_in_tier = slot_payload.get("slot_in_tier", slot_id + 1)
         round_num = slot_payload.get("round_number", 1)
-        name_tag = f"{tier}_S{slot_in_tier:02d}_R{round_num:02d}"
+        if slot_payload.get("universe"):
+            pose_slug = re.sub(r"[^A-Za-z0-9_-]+", "_", str(slot_payload.get("pose_name", f"Cosplay_{slot_in_tier:02d}"))).strip("_")
+            name_tag = f"{pose_slug}_R{round_num:02d}"
+        else:
+            name_tag = f"{tier}_S{slot_in_tier:02d}_R{round_num:02d}"
         filename_prefix = f"{sub}/{name_tag}" if sub else name_tag
 
         telemetry = (

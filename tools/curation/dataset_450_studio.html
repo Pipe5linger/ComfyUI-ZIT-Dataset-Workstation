@@ -247,6 +247,38 @@
             align-items: center;
             flex-wrap: wrap;
         }
+        .global-stack-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+            background: #0a0a12;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .stack-row {
+            display: grid;
+            grid-template-columns: auto 1.4fr 1fr auto 74px auto;
+            gap: 8px;
+            align-items: center;
+            background: #11111d;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 11.5px;
+        }
+        @media (max-width: 900px) { .stack-row { grid-template-columns: 1fr; } }
+        .stack-num-input {
+            width: 62px;
+            background: #090910;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            border-radius: 4px;
+            padding: 3px 6px;
+            font-size: 11.5px;
+            text-align: right;
+        }
 
         /* Tabs & Filter/Sort Bars */
         .tabs-bar {
@@ -556,7 +588,7 @@
 <header>
     <div>
         <h1>👑 Vespera 450-Dataset Balance &amp; Sweep Studio</h1>
-        <div class="subhead">65-Slot Character LoRA Ratio Gate · Multi-Round Sweep Curation · Targeted ComfyUI Deficit Dispatcher · JoyCaption Alpha Two Staging</div>
+        <div class="subhead">65-Slot Character LoRA Ratio Gate · Multi-Round Sweep Curation · Targeted ComfyUI Deficit Dispatcher · JoyCaption Beta One Staging</div>
     </div>
     <div class="hud">
         <span class="hud-chip" id="overallBadge" style="font-weight:800;">📊 Accepted: 0 / 450</span>
@@ -634,13 +666,16 @@
                 </label>
                 <button class="btn btn-blue" id="btnQueueDeficit" onclick="queueDeficitComfy(false)">🚀 Queue Deficit Slots in ComfyUI</button>
                 <button class="btn btn-ghost" onclick="queueDeficitComfy(true)">👁️ Preview Plan</button>
+                <button class="btn btn-green" onclick="queueParityTest(1)" title="Queue 1 representative slot from each tier T1-T5 with the locked Global Stack">🧪 5-Tier Parity Test (1/Tier)</button>
+                <button class="btn btn-ghost" onclick="queueParityTest(2)" title="Queue 2 representative slots from each tier T1-T5 with the locked Global Stack">🧪 10-Render Test (2/Tier)</button>
+                <button class="btn btn-green" style="background:#0f766e; border-color:#2dd4bf;" onclick="queueParityTest(0, 'half_tiers')" title="Queue half of each tier (T1:7, T2:5, T3:7, T4:5, T5:7 = 31 renders) with the locked Global Stack">🧪 Half-Tier Sweep (31)</button>
             </div>
-            <div id="queuePlanStatus" style="font-size:11px; color:var(--silver-dim);">Queues ONLY missing renders per slot using Locked Active Set recipes into the active workspace folder.</div>
+            <div id="queuePlanStatus" style="font-size:11px; color:var(--silver-dim);">Queues renders using the Unified Global Stack identically across T1–T5 into the active workspace folder.</div>
         </div>
 
         <div class="pipeline-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <b style="font-size:12.5px; color:#d8b4fe;">📝 Staging &amp; JoyCaption Alpha Two</b>
+                <b style="font-size:12.5px; color:#d8b4fe;">📝 Staging &amp; JoyCaption Beta One</b>
                 <div style="display:flex; gap:10px; font-size:11px; color:var(--silver-dim);">
                     <label style="cursor:pointer;"><input type="checkbox" id="chkOverwriteCaptions"> Overwrite .txt</label>
                     <label style="cursor:pointer;"><input type="checkbox" id="chkForceUnbalanced"> Allow Unbalanced Override</label>
@@ -662,19 +697,20 @@
         </div>
     </div>
 
-    <!-- Vision + Reasoning AI Recipe Synthesis Deck -->
+    <!-- Unified Global LoRA Stack & Cross-Tier AI Evolution Deck -->
     <div class="synth-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <b style="font-size:12.5px; color:#d8b4fe;">🧠 Vision + Reasoning AI Recipe Evolution (Set A / B / C)</b>
+                <b style="font-size:12.5px; color:#d8b4fe;">🔒 Unified Global LoRA Stack &amp; Cross-Tier AI Evolution (T1–T5 Locked)</b>
+                <span id="globalStackTotalBadge" class="badge" style="color:#6ee7b7;">Total Model Weight: 0.00 / 2.00</span>
                 <span id="synthStageBadge" class="badge" style="color:var(--silver-dim);">Idle</span>
             </div>
             <button class="chip" id="btnToggleSynthBody" onclick="toggleSynthDeck()">▾ Collapse</button>
         </div>
         <div id="synthDeckBody">
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-                <select id="synthTierSelect" onchange="renderDeckLoraPills()" title="Target tier to evolve">
-                    <option value="AUTO" selected>Target: Auto (Largest Deficit)</option>
+                <select id="synthTierSelect" onchange="renderDeckLoraPills()" title="Evaluation scope">
+                    <option value="ALL" selected>🌐 All Tiers Unified (Cross-Tier Parity)</option>
                     <option value="T1">T1 Identity</option>
                     <option value="T2">T2 Anatomy</option>
                     <option value="T3">T3 Wardrobe</option>
@@ -690,16 +726,18 @@
                     <option value="balanced" selected>Balanced (Weights + Targeted Swaps)</option>
                     <option value="wild">Wild (Fresh Exploratory Stacks)</option>
                 </select>
-                <select id="injectLoraSelect" onchange="addInjectLora()" style="max-width:220px;">
-                    <option value="">+ Inject LoRA into Sets…</option>
+                <select id="injectLoraSelect" onchange="addInjectLora()" style="max-width:230px;">
+                    <option value="">+ Add LoRA to Global Stack…</option>
                 </select>
+                <button class="btn btn-green" id="btnSaveGlobalStack" onclick="saveGlobalStack()">💾 Save &amp; Lock Global Stack (T1–T5)</button>
                 <label style="font-size:11px; color:var(--silver-dim); cursor:pointer;"><input type="checkbox" id="chkSynthPurge" checked> Purge B/C/F / Skipped</label>
                 <label style="font-size:11px; color:var(--silver-dim); cursor:pointer;"><input type="checkbox" id="chkSynthAutoQueue" checked> Auto-Queue Deficit</label>
-                <button class="btn" id="btnSynthesize" onclick="synthesizeAndQueue()">🧠 Synthesize Recipes &amp; Queue Deficit</button>
+                <button class="btn" id="btnSynthesize" onclick="synthesizeAndQueue()">🧠 Synthesize Global Stack &amp; Queue</button>
             </div>
-            <div id="injectLoraList" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;"></div>
-            <div id="deckLoraPills" style="margin-bottom:8px;"></div>
-            <textarea id="synthGuidanceInput" rows="2" style="width:100%; background:#0b0b12; border:1px solid var(--card-border); color:#f3e8ff; border-radius:6px; padding:7px 10px; font-size:12px; outline:none;" placeholder="Optional global guidance for Vision AI + Reasoning LLM (your per-card positive/negative quick-tags and notes are automatically included)..."></textarea>
+            <div id="injectLoraList" style="display:none;"></div>
+            <div id="globalStackEditor" class="global-stack-editor"></div>
+            <div id="deckLoraPills" style="display:none;"></div>
+            <textarea id="synthGuidanceInput" rows="2" style="width:100%; background:#0b0b12; border:1px solid var(--card-border); color:#f3e8ff; border-radius:6px; padding:7px 10px; font-size:12px; outline:none;" placeholder="Optional global guidance for Vision AI + Reasoning LLM (e.g., 'reduce nose width drift in T2, keep olive skin tone steady across T1-T4')..."></textarea>
             <div id="synthDossierBanner" style="margin-top:6px; font-size:11px; color:var(--silver-dim);"></div>
         </div>
     </div>
@@ -856,6 +894,7 @@ let lbSplitMode = false;
 let lastFingerprint = '';
 let setFilter = 'all';
 let recipeData = null;
+let globalStack = [];
 let loraPins = {};
 let injectLoras = [];
 
@@ -1397,6 +1436,24 @@ async function queueDeficitComfy(dryRun) {
     }
 }
 
+async function queueParityTest(perTier, mode = null) {
+    const res = await fetch('/api/queue_parity_test', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            workspace_dir: appConfig.workspace_dir,
+            per_tier: perTier || 1,
+            mode: mode,
+            workflow_mode: document.getElementById('workflowModeSelect').value
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || 'Parity test queue failed');
+    const statusEl = document.getElementById('queuePlanStatus');
+    if (statusEl) statusEl.textContent = data.message;
+    alert(data.message);
+}
+
 async function stageAndCaption() {
     const stagingDir = document.getElementById('stagingDirInput').value.trim();
     if (!stagingDir) return alert('Please specify a Target Staging Folder path in the path window first.');
@@ -1573,16 +1630,20 @@ async function loadRecipeTelemetry() {
         if (!res.ok) return;
         const data = await res.json();
         recipeData = data.recipe || null;
+        const seedStack = (recipeData && Array.isArray(recipeData.global_stack) && recipeData.global_stack.length)
+            ? recipeData.global_stack
+            : ((recipeData && recipeData.tiers && recipeData.tiers.T1 && recipeData.tiers.T1.loras) || []);
+        globalStack = JSON.parse(JSON.stringify(seedStack));
         const avail = data.available_loras || [];
         const sel = document.getElementById('injectLoraSelect');
         if (sel && sel.options.length <= 1) {
-            sel.innerHTML = '<option value="">+ Inject LoRA into Sets…</option>' +
+            sel.innerHTML = '<option value="">+ Add LoRA to Global Stack…</option>' +
                 avail.map(n => `<option value="${n}">${n.replace('.safetensors', '')}</option>`).join('');
         }
-        renderDeckLoraPills();
+        renderGlobalStackEditor();
         if (data.dossier && data.dossier.rationale) {
             document.getElementById('synthDossierBanner').innerHTML =
-                `<b>Last Vision AI Dossier (${data.dossier.winning_set_recommendation || 'set_a'}):</b> ${data.dossier.rationale}`;
+                `<b>Last Vision AI Dossier (${data.dossier.winning_set_recommendation || 'global_stack'}):</b> ${data.dossier.rationale}`;
         }
     } catch (e) {}
 }
@@ -1595,28 +1656,106 @@ function toggleSynthDeck() {
     btn.textContent = hidden ? '▾ Collapse' : '▸ Expand';
 }
 
-function renderDeckLoraPills() {
-    const box = document.getElementById('deckLoraPills');
-    if (!box || !recipeData || !recipeData.tiers) return;
-    let t = document.getElementById('synthTierSelect')?.value || 'AUTO';
-    if (t === 'AUTO') t = (currentTier && currentTier.startsWith('T')) ? currentTier : 'T1';
-    const sets = recipeData.tiers[t]?.sets || {};
-    const seen = new Map();
-    Object.values(sets).forEach(sv => {
-        (sv.loras || []).forEach(l => {
-            if (l.lora && !seen.has(l.lora)) seen.set(l.lora, l.strength_model);
-        });
+function renderGlobalStackEditor() {
+    const box = document.getElementById('globalStackEditor');
+    const badge = document.getElementById('globalStackTotalBadge');
+    if (!box) return;
+    let totalModel = 0;
+    globalStack.forEach(l => {
+        if (l.enabled !== false) totalModel += Math.abs(Number(l.strength_model || 0));
     });
-    if (!seen.size) {
-        box.innerHTML = `<span style="font-size:11px; color:var(--silver-dim);">No LoRAs configured for ${t} yet.</span>`;
+    if (badge) {
+        badge.textContent = `Total Model Weight: ${totalModel.toFixed(2)} / 2.00`;
+        badge.style.color = totalModel > 2.0 ? 'var(--red)' : (totalModel > 1.75 ? 'var(--amber)' : '#6ee7b7');
+    }
+    if (!globalStack.length) {
+        box.innerHTML = `<span style="font-size:11.5px; color:var(--silver-dim);">No LoRAs in Unified Global Stack. Add a LoRA above and click Save & Lock.</span>`;
         return;
     }
-    box.innerHTML = `<span style="font-size:11px; color:var(--silver-dim); margin-right:4px;">${t} Stack (click to Pin / Ban):</span>` +
-        Array.from(seen.entries()).map(([name, w]) => {
-            const st = loraPins[name] || '';
-            const prefix = st === 'pin' ? '📌 ' : st === 'ban' ? '🚫 ' : '';
-            return `<span class="lora-pill ${st}" onclick="cyclePin('${name.replace(/'/g, "\\'")}')">${prefix}${name.replace('.safetensors', '')} @${w}</span>`;
-        }).join('');
+    box.innerHTML = globalStack.map((item, idx) => {
+        const name = item.lora || '';
+        const safeName = name.replace(/'/g, "\\'");
+        const st = loraPins[name] || '';
+        const pinLbl = st === 'pin' ? '📌 Pinned' : st === 'ban' ? '🚫 Banned' : '○ Auto';
+        const sm = Number(item.strength_model ?? 0.3).toFixed(2);
+        const sc = Number(item.strength_clip ?? (Number(sm) * 0.5)).toFixed(2);
+        return `
+        <div class="stack-row">
+            <span class="lora-pill ${st}" style="margin:0;" onclick="cyclePin('${safeName}')" title="Click to toggle Pin / Ban for AI Synthesis">${pinLbl}</span>
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${name}">
+                <b style="color:var(--silver-bright);">${name.replace('.safetensors', '')}</b>
+                <div style="font-size:10px; color:var(--silver-dim);">${item.role || 'unified global stack'}</div>
+            </div>
+            <input type="range" id="gsRange_${idx}" min="0" max="1.5" step="0.01" value="${sm}" oninput="updateGlobalLoraWeight(${idx}, 'model', this.value, true)">
+            <label style="font-size:10.5px; color:var(--silver-dim); display:flex; align-items:center; gap:4px;">Model
+                <input type="number" id="gsModelNum_${idx}" class="stack-num-input" min="0" max="2.0" step="0.01" value="${sm}" onchange="updateGlobalLoraWeight(${idx}, 'model', this.value, false)">
+            </label>
+            <label style="font-size:10.5px; color:var(--silver-dim); display:flex; align-items:center; gap:4px;">Clip
+                <input type="number" id="gsClipNum_${idx}" class="stack-num-input" min="0" max="2.0" step="0.01" value="${sc}" onchange="updateGlobalLoraWeight(${idx}, 'clip', this.value, false)">
+            </label>
+            <button class="chip" style="border-color:var(--red); color:#fecdd3; padding:3px 8px;" onclick="removeGlobalLora(${idx})" title="Remove from Global Stack">🗑️</button>
+        </div>`;
+    }).join('');
+}
+
+function renderDeckLoraPills() {
+    renderGlobalStackEditor();
+}
+
+function updateGlobalLoraWeight(idx, field, val, syncClip) {
+    if (!globalStack[idx]) return;
+    const num = Math.max(0, Math.min(2.0, parseFloat(val) || 0));
+    if (field === 'model') {
+        globalStack[idx].strength_model = Number(num.toFixed(2));
+        if (syncClip) globalStack[idx].strength_clip = Number((num * 0.5).toFixed(2));
+    } else {
+        globalStack[idx].strength_clip = Number(num.toFixed(2));
+    }
+    const sm = Number(globalStack[idx].strength_model || 0).toFixed(2);
+    const sc = Number(globalStack[idx].strength_clip || 0).toFixed(2);
+    const rangeEl = document.getElementById(`gsRange_${idx}`);
+    const modelNumEl = document.getElementById(`gsModelNum_${idx}`);
+    const clipNumEl = document.getElementById(`gsClipNum_${idx}`);
+    if (rangeEl && field === 'model') rangeEl.value = sm;
+    if (modelNumEl) modelNumEl.value = sm;
+    if (clipNumEl) clipNumEl.value = sc;
+
+    let totalModel = 0;
+    globalStack.forEach(l => {
+        if (l.enabled !== false) totalModel += Math.abs(Number(l.strength_model || 0));
+    });
+    const badge = document.getElementById('globalStackTotalBadge');
+    if (badge) {
+        badge.textContent = `Total Model Weight: ${totalModel.toFixed(2)} / 2.00`;
+        badge.style.color = totalModel > 2.0 ? 'var(--red)' : (totalModel > 1.75 ? 'var(--amber)' : '#6ee7b7');
+    }
+}
+
+function removeGlobalLora(idx) {
+    globalStack.splice(idx, 1);
+    renderGlobalStackEditor();
+}
+
+async function saveGlobalStack() {
+    const btn = document.getElementById('btnSaveGlobalStack');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+    try {
+        const res = await fetch('/api/save_global_stack', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ loras: globalStack })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.detail || 'Save failed');
+        recipeData = data.recipe || recipeData;
+        globalStack = JSON.parse(JSON.stringify(data.global_stack || globalStack));
+        renderGlobalStackEditor();
+        const statusEl = document.getElementById('queuePlanStatus');
+        if (statusEl) statusEl.textContent = data.message;
+        alert(data.message);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Lock Global Stack (T1–T5)'; }
+    }
 }
 
 function cyclePin(name) {
@@ -1624,16 +1763,25 @@ function cyclePin(name) {
     if (!cur) loraPins[name] = 'pin';
     else if (cur === 'pin') loraPins[name] = 'ban';
     else delete loraPins[name];
-    renderDeckLoraPills();
+    renderGlobalStackEditor();
     renderCards();
 }
 
 function addInjectLora() {
     const sel = document.getElementById('injectLoraSelect');
     if (!sel || !sel.value) return;
-    if (!injectLoras.includes(sel.value)) injectLoras.push(sel.value);
+    const fname = sel.value;
+    if (!globalStack.some(x => x.lora === fname)) {
+        globalStack.push({
+            lora: fname,
+            strength_model: 0.25,
+            strength_clip: 0.12,
+            enabled: true,
+            role: 'added in unified stack editor'
+        });
+    }
     sel.value = '';
-    renderInjectLoras();
+    renderGlobalStackEditor();
 }
 
 function removeInjectLora(name) {
@@ -1642,11 +1790,7 @@ function removeInjectLora(name) {
 }
 
 function renderInjectLoras() {
-    const box = document.getElementById('injectLoraList');
-    if (!box) return;
-    box.innerHTML = injectLoras.map(n =>
-        `<span class="chip on" onclick="removeInjectLora('${n.replace(/'/g, "\\'")}')">💉 ${n.replace('.safetensors', '')} ×</span>`
-    ).join('');
+    renderGlobalStackEditor();
 }
 
 function setSetFilter(s) {
@@ -1721,7 +1865,7 @@ async function synthesizeAndQueue() {
         alert(data.message || 'Synthesis complete!');
     } finally {
         btn.disabled = false;
-        btn.textContent = '🧠 Synthesize Recipes & Queue Deficit';
+        btn.textContent = '🧠 Synthesize Global Stack & Queue';
     }
 }
 

@@ -1,5 +1,5 @@
 {
-  "_description": "Vespera ZIT v2.0 Phase 1 Foundation Synthesis Recipes: Calibrated helper sliders for baseline anatomy and dermal texture with multi-set genetic exploration.",
+  "_description": "Vespera ZIT v2.0 Phase 1 Unified Global Stack Recipes: One locked LoRA combination & weight set applied identically across T1-T5 for cross-tier facial & body parity.",
   "master_identity": {
     "lora": "",
     "default_strength_model": 0.0,
@@ -11,97 +11,104 @@
     "T1": {
       "name": "Tier 1: Identity Anchors & Macro Facial Portraits (Calibrated Master)",
       "description": "Macro and close-up portraits: High facial fidelity, authentic iris clarity, delicate epidermal pores without plastic CGI smoothing.",
-      "active_set": "set_b",
+      "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Set C Unified Master: Dermis & Acutance",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Instapic_Natural.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_b": {
-          "name": "Set C Unified Master: Dermis & Acutance",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.3,
-              "strength_clip": 0.15,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_c": {
-          "name": "Set C Unified Master: Dermis & Acutance",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.23,
-              "strength_clip": 0.12,
-              "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
-            },
-            {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         }
@@ -110,30 +117,30 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.75,
-          "strength_clip": 0.38,
+          "strength_clip": 0.35,
           "enabled": true,
-          "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+          "role": "added in unified stack editor"
         },
         {
           "lora": "Body-Age_Slider.safetensors",
           "strength_model": 0.28,
           "strength_clip": 0.14,
           "enabled": true,
-          "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Skin-AntiPlastic_Analog.safetensors",
-          "strength_model": 0.28,
-          "strength_clip": 0.14,
+          "lora": "Realism-Rebel_Authentic.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
           "enabled": true,
-          "role": "calibrated biological micro-pores preserving warm olive undertones"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Realism-Kodak_Portra.safetensors",
-          "strength_model": 0.3,
-          "strength_clip": 0.15,
+          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
           "enabled": true,
-          "role": "realism"
+          "role": "added in unified stack editor"
         }
       ]
     },
@@ -143,101 +150,101 @@
       "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Set A: 4-LoRA Core + Jibs Natural",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Jibs_Natural.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "unretouched documentary realism and candid lens optics"
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_b": {
-          "name": "Set B: 4-LoRA Core + Instapic Natural",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Instapic_Natural.safetensors",
-              "strength_model": 0.2,
-              "strength_clip": 0.1,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "natural smartphone/35mm candid skin finish"
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_c": {
-          "name": "Set C: 4-LoRA Core + Fine Details",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Detailer-Fine_Details.safetensors",
-              "strength_model": 0.18,
-              "strength_clip": 0.09,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "micro-pore and iris acuity without plastic smoothing"
+              "role": "added in unified stack editor"
             }
           ]
         }
@@ -246,30 +253,30 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.75,
-          "strength_clip": 0.38,
+          "strength_clip": 0.35,
           "enabled": true,
-          "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+          "role": "added in unified stack editor"
         },
         {
           "lora": "Body-Age_Slider.safetensors",
           "strength_model": 0.28,
           "strength_clip": 0.14,
           "enabled": true,
-          "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Skin-AntiPlastic_Analog.safetensors",
-          "strength_model": 0.28,
-          "strength_clip": 0.14,
+          "lora": "Realism-Rebel_Authentic.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
           "enabled": true,
-          "role": "calibrated biological micro-pores preserving warm olive undertones"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Realism-Jibs_Natural.safetensors",
-          "strength_model": 0.35,
-          "strength_clip": 0.17,
+          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
           "enabled": true,
-          "role": "unretouched documentary realism and candid lens optics"
+          "role": "added in unified stack editor"
         }
       ]
     },
@@ -279,365 +286,437 @@
       "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Set A: Parisian Streetwear & Daylight Roll-off (Jibs + Instapic)",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "Realism"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_b": {
-          "name": "Set B: Haute Editorial & Architectural Tailoring (Editorial Photolab)",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
-              "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
-            },
-            {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Jibs_Natural.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "Realism"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_c": {
-          "name": "Set C: Analog Noir & 35mm Drapery (35mm Film + Moody Light)",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.75,
-              "strength_clip": 0.38,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "sculpted clavicles, narrow waist, and natural hourglass silhouette"
+              "role": "added in unified stack editor"
             },
             {
               "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Jibs_Natural.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "Realism"
+              "role": "added in unified stack editor"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Realism-Kodak_Portra.safetensors",
-          "strength_model": 0.35,
-          "strength_clip": 0.17,
+          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+          "strength_model": 0.75,
+          "strength_clip": 0.35,
           "enabled": true,
-          "role": "Realism"
+          "role": "added in unified stack editor"
         },
         {
           "lora": "Body-Age_Slider.safetensors",
           "strength_model": 0.28,
           "strength_clip": 0.14,
           "enabled": true,
-          "role": "mature late-30s French-Levantine bone structure and cheekbone depth"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Skin-AntiPlastic_Analog.safetensors",
-          "strength_model": 0.28,
-          "strength_clip": 0.14,
+          "lora": "Realism-Rebel_Authentic.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
           "enabled": true,
-          "role": "calibrated biological micro-pores preserving warm olive undertones"
+          "role": "added in unified stack editor"
+        },
+        {
+          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "added in unified stack editor"
         }
       ]
     },
     "T4": {
       "name": "Tier 4: 3D Spatial Awareness & Dynamic Movement",
       "description": "Full-length head-to-toe: Balanced limb anatomy, footwear definition, spatial perspective depth.",
-      "active_set": "set_b",
+      "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Consolidated Tier 4 Golden Master (Mirror B)",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Body-Fine_Toned.safetensors",
+              "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "Body"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_b": {
-          "name": "Consolidated Tier 4 Golden Master (Mirror B)",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Body-Bust_Slider.safetensors",
+              "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "body"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_c": {
-          "name": "Consolidated Tier 4 Golden Master (Mirror B)",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Organic_Fidelity.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Body-Bust_Slider.safetensors",
+              "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "body"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.28,
-              "strength_clip": 0.14,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
               "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Realism-Kodak_Portra.safetensors",
-          "strength_model": 0.35,
-          "strength_clip": 0.17,
+          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+          "strength_model": 0.75,
+          "strength_clip": 0.35,
           "enabled": true,
-          "role": "realism"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Body-Bust_Slider.safetensors",
+          "lora": "Body-Age_Slider.safetensors",
           "strength_model": 0.28,
           "strength_clip": 0.14,
           "enabled": true,
-          "role": "body"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Skin-AntiPlastic_Analog.safetensors",
-          "strength_model": 0.28,
-          "strength_clip": 0.14,
+          "lora": "Realism-Rebel_Authentic.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
           "enabled": true,
-          "role": "calibrated biological micro-pores preserving warm olive undertones"
+          "role": "added in unified stack editor"
+        },
+        {
+          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "added in unified stack editor"
         }
       ]
     },
     "T5": {
       "name": "Tier 5: Candid Lifestyle & Micro-Expression Mastery",
       "description": "Medium/waist-up candid storytelling, natural micro-expressions, everyday daylight & ambient environments.",
-      "active_set": "set_c",
+      "active_set": "set_a",
       "sets": {
         "set_a": {
-          "name": "Balanced Anatomy & Parity Anchor",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Body-Bust_Slider.safetensors",
+              "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "body"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
-              "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
-            },
-            {
-              "lora": "Realism-Organic_Fidelity.safetensors",
-              "strength_model": 0.25,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "ranking-driven C/F realism/failure drift (4C/0F)"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_b": {
-          "name": "Balanced Anatomy & Parity Anchor",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "Character identity"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Body-Bust_Slider.safetensors",
+              "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "Character identity"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.25,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Character identity"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Realism-Jibs_Natural.safetensors",
-              "strength_model": 0.25,
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "ranking-driven C/F realism/failure drift (4C/0F)"
+              "role": "added in unified stack editor"
             }
           ]
         },
         "set_c": {
-          "name": "Balanced Anatomy & Parity Anchor",
+          "name": "Unified Global Master Stack",
           "loras": [
             {
-              "lora": "Realism-Kodak_Portra.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
+              "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+              "strength_model": 0.75,
+              "strength_clip": 0.35,
               "enabled": true,
-              "role": "realism"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Body-Bust_Slider.safetensors",
+              "lora": "Body-Age_Slider.safetensors",
               "strength_model": 0.28,
               "strength_clip": 0.14,
               "enabled": true,
-              "role": "body"
+              "role": "added in unified stack editor"
             },
             {
-              "lora": "Skin-AntiPlastic_Analog.safetensors",
-              "strength_model": 0.35,
-              "strength_clip": 0.17,
-              "enabled": true,
-              "role": "calibrated biological micro-pores preserving warm olive undertones"
-            },
-            {
-              "lora": "Realism-Dermal_Subtle.safetensors",
-              "strength_model": 0.25,
+              "lora": "Realism-Rebel_Authentic.safetensors",
+              "strength_model": 0.26,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "ranking-driven C/F realism/failure drift (1C/0F)"
+              "role": "added in unified stack editor"
+            },
+            {
+              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "strength_model": 0.26,
+              "strength_clip": 0.12,
+              "enabled": true,
+              "role": "added in unified stack editor"
             }
           ]
         }
       },
       "loras": [
         {
-          "lora": "Realism-Kodak_Portra.safetensors",
-          "strength_model": 0.35,
-          "strength_clip": 0.17,
+          "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+          "strength_model": 0.75,
+          "strength_clip": 0.35,
           "enabled": true,
-          "role": "realism"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Body-Bust_Slider.safetensors",
+          "lora": "Body-Age_Slider.safetensors",
           "strength_model": 0.28,
           "strength_clip": 0.14,
           "enabled": true,
-          "role": "body"
+          "role": "added in unified stack editor"
         },
         {
-          "lora": "Skin-AntiPlastic_Analog.safetensors",
-          "strength_model": 0.35,
-          "strength_clip": 0.17,
-          "enabled": true,
-          "role": "calibrated biological micro-pores preserving warm olive undertones"
-        },
-        {
-          "lora": "Realism-Dermal_Subtle.safetensors",
-          "strength_model": 0.25,
+          "lora": "Realism-Rebel_Authentic.safetensors",
+          "strength_model": 0.26,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "ranking-driven C/F realism/failure drift (1C/0F)"
+          "role": "added in unified stack editor"
+        },
+        {
+          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "strength_model": 0.26,
+          "strength_clip": 0.12,
+          "enabled": true,
+          "role": "added in unified stack editor"
         }
       ]
     }
-  }
+  },
+  "global_stack": [
+    {
+      "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.35,
+      "enabled": true,
+      "role": "added in unified stack editor"
+    },
+    {
+      "lora": "Body-Age_Slider.safetensors",
+      "strength_model": 0.28,
+      "strength_clip": 0.14,
+      "enabled": true,
+      "role": "added in unified stack editor"
+    },
+    {
+      "lora": "Realism-Rebel_Authentic.safetensors",
+      "strength_model": 0.26,
+      "strength_clip": 0.12,
+      "enabled": true,
+      "role": "added in unified stack editor"
+    },
+    {
+      "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+      "strength_model": 0.26,
+      "strength_clip": 0.12,
+      "enabled": true,
+      "role": "added in unified stack editor"
+    }
+  ]
 }
