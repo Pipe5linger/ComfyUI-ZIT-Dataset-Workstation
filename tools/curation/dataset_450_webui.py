@@ -2009,6 +2009,436 @@ def cancel_caption():
     return {"status": "idle"}
 
 
+@app.get("/api/calibration/options")
+def get_calibration_options():
+    """Return available Vespera identity LoRAs, candidate helpers, and Stage 0/1 defaults."""
+    catalog = recipe_core.get_tagged_lora_catalog()
+    identity_loras = []
+    if recipe_core.COMFY_LORAS_DIR.exists():
+        files = sorted(
+            recipe_core.COMFY_LORAS_DIR.glob("*vespera*.safetensors"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        identity_loras = [f.name for f in files]
+    default_id = (
+        "vespera_zit_fresh250_6000ada_v4.safetensors"
+        if "vespera_zit_fresh250_6000ada_v4.safetensors" in identity_loras
+        else (identity_loras[0] if identity_loras else "")
+    )
+    helper_cats = {}
+    for cat in ("Body", "Realism", "Skin", "Photo", "Detailer"):
+        if cat in catalog:
+            helper_cats[cat] = sorted(catalog[cat])
+    return {
+        "identity_loras": identity_loras,
+        "default_identity_lora": default_id,
+        "helper_categories": helper_cats,
+        "recommended_helpers": [
+            {"lora": "Body-Skinny_Voluptuous_Slider.safetensors", "strength_model": 0.35, "strength_clip": 0.15},
+            {"lora": "Realism-Rebel_Authentic.safetensors", "strength_model": 0.24, "strength_clip": 0.12},
+            {"lora": "Skin-Pore_Texture_Photoreal.safetensors", "strength_model": 0.24, "strength_clip": 0.12},
+            {"lora": "Photo-Raw_Realism.safetensors", "strength_model": 0.22, "strength_clip": 0.10},
+        ],
+        "defaults": {
+            "weights": [0.75, 0.85, 1.00, 1.15],
+            "fixed_seed": 1126,
+            "slot_ids": [0, 17, 27, 42, 52],
+            "identity_weight": 0.85,
+            "output_dir": str(COMFY_OUTPUT_ROOT / "ZIT_Phase2_Workspace" / "Calibration_Stage0"),
+        },
+    }
+
+
+def _slot_tier_name(sid: int) -> str:
+    if sid < 15:
+        return "T1"
+    if sid < 25:
+        return "T2"
+    if sid < 40:
+        return "T3"
+    if sid < 50:
+        return "T4"
+    return "T5"
+
+
+def _build_calibration_recipe(
+    base_recipe: dict,
+    identity_lora: str,
+    identity_weight: float,
+    helpers: List[Dict[str, Any]],
+) -> dict:
+    rec = copy.deepcopy(base_recipe)
+    rec["master_identity"] = {
+        "lora": identity_lora,
+        "default_strength_model": round(identity_weight, 2),
+        "default_strength_clip": round(identity_weight, 2),
+        "enabled": bool(identity_lora),
+        "role": "Calibration identity anchor",
+    }
+    _sync_global_stack_across_tiers(rec, helpers)
+    return rec
+
+
+@app.post("/api/calibration/queue")
+def queue_calibration_run(body: dict = Body(...)):
+    """Queue Stage 0 (solo weights), Stage 1 (1-by-1 helpers), or Stage 2 (synergy) into ComfyUI."""
+    stage = str(body.get("stage") or "stage0").strip().lower()
+    identity_lora = str(body.get("identity_lora") or "").strip()
+    if not identity_lora:
+        raise HTTPException(status_code=400, detail="identity_lora is required.")
+    fixed_seed = int(body.get("fixed_seed", 1126))
+    slot_ids = [int(s) for s in (body.get("slot_ids") or [0, 17, 27, 42, 52]) if 0 <= int(s) < 65]
+    if not slot_ids:
+        raise HTTPException(status_code=400, detail="At least one valid slot_id (0-64) is required.")
+    out_dir = Path(str(body.get("output_dir") or (COMFY_OUTPUT_ROOT / "ZIT_Phase2_Workspace" / "Calibration_Stage0")).strip())
+    out_dir.mkdir(parents=True, exist_ok=True)
+    anti_burn = str(body.get("anti_burn") or "Auto Normalization (2.0 max)").strip()
+    workflow_mode = str(body.get("workflow_mode") or "standard").strip().lower()
+
+    base_graph = _load_base_prompt_graph(workflow_mode=workflow_mode)
+    if not base_graph:
+        raise HTTPException(status_code=500, detail="No ZITMatrixSequencerNode workflow template available.")
+    base_recipe = load_dataset_recipes()
+
+    # Determine starting round per slot from existing .meta.json in out_dir
+    max_round_by_slot: Dict[int, int] = {}
+    for mf in out_dir.glob("*.meta.json"):
+        try:
+            md = json.loads(mf.read_text(encoding="utf-8"))
+            sid = int(md.get("slot_id", -1))
+            rnd = int(md.get("round_number", 0))
+            if sid >= 0:
+                max_round_by_slot[sid] = max(max_round_by_slot.get(sid, 0), rnd)
+        except Exception:
+            pass
+
+    # Build candidate configurations: [(label, id_weight, helpers_list)]
+    candidates: List[tuple] = []
+    if stage == "stage0":
+        weights = [float(w) for w in (body.get("weights") or [0.75, 0.85, 1.00, 1.15])]
+        for w in weights:
+            candidates.append((f"Solo @ {w:.2f}", w, []))
+    elif stage == "stage1":
+        id_w = float(body.get("identity_weight", 0.85))
+        helpers = body.get("helpers") or []
+        if not helpers:
+            raise HTTPException(status_code=400, detail="Select at least one helper LoRA for Stage 1.")
+        for h in helpers:
+            h_name = str(h.get("lora") or "").strip()
+            h_sm = float(h.get("strength_model", 0.24))
+            h_sc = float(h.get("strength_clip", round(h_sm * 0.5, 2)))
+            if h_name:
+                short = Path(h_name).stem
+                candidates.append((f"+ {short} @ {h_sm:.2f}", id_w, [{
+                    "lora": h_name, "strength_model": h_sm, "strength_clip": h_sc, "enabled": True,
+                    "role": "Stage 1 isolated helper",
+                }]))
+    elif stage == "stage2":
+        id_w = float(body.get("identity_weight", 0.85))
+        helpers = body.get("helpers") or []
+        clean_helpers = [
+            {
+                "lora": str(h.get("lora")).strip(),
+                "strength_model": float(h.get("strength_model", 0.24)),
+                "strength_clip": float(h.get("strength_clip", 0.12)),
+                "enabled": True,
+                "role": "Stage 2 synergy helper",
+            }
+            for h in helpers if str(h.get("lora") or "").strip()
+        ]
+        candidates.append((f"Synergy ({len(clean_helpers)} helpers, ID @ {id_w:.2f})", id_w, clean_helpers))
+    else:
+        raise HTTPException(status_code=400, detail=f"Unknown calibration stage: {stage}")
+
+    manifest_path = out_dir / "calibration_manifest.json"
+    manifest: Dict[str, Any] = {}
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            manifest = {}
+
+    queued = 0
+    try:
+        for label, id_w, h_list in candidates:
+            rec_obj = _build_calibration_recipe(base_recipe, identity_lora, id_w, h_list)
+            rec_str = json.dumps(rec_obj)
+            for idx_in_cand, sid in enumerate(slot_ids):
+                p_graph = copy.deepcopy(base_graph)
+                next_round = max_round_by_slot.get(sid, 0) + 1
+                max_round_by_slot[sid] = next_round
+                this_seed = fixed_seed + idx_in_cand
+
+                tier = _slot_tier_name(sid)
+                slot_in_tier = (sid - TIER_OFFSET[tier]) + 1
+                fname = f"{tier}_S{slot_in_tier:02d}_R{next_round:02d}.png"
+                manifest[fname] = {
+                    "stage": stage,
+                    "label": label,
+                    "identity_lora": identity_lora,
+                    "identity_weight": id_w,
+                    "helpers": h_list,
+                    "slot_id": sid,
+                    "seed": this_seed,
+                    "queued_at": time.time(),
+                }
+
+                for nid, ninfo in p_graph.items():
+                    ctype = ninfo.get("class_type", "")
+                    inputs = ninfo.get("inputs", {})
+                    if "seed" in inputs and isinstance(inputs["seed"], int):
+                        inputs["seed"] = this_seed
+                    if "master_seed" in inputs and isinstance(inputs["master_seed"], int):
+                        inputs["master_seed"] = this_seed
+                    if ctype == "PrimitiveNode" and "value" in inputs and isinstance(inputs["value"], int):
+                        inputs["value"] = this_seed
+                    if ctype == "ZITHyperLoRALoader":
+                        inputs["live_recipe_json"] = rec_str
+                        inputs["master_identity_weight"] = round(id_w, 2)
+                        inputs["weight_jitter_bracket"] = 0.0
+                        inputs["tier_override"] = "Auto (From Tag)"
+                        inputs["set_exploration_mode"] = "Bypass Sets (Use Raw Tier Recipe)"
+                        if "anti_burn_limiter" in inputs:
+                            inputs["anti_burn_limiter"] = anti_burn
+                    elif ctype == "ZITMatrixSequencerNode":
+                        inputs["sweep_mode"] = "🎲 Single Slot Direct Index"
+                        inputs["direct_slot_index"] = sid
+                        inputs["starting_round"] = next_round
+                    elif ctype == "ZITPromptCaptionCompilerNode":
+                        if "output_subfolder" in inputs:
+                            inputs["output_subfolder"] = out_dir.name
+                    elif ctype == "ZITBiometricCullingGateNode":
+                        if "custom_output_dir" in inputs:
+                            inputs["custom_output_dir"] = str(out_dir)
+
+                req = urllib.request.Request(
+                    f"{COMFY_URL}/prompt",
+                    data=json.dumps({"prompt": p_graph, "client_id": "vespera_450_calibration"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=5.0) as resp:
+                    resp.read()
+                    queued += 1
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else str(exc)
+        raise HTTPException(status_code=502, detail=f"ComfyUI rejected calibration prompt (HTTP {exc.code}): {err_body}")
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Failed to reach ComfyUI at {COMFY_URL}: {exc}")
+
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return {
+        "status": "queued",
+        "stage": stage,
+        "candidates": len(candidates),
+        "queued": queued,
+        "output_dir": str(out_dir),
+        "message": f"Queued {queued} fixed-seed {stage.upper()} renders ({len(candidates)} candidate(s) × {len(slot_ids)} slots) into {out_dir.name}!",
+    }
+
+
+@app.get("/api/calibration/leaderboard")
+def get_calibration_leaderboard(workspace_dir: str = Query(...)):
+    """Aggregate live .meta.json scores grouped by calibration candidate."""
+    out_dir = Path(workspace_dir.strip())
+    if not out_dir.exists():
+        return {"rows": [], "total_renders": 0, "expected_renders": 0}
+
+    manifest_path = out_dir / "calibration_manifest.json"
+    manifest: Dict[str, Any] = {}
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            manifest = {}
+
+    groups: Dict[str, Dict[str, Any]] = {}
+    metas = sorted(out_dir.glob("*.meta.json"))
+    for mf in metas:
+        try:
+            d = json.loads(mf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        fname = d.get("filename") or f"{mf.stem.replace('.meta', '')}.png"
+        m_entry = manifest.get(fname)
+        if m_entry:
+            label = m_entry.get("label", "Unlabeled")
+            stage = m_entry.get("stage", "custom")
+        else:
+            stack = d.get("active_lora_stack") or []
+            label = " + ".join(f"{Path(x.get('name') or x.get('lora') or '').stem}@{x.get('strength_model')}" for x in stack) or "Unlabeled"
+            stage = "untracked"
+
+        g = groups.setdefault(label, {
+            "label": label,
+            "stage": stage,
+            "count": 0,
+            "passed": 0,
+            "bios": [],
+            "pores": [],
+            "rgs": [],
+            "files": [],
+        })
+        g["count"] += 1
+        if str(d.get("culling_status", "")).startswith("PASS"):
+            g["passed"] += 1
+        bio = d.get("biometric_sim")
+        if isinstance(bio, (int, float)) and bio >= 0:
+            g["bios"].append(float(bio))
+        pore = d.get("dermal_pore_score")
+        if isinstance(pore, (int, float)):
+            g["pores"].append(float(pore))
+        rg = d.get("rg_color_ratio")
+        if isinstance(rg, (int, float)):
+            g["rgs"].append(float(rg))
+        g["files"].append(fname)
+
+    rows = []
+    for g in groups.values():
+        bios = g["bios"]
+        pores = g["pores"]
+        rgs = g["rgs"]
+        rows.append({
+            "label": g["label"],
+            "stage": g["stage"],
+            "count": g["count"],
+            "passed": g["passed"],
+            "pass_pct": round((g["passed"] / g["count"]) * 100.0, 1) if g["count"] else 0.0,
+            "mean_bio": round(sum(bios) / len(bios), 4) if bios else None,
+            "min_bio": round(min(bios), 4) if bios else None,
+            "max_bio": round(max(bios), 4) if bios else None,
+            "mean_pore": round(sum(pores) / len(pores), 1) if pores else None,
+            "mean_rg": round(sum(rgs) / len(rgs), 2) if rgs else None,
+            "files": g["files"],
+        })
+
+    rows.sort(key=lambda r: (r["mean_bio"] if r["mean_bio"] is not None else -1.0, r["pass_pct"]), reverse=True)
+    return {"rows": rows, "total_renders": len(metas), "expected_renders": len(manifest)}
+
+
+@app.post("/api/calibration/promote")
+def promote_calibration_winner(body: dict = Body(...)):
+    """Backup dataset_450_recipes.json, then promote the winning Calibration stack globally."""
+    identity_lora = str(body.get("identity_lora") or "").strip()
+    identity_weight = round(float(body.get("identity_weight", 0.85)), 2)
+    helpers = body.get("helpers") or []
+    if not identity_lora:
+        raise HTTPException(status_code=400, detail="identity_lora is required.")
+
+    backup_dir = DATA_DIR / "backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    if DATASET_RECIPE_PATH.exists():
+        shutil.copy2(DATASET_RECIPE_PATH, backup_dir / f"dataset_450_recipes_pre_promote_{ts}.json")
+
+    rec = load_dataset_recipes()
+    rec["master_identity"] = {
+        "lora": identity_lora,
+        "default_strength_model": identity_weight,
+        "default_strength_clip": identity_weight,
+        "enabled": True,
+        "role": "Promoted via 450 Studio Calibration Lab",
+    }
+    clean_helpers = [
+        {
+            "lora": str(h.get("lora")).strip(),
+            "strength_model": round(float(h.get("strength_model", 0.24)), 2),
+            "strength_clip": round(float(h.get("strength_clip", 0.12)), 2),
+            "enabled": True,
+            "role": "Promoted via 450 Studio Calibration Lab",
+        }
+        for h in helpers if str(h.get("lora") or "").strip()
+    ]
+    _sync_global_stack_across_tiers(rec, clean_helpers)
+    for tv in rec.get("tiers", {}).values():
+        if "loras" in tv:
+            tv["loras"] = copy.deepcopy(clean_helpers)
+    save_dataset_recipes(rec)
+
+    compact_rec = json.dumps(rec, ensure_ascii=False)
+    for tpl_path in (API_PROMPT_TEMPLATE_PATH, API_PROMPT_TEMPLATE_FACEDETAILER_PATH):
+        if tpl_path.exists():
+            tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
+            for node in tpl.values():
+                if isinstance(node, dict) and node.get("class_type") == "ZITHyperLoRALoader":
+                    inp = node.setdefault("inputs", {})
+                    inp["master_identity_weight"] = identity_weight
+                    inp["live_recipe_json"] = compact_rec
+            tpl_path.write_text(json.dumps(tpl, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    return {
+        "status": "promoted",
+        "message": f"Promoted {identity_lora} @ {identity_weight} + {len(clean_helpers)} helper(s) to Global Stack & API templates!",
+        "recipe": rec,
+    }
+
+
+TELEMETRY_LOG_PATH = DATA_DIR / "ui_usage_telemetry.jsonl"
+FACE_REFS_DIR = COMFY_OUTPUT_ROOT / "Face_references"
+BODY_REFS_DIR = COMFY_OUTPUT_ROOT / "reference_anchors"
+
+
+@app.post("/api/telemetry/event")
+def log_ui_telemetry(body: dict = Body(...)):
+    """Lightweight non-blocking UI usage telemetry logger for UX evolution audits."""
+    entry = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "action": str(body.get("action") or "click")[:40],
+        "id": str(body.get("id") or "")[:80],
+        "label": str(body.get("label") or "")[:120],
+        "tag": str(body.get("tag") or "")[:24],
+    }
+    try:
+        TELEMETRY_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(TELEMETRY_LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    return {"status": "ok"}
+
+
+@app.get("/api/telemetry/summary")
+def get_ui_telemetry_summary():
+    """Aggregate click/usage counts from ui_usage_telemetry.jsonl for curation_steward."""
+    if not TELEMETRY_LOG_PATH.exists():
+        return {"total_events": 0, "top_controls": []}
+    counts: Dict[str, Dict[str, Any]] = {}
+    total = 0
+    for line in TELEMETRY_LOG_PATH.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        total += 1
+        key = ev.get("id") or ev.get("label") or ev.get("action") or "unknown"
+        bucket = counts.setdefault(key, {"key": key, "label": ev.get("label", ""), "action": ev.get("action", ""), "count": 0})
+        bucket["count"] += 1
+    ranked = sorted(counts.values(), key=lambda x: x["count"], reverse=True)
+    return {"total_events": total, "top_controls": ranked[:40]}
+
+
+@app.get("/api/reference_anchors")
+def list_reference_anchors():
+    """List Golden Face & Body/Angle Reference PNGs for the upgraded Ref Drawer."""
+    face_files = sorted([p.name for p in FACE_REFS_DIR.glob("*.png")]) if FACE_REFS_DIR.exists() else []
+    body_files = sorted([p.name for p in BODY_REFS_DIR.glob("*.png")]) if BODY_REFS_DIR.exists() else []
+    return {"face": face_files, "body": body_files}
+
+
+@app.get("/api/reference_image")
+def serve_reference_image(group: str = Query(...), fname: str = Query(...)):
+    """Serve a single PNG from Face_references or reference_anchors safely."""
+    base = FACE_REFS_DIR if group == "face" else (BODY_REFS_DIR if group == "body" else None)
+    if base is None:
+        raise HTTPException(status_code=400, detail="Invalid reference group.")
+    target = (base / Path(fname).name).resolve()
+    if not str(target).startswith(str(base.resolve())) or not target.exists():
+        raise HTTPException(status_code=404, detail="Reference image not found.")
+    return FileResponse(target)
+
+
 @app.get("/api/hud")
 def get_hud():
     """Live telemetry for ComfyUI queue & RTX 4070 VRAM."""

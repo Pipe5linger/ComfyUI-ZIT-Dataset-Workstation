@@ -594,6 +594,7 @@
         <span class="hud-chip" id="overallBadge" style="font-weight:800;">📊 Accepted: 0 / 450</span>
         <span class="hud-chip"><span class="hud-dot" id="comfyDot"></span> <span id="comfyText">ComfyUI</span></span>
         <span class="hud-chip">GPU <div class="vram-bar"><div class="vram-fill" id="vramFill" style="width:0%"></div></div> <span id="vramText">0 GB</span></span>
+        <button class="btn btn-ghost" id="btnCalibModal" onclick="openCalibrationModal()" style="border-color:#a855f7; color:#e9d5ff;">🧪 Calibration Lab</button>
         <button class="btn btn-ghost" id="btnRefDrawer" onclick="toggleRefDrawer()">🧬 Ref Sheet</button>
         <select id="pollIntervalSelect" onchange="resetPollTimer()">
             <option value="2500" selected>Poll: 2.5s</option>
@@ -862,15 +863,26 @@
 
 <!-- Ground-Truth Reference Drawer -->
 <div id="refDrawer" class="ref-drawer">
-    <div class="lightbox-header">
-        <b style="color:#7dd3fc; font-size:13px;">🧬 Ground-Truth 6-Panel Reference</b>
-        <div style="display:flex; gap:6px;">
+    <div class="lightbox-header" style="flex-wrap:wrap; gap:6px;">
+        <b style="color:#7dd3fc; font-size:13px;">🧬 Reference &amp; Anchor Inspector</b>
+        <div style="display:flex; gap:6px; align-items:center;">
+            <label style="font-size:11px; color:var(--silver-dim);">Zoom <span id="refZoomLabel">100%</span></label>
+            <input id="refZoomSlider" type="range" min="100" max="300" step="10" value="100" oninput="setRefZoom(this.value)" style="width:76px; accent-color:#38bdf8;">
+            <button class="chip" onclick="setRefZoom(100)" title="Reset zoom">1:1</button>
             <button class="chip" onclick="toggleRefWide()">◨ Wide</button>
             <button class="chip" onclick="toggleRefDrawer(false)">✖</button>
         </div>
     </div>
-    <div class="ref-viewport">
-        <img id="refImg" src="/api/master_reference" alt="Vespera Turnaround Reference">
+    <div style="display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2);">
+        <button class="tab-btn active" id="refTabSheet" onclick="selectRefTab('sheet')" style="padding:4px 10px; font-size:11.5px;">📋 6-Panel Sheet</button>
+        <button class="tab-btn" id="refTabFace" onclick="selectRefTab('face')" style="padding:4px 10px; font-size:11.5px;">🎯 Face Anchors (<span id="refFaceCount">0</span>)</button>
+        <button class="tab-btn" id="refTabBody" onclick="selectRefTab('body')" style="padding:4px 10px; font-size:11.5px;">💃 Body/Angles (<span id="refBodyCount">0</span>)</button>
+    </div>
+    <div class="ref-viewport" style="overflow:auto; flex:1; display:flex; flex-direction:column; gap:10px; padding:10px;">
+        <div style="overflow:auto; text-align:center; border-radius:6px; background:#090910;">
+            <img id="refImg" src="/api/master_reference" alt="Vespera Reference" style="max-width:100%; transform-origin:top center; transition:transform 0.1s ease;" onclick="setRefZoom(100)">
+        </div>
+        <div id="refThumbGrid" style="display:none; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:6px;"></div>
     </div>
 </div>
 
@@ -1569,11 +1581,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* Reference Drawer */
+let _refAnchorsLoaded = false;
+let _refAnchors = { face: [], body: [] };
 function toggleRefDrawer(force = null) {
     const d = document.getElementById('refDrawer');
     const open = force !== null ? force : !d.classList.contains('open');
     d.classList.toggle('open', open);
     document.body.classList.toggle('ref-docked', open);
+    if (open && !_refAnchorsLoaded) loadRefAnchors();
 }
 function toggleRefWide() {
     const d = document.getElementById('refDrawer');
@@ -1581,6 +1596,56 @@ function toggleRefWide() {
     d.classList.toggle('wide', wide);
     document.body.classList.toggle('ref-wide', wide);
 }
+function setRefZoom(val) {
+    const z = parseInt(val, 10) || 100;
+    document.getElementById('refZoomSlider').value = z;
+    document.getElementById('refZoomLabel').textContent = z + '%';
+    const img = document.getElementById('refImg');
+    img.style.transform = `scale(${z / 100})`;
+}
+async function loadRefAnchors() {
+    try {
+        const res = await fetch('/api/reference_anchors');
+        if (!res.ok) return;
+        _refAnchors = await res.json();
+        _refAnchorsLoaded = true;
+        document.getElementById('refFaceCount').textContent = (_refAnchors.face || []).length;
+        document.getElementById('refBodyCount').textContent = (_refAnchors.body || []).length;
+    } catch (e) {}
+}
+function selectRefTab(tab) {
+    ['Sheet', 'Face', 'Body'].forEach(t => {
+        document.getElementById('refTab' + t).classList.toggle('active', t.toLowerCase() === tab);
+    });
+    const grid = document.getElementById('refThumbGrid');
+    const img = document.getElementById('refImg');
+    setRefZoom(100);
+    if (tab === 'sheet') {
+        grid.style.display = 'none';
+        img.src = '/api/master_reference';
+        return;
+    }
+    const list = tab === 'face' ? (_refAnchors.face || []) : (_refAnchors.body || []);
+    grid.style.display = 'grid';
+    grid.innerHTML = list.map((fn, idx) => {
+        const url = `/api/reference_image?group=${tab}&fname=${encodeURIComponent(fn)}`;
+        if (idx === 0) img.src = url;
+        return `<img src="${url}" title="${fn}" onclick="document.getElementById('refImg').src=this.src; setRefZoom(100);" style="width:100%; height:96px; object-fit:cover; border-radius:4px; cursor:pointer; border:1px solid var(--border);">`;
+    }).join('');
+}
+
+/* Silent UI Usage Telemetry (sendBeacon) */
+document.addEventListener('click', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('button, .tab-btn, .slot-pill') : null;
+    if (!el || !navigator.sendBeacon) return;
+    const payload = JSON.stringify({
+        action: 'click',
+        id: el.id || el.getAttribute('onclick') || '',
+        label: (el.innerText || el.title || '').trim().slice(0, 80),
+        tag: el.tagName || '',
+    });
+    navigator.sendBeacon('/api/telemetry/event', new Blob([payload], { type: 'application/json' }));
+}, { passive: true });
 
 /* Quota Editor Modal */
 function openQuotaModal() {
@@ -1883,6 +1948,290 @@ async function pollSynthesisStatus() {
 }
 
 init();
+</script>
+
+<!-- Calibration Lab Modal (Stage 0 -> Stage 1 -> Stage 2) -->
+<div class="modal-overlay" id="calibrationModal" onclick="if(event.target===this) closeCalibrationModal()">
+    <div class="quota-modal-box" style="max-width:1050px; width:94vw; max-height:90vh;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--border);">
+            <div>
+                <h2 style="margin:0; font-size:16px; color:var(--silver-bright);">🧪 Phase 2 LoRA Stack Calibration Lab</h2>
+                <div style="font-size:11.5px; color:var(--silver-dim); margin-top:2px;">Fixed-seed, zero-confound calibration: Stage 0 Solo Baseline → Stage 1 1-by-1 Helper Isolation → Stage 2 Synergy &amp; Global Promote</div>
+            </div>
+            <button class="btn btn-ghost" onclick="closeCalibrationModal()">✕ Close</button>
+        </div>
+
+        <div class="quota-modal-body" style="display:flex; flex-direction:column; gap:14px;">
+            <!-- Stage Wizard Pills -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="tab-btn active" id="calibTabStage0" onclick="selectCalibStage('stage0')">1️⃣ Stage 0: Solo Weight Sweep</button>
+                <button class="tab-btn" id="calibTabStage1" onclick="selectCalibStage('stage1')">2️⃣ Stage 1: 1-by-1 Helper Isolation</button>
+                <button class="tab-btn" id="calibTabStage2" onclick="selectCalibStage('stage2')">3️⃣ Stage 2: Synergy &amp; Promote</button>
+                <span id="calibQueueStatus" style="margin-left:auto; font-size:12px; color:#c4b5fd;"></span>
+            </div>
+
+            <!-- Shared Controls -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid var(--border);">
+                <div>
+                    <label style="font-size:11px; color:var(--silver-dim); display:block; margin-bottom:4px;">Identity Anchor LoRA</label>
+                    <select id="calibIdentityLora" class="path-input" style="width:100%;"></select>
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--silver-dim); display:block; margin-bottom:4px;">Fixed Seed (Apples-to-Apples)</label>
+                    <input id="calibFixedSeed" type="number" class="path-input" value="1126" style="width:100%;">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--silver-dim); display:block; margin-bottom:4px;">Probe Slots (Default: 1 per Tier T1–T5)</label>
+                    <input id="calibSlotIds" class="path-input" value="0, 17, 27, 42, 52" style="width:100%;">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--silver-dim); display:block; margin-bottom:4px;">Isolated Calibration Folder</label>
+                    <input id="calibOutputDir" class="path-input" style="width:100%;">
+                </div>
+            </div>
+
+            <!-- Stage 0 Panel -->
+            <div id="calibPanelStage0" style="background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.35); border-radius:8px; padding:12px;">
+                <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:260px;">
+                        <label style="font-size:11.5px; color:#e9d5ff; font-weight:700; display:block; margin-bottom:4px;">Stage 0 Solo Weight Sweep (0 Helpers — Pure Identity Control)</label>
+                        <input id="calibWeights" class="path-input" value="0.75, 0.85, 1.00, 1.15" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:var(--silver-dim); display:block; margin-bottom:4px;">Anti-Burn Limiter</label>
+                        <select id="calibAntiBurn" class="path-input">
+                            <option value="Auto Normalization (2.0 max)">Auto Normalization (2.0 max)</option>
+                            <option value="Bypass / None">Bypass / None</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-green" onclick="launchCalibrationQueue('stage0')">🚀 Launch Stage 0 Sweep</button>
+                </div>
+            </div>
+
+            <!-- Stage 1 Panel -->
+            <div id="calibPanelStage1" style="display:none; background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.35); border-radius:8px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <b style="color:#bfdbfe; font-size:12.5px;">Stage 1: Test Selected Helpers 1-at-a-Time on Winning Identity Weight</b>
+                        <div style="font-size:11px; color:var(--silver-dim);">Each checked helper runs solo alongside your Identity LoRA so zero effects are confounded.</div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <label style="font-size:11px; color:var(--silver);">Identity Weight:</label>
+                        <input id="calibIdWeight" type="number" step="0.05" min="0.1" max="1.5" value="0.85" class="path-input" style="width:74px;">
+                        <button class="btn btn-blue" onclick="launchCalibrationQueue('stage1')">🧪 Run Stage 1 Isolation</button>
+                    </div>
+                </div>
+                <div id="calibHelperGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:8px; max-height:220px; overflow-y:auto; padding:4px;"></div>
+            </div>
+
+            <!-- Stage 2 Panel -->
+            <div id="calibPanelStage2" style="display:none; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35); border-radius:8px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <b style="color:#a7f3d0; font-size:12.5px;">Stage 2: Verify Synergy &amp; Promote Winning Stack</b>
+                        <div id="calibStage2Summary" style="font-size:11.5px; color:var(--silver); margin-top:4px;"></div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-blue" onclick="launchCalibrationQueue('stage2')">⚡ Queue Synergy Verification</button>
+                        <button class="btn btn-green" onclick="promoteCalibrationWinner()">👑 Promote Winner to Global Stack</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Calibration Leaderboard -->
+            <div style="border:1px solid var(--border); border-radius:8px; padding:12px; background:rgba(0,0,0,0.25);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                    <b style="font-size:13px; color:var(--silver-bright);">🏆 Live Calibration Leaderboard <span id="calibCountBadge" style="font-weight:400; color:var(--silver-dim); font-size:11.5px;">(0 renders)</span></b>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-ghost" onclick="refreshCalibrationLeaderboard()">🔄 Refresh</button>
+                        <button class="btn btn-ghost" onclick="switchGridToCalibration()">📁 Switch Main Grid to This Folder</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                        <thead>
+                            <tr style="border-bottom:1px solid var(--border); color:var(--silver-dim); text-align:left;">
+                                <th style="padding:6px 8px;">Candidate</th>
+                                <th style="padding:6px 8px;">Stage</th>
+                                <th style="padding:6px 8px;">Renders</th>
+                                <th style="padding:6px 8px;">Pass %</th>
+                                <th style="padding:6px 8px;">Mean BioSim</th>
+                                <th style="padding:6px 8px;">Min BioSim</th>
+                                <th style="padding:6px 8px;">Mean Pore</th>
+                                <th style="padding:6px 8px;">Mean R/G</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calibLeaderboardBody">
+                            <tr><td colspan="8" style="padding:14px; text-align:center; color:var(--silver-dim);">No calibration renders in this folder yet. Launch Stage 0 to begin!</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let _calibPollTimer = null;
+let _calibOptions = null;
+
+async function openCalibrationModal() {
+    document.getElementById('calibrationModal').style.display = 'flex';
+    await loadCalibrationOptions();
+    await refreshCalibrationLeaderboard();
+    if (_calibPollTimer) clearInterval(_calibPollTimer);
+    _calibPollTimer = setInterval(refreshCalibrationLeaderboard, 3000);
+}
+
+function closeCalibrationModal() {
+    document.getElementById('calibrationModal').style.display = 'none';
+    if (_calibPollTimer) { clearInterval(_calibPollTimer); _calibPollTimer = null; }
+}
+
+function selectCalibStage(stage) {
+    ['stage0', 'stage1', 'stage2'].forEach(s => {
+        const cap = s.charAt(0).toUpperCase() + s.slice(1);
+        document.getElementById('calibTab' + cap).classList.toggle('active', s === stage);
+        document.getElementById('calibPanel' + cap).style.display = (s === stage) ? 'block' : 'none';
+    });
+    if (stage === 'stage2') updateStage2Summary();
+}
+
+async function loadCalibrationOptions() {
+    if (_calibOptions) return;
+    const res = await fetch('/api/calibration/options');
+    if (!res.ok) return;
+    _calibOptions = await res.json();
+
+    const idSel = document.getElementById('calibIdentityLora');
+    idSel.innerHTML = '';
+    (_calibOptions.identity_loras || []).forEach(fn => {
+        const opt = document.createElement('option');
+        opt.value = fn;
+        opt.textContent = fn;
+        if (fn === _calibOptions.default_identity_lora) opt.selected = true;
+        idSel.appendChild(opt);
+    });
+
+    const outEl = document.getElementById('calibOutputDir');
+    if (!outEl.value) outEl.value = _calibOptions.defaults.output_dir;
+
+    const recMap = {};
+    (_calibOptions.recommended_helpers || []).forEach(h => { recMap[h.lora] = h.strength_model; });
+
+    const grid = document.getElementById('calibHelperGrid');
+    grid.innerHTML = '';
+    Object.entries(_calibOptions.helper_categories || {}).forEach(([cat, files]) => {
+        files.forEach(fn => {
+            const isRec = fn in recMap;
+            const defW = isRec ? recMap[fn] : 0.24;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:6px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); font-size:11.5px;';
+            row.innerHTML = `
+                <input type="checkbox" class="calib-helper-chk" data-lora="${fn}" ${isRec ? 'checked' : ''} onchange="updateStage2Summary()">
+                <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cat}: ${fn}"><b style="color:#93c5fd;">${cat}</b> · ${fn.replace('.safetensors','')}</span>
+                <input type="number" step="0.02" min="0.05" max="1.2" value="${defW}" class="path-input calib-helper-w" data-lora="${fn}" style="width:58px; padding:2px 4px; font-size:11px;" onchange="updateStage2Summary()">
+            `;
+            grid.appendChild(row);
+        });
+    });
+    updateStage2Summary();
+}
+
+function getSelectedCalibHelpers() {
+    const out = [];
+    document.querySelectorAll('.calib-helper-chk:checked').forEach(chk => {
+        const fn = chk.dataset.lora;
+        const wEl = document.querySelector(`.calib-helper-w[data-lora="${fn}"]`);
+        const sm = parseFloat(wEl ? wEl.value : '0.24') || 0.24;
+        out.push({ lora: fn, strength_model: sm, strength_clip: +(sm * 0.5).toFixed(2) });
+    });
+    return out;
+}
+
+function updateStage2Summary() {
+    const idLora = document.getElementById('calibIdentityLora').value || '(none)';
+    const idW = document.getElementById('calibIdWeight').value || '0.85';
+    const helpers = getSelectedCalibHelpers();
+    const hText = helpers.length ? helpers.map(h => `${h.lora.replace('.safetensors','')} (${h.strength_model})`).join(' · ') : 'None checked';
+    document.getElementById('calibStage2Summary').innerHTML = `<b>Identity:</b> ${idLora} @ <b>${idW}</b><br><b>Helpers (${helpers.length}):</b> ${hText}`;
+}
+
+async function launchCalibrationQueue(stage) {
+    const statusEl = document.getElementById('calibQueueStatus');
+    statusEl.textContent = 'Queuing to ComfyUI...';
+    const slotIds = document.getElementById('calibSlotIds').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+    const weights = document.getElementById('calibWeights').value.split(',').map(x => parseFloat(x.trim())).filter(n => !isNaN(n));
+    const payload = {
+        stage,
+        identity_lora: document.getElementById('calibIdentityLora').value,
+        identity_weight: parseFloat(document.getElementById('calibIdWeight').value) || 0.85,
+        weights,
+        fixed_seed: parseInt(document.getElementById('calibFixedSeed').value, 10) || 1126,
+        slot_ids: slotIds,
+        helpers: getSelectedCalibHelpers(),
+        output_dir: document.getElementById('calibOutputDir').value.trim(),
+        anti_burn: document.getElementById('calibAntiBurn').value,
+    };
+    const res = await fetch('/api/calibration/queue', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        statusEl.textContent = '❌ ' + (data.detail || 'Queue failed');
+        return;
+    }
+    statusEl.textContent = '✅ ' + data.message;
+    await refreshCalibrationLeaderboard();
+}
+
+async function refreshCalibrationLeaderboard() {
+    const ws = document.getElementById('calibOutputDir').value.trim();
+    if (!ws) return;
+    const res = await fetch('/api/calibration/leaderboard?workspace_dir=' + encodeURIComponent(ws));
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById('calibCountBadge').textContent = `(${data.total_renders} / ${data.expected_renders || '?'} renders)`;
+    const tbody = document.getElementById('calibLeaderboardBody');
+    if (!data.rows || !data.rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="padding:14px; text-align:center; color:var(--silver-dim);">No calibration renders in this folder yet. Launch Stage 0 to begin!</td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.rows.map((r, i) => `
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06); ${i === 0 ? 'background:rgba(16,185,129,0.09);' : ''}">
+            <td style="padding:6px 8px; font-weight:700; color:${i === 0 ? '#6ee7b7' : 'var(--silver-bright)'};">${i === 0 ? '👑 ' : ''}${r.label}</td>
+            <td style="padding:6px 8px; color:var(--silver-dim);">${r.stage}</td>
+            <td style="padding:6px 8px;">${r.count}</td>
+            <td style="padding:6px 8px;">${r.pass_pct}% (${r.passed}/${r.count})</td>
+            <td style="padding:6px 8px; font-weight:700;">${r.mean_bio !== null ? r.mean_bio.toFixed(4) : 'N/A'}</td>
+            <td style="padding:6px 8px;">${r.min_bio !== null ? r.min_bio.toFixed(4) : 'N/A'}</td>
+            <td style="padding:6px 8px;">${r.mean_pore !== null ? r.mean_pore : 'N/A'}</td>
+            <td style="padding:6px 8px;">${r.mean_rg !== null ? r.mean_rg : 'N/A'}</td>
+        </tr>
+    `).join('');
+}
+
+async function promoteCalibrationWinner() {
+    const helpers = getSelectedCalibHelpers();
+    const idLora = document.getElementById('calibIdentityLora').value;
+    const idW = parseFloat(document.getElementById('calibIdWeight').value) || 0.85;
+    if (!confirm(`Promote ${idLora} @ ${idW} + ${helpers.length} helper(s) to the Global 450 Stack?`)) return;
+    const res = await fetch('/api/calibration/promote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identity_lora: idLora, identity_weight: idW, helpers }),
+    });
+    const data = await res.json();
+    document.getElementById('calibQueueStatus').textContent = res.ok ? ('👑 ' + data.message) : ('❌ ' + (data.detail || 'Promote failed'));
+}
+
+async function switchGridToCalibration() {
+    const ws = document.getElementById('calibOutputDir').value.trim();
+    if (!ws) return;
+    document.getElementById('workspaceDirInput').value = ws;
+    closeCalibrationModal();
+    await applyWorkspaceDir(true);
+}
 </script>
 </body>
 </html>

@@ -26,6 +26,7 @@ sweep_rankings.db
 # Logs & Transient Telemetry
 *.log
 data/synthesis.log
+data/ui_usage_telemetry.jsonl
 logs/
 
 # Rolling Backups & Snapshots (Keep golden config templates tracked, not backups)
