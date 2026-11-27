@@ -44,6 +44,20 @@ class ZITPromptCaptionCompilerNode:
     FUNCTION = "compile_prompts"
     CATEGORY = "Vespera Dataset Suite/v2 Core"
 
+    def _sanitize_macro_wardrobe(self, wardrobe: str, footwear: str, tier: str, framing: str) -> Tuple[str, str]:
+        """Strip lower-body, hosiery, and footwear tokens on macro/T1 close-ups so ZIT doesn't hallucinate corner legs."""
+        f_low = (framing or "").lower()
+        if tier != "T1" and not any(k in f_low for k in ("macro", "close-up", "closeup", "headshot")):
+            return wardrobe, footwear
+        lower_re = re.compile(
+            r"\b(stockings?|tights|pantyhose|nylon|fishnet|hosiery|thigh-?highs?|garter|"
+            r"heels?|stilettos?|pumps|boots?|booties|sneakers?|sandals?|loafers?|flats|shoes?|footwear|"
+            r"mini-?skirts?|skirts?|trousers?|pants|jeans|leggings|shorts)\b",
+            re.IGNORECASE,
+        )
+        kept = [c.strip() for c in (wardrobe or "").split(",") if c.strip() and not lower_re.search(c)]
+        return ", ".join(kept), ""
+
     def _strip_invariants(self, text: str, strip_patterns: list) -> str:
         """Strips invariant biometric traits from text using regex to prevent training caption leakage."""
         cleaned = text
@@ -73,6 +87,12 @@ class ZITPromptCaptionCompilerNode:
         tier = slot_payload.get("tier", "T1")
         slot_id = slot_payload.get("slot_id", 0)
         seed = slot_payload.get("seed", 0)
+        wardrobe_clean, footwear_clean = self._sanitize_macro_wardrobe(
+            slot_payload.get("wardrobe", ""),
+            slot_payload.get("footwear", ""),
+            tier,
+            slot_payload.get("framing", ""),
+        )
 
         # 1. Resolve Cosmetics & Hair Styling
         if is_bare:
@@ -139,8 +159,8 @@ class ZITPromptCaptionCompilerNode:
                 f"with {slot_payload.get('expression', '')}",
                 hair_chunk,
                 cosmetic_prompt_chunk,
-                slot_payload.get("wardrobe", ""),
-                slot_payload.get("footwear", ""),
+                wardrobe_clean,
+                footwear_clean,
                 scene_part,
                 lighting_part,
                 slot_payload.get("optics", ""),
@@ -160,8 +180,8 @@ class ZITPromptCaptionCompilerNode:
                 f"with {slot_payload.get('expression', '')}",
                 hair_chunk,
                 cosmetic_prompt_chunk,
-                slot_payload.get("wardrobe", ""),
-                slot_payload.get("footwear", ""),
+                wardrobe_clean,
+                footwear_clean,
                 scene_part,
                 lighting_part,
                 slot_payload.get("optics", ""),
@@ -193,8 +213,8 @@ class ZITPromptCaptionCompilerNode:
             f"{slot_payload.get('expression', '')}, "
             f"{hair_chunk}, "
             f"{cosmetic_caption_chunk}, "
-            f"{slot_payload.get('wardrobe', '')}, "
-            f"{slot_payload.get('footwear', '')}, "
+            f"{wardrobe_clean}, "
+            f"{footwear_clean}, "
             f"{slot_payload.get('scene', '')}, "
             f"{slot_payload.get('lighting', '')}"
         )

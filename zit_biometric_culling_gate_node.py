@@ -212,6 +212,15 @@ class ZITBiometricCullingGateNode:
         face_crop = self._extract_face_crop(pil_img)
         lap_score, rg_ratio = self._compute_dermal_metrics(face_crop)
 
+        slot_in_tier = slot_payload.get("slot_in_tier", slot_id + 1)
+        # Tier- & angle-aware biometric threshold (frontal T1/T2 stays strict; profiles & distant T3-T5 relax slightly)
+        if tier in ("T1", "T2") and slot_in_tier in (5, 6):
+            effective_min_bio = min(min_biometric_sim, 0.55)
+        elif tier in ("T3", "T4", "T5"):
+            effective_min_bio = min(min_biometric_sim, 0.58)
+        else:
+            effective_min_bio = min_biometric_sim
+
         # Optional InsightFace buffalo_l Golden Centroid check
         biometric_sim = -1.0
         passed_biometric = True
@@ -222,7 +231,7 @@ class ZITBiometricCullingGateNode:
                 bgr_full = cv2.cvtColor(np.array(pil_img.convert("RGB")), cv2.COLOR_RGB2BGR)
                 emb = _extract_primary_embedding(bgr_full)
                 biometric_sim = round(float(emb @ centroid), 4) if emb is not None else 0.0
-                passed_biometric = biometric_sim >= min_biometric_sim
+                passed_biometric = biometric_sim >= effective_min_bio
 
         # Quality Gate Check
         passed_pore = lap_score >= min_dermal_pore_score
@@ -239,7 +248,6 @@ class ZITBiometricCullingGateNode:
             status = "FAIL_COLOR_BRONZER"
 
         # Save Image & Crop
-        slot_in_tier = slot_payload.get("slot_in_tier", slot_id + 1)
         round_num = slot_payload.get("round_number", 1)
         fname_base = f"{tier}_S{slot_in_tier:02d}_R{round_num:02d}"
         img_path = target_dir / f"{fname_base}.png"
@@ -281,7 +289,7 @@ class ZITBiometricCullingGateNode:
             "dermal_pore_score": lap_score,
             "rg_color_ratio": rg_ratio,
             "biometric_sim": biometric_sim,
-            "min_biometric_sim": min_biometric_sim,
+            "min_biometric_sim": effective_min_bio,
             "culling_status": status,
             "training_caption": training_caption_txt.strip(),
             "wardrobe": slot_payload.get("wardrobe", ""),

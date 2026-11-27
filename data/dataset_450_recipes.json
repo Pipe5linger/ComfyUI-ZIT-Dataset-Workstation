@@ -2,10 +2,10 @@
   "_description": "Vespera ZIT v2.0 Phase 2 Unified Global Stack Recipes: v4_3000 identity anchor + 4 lightweight realism/dermal/proportion stabilizers applied identically across T1-T5.",
   "master_identity": {
     "lora": "vespera_zit_fresh250_6000ada_v4.safetensors",
-    "default_strength_model": 0.85,
-    "default_strength_clip": 0.85,
+    "default_strength_model": 1.0,
+    "default_strength_clip": 1.0,
     "enabled": true,
-    "role": "Phase 2 Identity Anchor: v4_3000 (best overall buffalo_l benchmark across BareFace + stress prompts)."
+    "role": "Promoted via 450 Studio Calibration Lab"
   },
   "tiers": {
     "T1": {
@@ -19,30 +19,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -52,30 +45,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -85,30 +71,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         }
@@ -117,30 +96,23 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.35,
-          "strength_clip": 0.15,
+          "strength_clip": 0.17,
           "enabled": true,
-          "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
           "lora": "Realism-Rebel_Authentic.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Documentary camera realism without facial drift"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
-          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "lora": "Detailer-Detail_Daemon.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Dermal micro-pore preservation"
-        },
-        {
-          "lora": "Photo-Raw_Realism.safetensors",
-          "strength_model": 0.22,
-          "strength_clip": 0.1,
-          "enabled": true,
-          "role": "Raw optical acutance (replaces Body-Age_Slider)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         }
       ]
     },
@@ -155,30 +127,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -188,30 +153,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -221,30 +179,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         }
@@ -253,30 +204,23 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.35,
-          "strength_clip": 0.15,
+          "strength_clip": 0.17,
           "enabled": true,
-          "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
           "lora": "Realism-Rebel_Authentic.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Documentary camera realism without facial drift"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
-          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "lora": "Detailer-Detail_Daemon.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Dermal micro-pore preservation"
-        },
-        {
-          "lora": "Photo-Raw_Realism.safetensors",
-          "strength_model": 0.22,
-          "strength_clip": 0.1,
-          "enabled": true,
-          "role": "Raw optical acutance (replaces Body-Age_Slider)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         }
       ]
     },
@@ -291,30 +235,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -324,30 +261,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -357,30 +287,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         }
@@ -389,30 +312,23 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.35,
-          "strength_clip": 0.15,
+          "strength_clip": 0.17,
           "enabled": true,
-          "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
           "lora": "Realism-Rebel_Authentic.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Documentary camera realism without facial drift"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
-          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "lora": "Detailer-Detail_Daemon.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Dermal micro-pore preservation"
-        },
-        {
-          "lora": "Photo-Raw_Realism.safetensors",
-          "strength_model": 0.22,
-          "strength_clip": 0.1,
-          "enabled": true,
-          "role": "Raw optical acutance (replaces Body-Age_Slider)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         }
       ]
     },
@@ -427,30 +343,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -460,30 +369,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -493,30 +395,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         }
@@ -525,30 +420,23 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.35,
-          "strength_clip": 0.15,
+          "strength_clip": 0.17,
           "enabled": true,
-          "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
           "lora": "Realism-Rebel_Authentic.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Documentary camera realism without facial drift"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
-          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "lora": "Detailer-Detail_Daemon.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Dermal micro-pore preservation"
-        },
-        {
-          "lora": "Photo-Raw_Realism.safetensors",
-          "strength_model": 0.22,
-          "strength_clip": 0.1,
-          "enabled": true,
-          "role": "Raw optical acutance (replaces Body-Age_Slider)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         }
       ]
     },
@@ -563,30 +451,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -596,30 +477,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         },
@@ -629,30 +503,23 @@
             {
               "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
               "strength_model": 0.35,
-              "strength_clip": 0.15,
+              "strength_clip": 0.17,
               "enabled": true,
-              "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
               "lora": "Realism-Rebel_Authentic.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Documentary camera realism without facial drift"
+              "role": "Promoted via 450 Studio Calibration Lab"
             },
             {
-              "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+              "lora": "Detailer-Detail_Daemon.safetensors",
               "strength_model": 0.24,
               "strength_clip": 0.12,
               "enabled": true,
-              "role": "Dermal micro-pore preservation"
-            },
-            {
-              "lora": "Photo-Raw_Realism.safetensors",
-              "strength_model": 0.22,
-              "strength_clip": 0.1,
-              "enabled": true,
-              "role": "Raw optical acutance (replaces Body-Age_Slider)"
+              "role": "Promoted via 450 Studio Calibration Lab"
             }
           ]
         }
@@ -661,30 +528,23 @@
         {
           "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
           "strength_model": 0.35,
-          "strength_clip": 0.15,
+          "strength_clip": 0.17,
           "enabled": true,
-          "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
           "lora": "Realism-Rebel_Authentic.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Documentary camera realism without facial drift"
+          "role": "Promoted via 450 Studio Calibration Lab"
         },
         {
-          "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+          "lora": "Detailer-Detail_Daemon.safetensors",
           "strength_model": 0.24,
           "strength_clip": 0.12,
           "enabled": true,
-          "role": "Dermal micro-pore preservation"
-        },
-        {
-          "lora": "Photo-Raw_Realism.safetensors",
-          "strength_model": 0.22,
-          "strength_clip": 0.1,
-          "enabled": true,
-          "role": "Raw optical acutance (replaces Body-Age_Slider)"
+          "role": "Promoted via 450 Studio Calibration Lab"
         }
       ]
     }
@@ -693,30 +553,23 @@
     {
       "lora": "Body-Skinny_Voluptuous_Slider.safetensors",
       "strength_model": 0.35,
-      "strength_clip": 0.15,
+      "strength_clip": 0.17,
       "enabled": true,
-      "role": "Phase 2 proportion stabilizer (dialed down from 0.75 to avoid double-stacking v4_3000)"
+      "role": "Promoted via 450 Studio Calibration Lab"
     },
     {
       "lora": "Realism-Rebel_Authentic.safetensors",
       "strength_model": 0.24,
       "strength_clip": 0.12,
       "enabled": true,
-      "role": "Documentary camera realism without facial drift"
+      "role": "Promoted via 450 Studio Calibration Lab"
     },
     {
-      "lora": "Skin-Pore_Texture_Photoreal.safetensors",
+      "lora": "Detailer-Detail_Daemon.safetensors",
       "strength_model": 0.24,
       "strength_clip": 0.12,
       "enabled": true,
-      "role": "Dermal micro-pore preservation"
-    },
-    {
-      "lora": "Photo-Raw_Realism.safetensors",
-      "strength_model": 0.22,
-      "strength_clip": 0.1,
-      "enabled": true,
-      "role": "Raw optical acutance (replaces Body-Age_Slider)"
+      "role": "Promoted via 450 Studio Calibration Lab"
     }
   ]
 }
