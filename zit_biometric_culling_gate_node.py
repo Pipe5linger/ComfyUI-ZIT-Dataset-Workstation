@@ -53,6 +53,7 @@ class ZITBiometricCullingGateNode:
                 "active_lora_stack": ("STRING", {"forceInput": True, "multiline": True}),
                 "custom_output_dir": ("STRING", {"default": "", "multiline": False}),
                 "golden_anchor_dir": ("STRING", {"default": "", "multiline": False}),
+                "save_txt_caption": ("BOOLEAN", {"default": False}),
             }
         }
 
@@ -110,7 +111,8 @@ class ZITBiometricCullingGateNode:
         max_rg_ratio_guard: float = 1.65,
         active_lora_stack: str = "[]",
         custom_output_dir: str = "",
-        golden_anchor_dir: str = ""
+        golden_anchor_dir: str = "",
+        save_txt_caption: bool = False
     ):
         # Resolve output destination without any hardcoded project paths
         raw_out = (custom_output_dir or "").strip()
@@ -162,7 +164,8 @@ class ZITBiometricCullingGateNode:
 
         pil_img.save(img_path, format="PNG")
         face_crop.save(crop_path, format="PNG")
-        txt_path.write_text(training_caption_txt.strip(), encoding="utf-8")
+        if save_txt_caption and training_caption_txt and training_caption_txt.strip():
+            txt_path.write_text(training_caption_txt.strip(), encoding="utf-8")
 
         # Parse active LoRA stack payload
         lora_stack_data = []
