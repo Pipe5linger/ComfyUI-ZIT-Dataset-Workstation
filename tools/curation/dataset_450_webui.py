@@ -2375,7 +2375,7 @@ def promote_calibration_winner(body: dict = Body(...)):
 
 TELEMETRY_LOG_PATH = DATA_DIR / "ui_usage_telemetry.jsonl"
 FACE_REFS_DIR = COMFY_OUTPUT_ROOT / "Face_references"
-BODY_REFS_DIR = COMFY_OUTPUT_ROOT / "reference_anchors"
+BODY_REFS_DIR = BASE_DIR / "Golden_Vault_Archive" / "T2"
 
 
 @app.post("/api/telemetry/event")

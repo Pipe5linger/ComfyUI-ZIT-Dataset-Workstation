@@ -38,8 +38,8 @@
             padding: 14px 22px;
             transition: padding-right 0.25s ease;
         }
-        body.ref-docked { padding-right: 450px; }
-        body.ref-docked.ref-wide { padding-right: 690px; }
+        body.ref-docked { padding-top: 348px; }
+        body.ref-docked.ref-wide { padding-top: 528px; }
 
         header {
             display: flex;
@@ -552,21 +552,24 @@
         .ref-drawer {
             position: fixed;
             top: 0;
+            left: 0;
             right: 0;
-            height: 100vh;
-            width: 440px;
-            background: #09090f;
-            border-left: 1px solid rgba(56, 189, 248, 0.4);
-            transform: translateX(100%);
-            transition: transform 0.25s ease, width 0.2s ease;
+            height: 340px;
+            width: 100%;
+            background: rgba(9, 9, 15, 0.97);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(56, 189, 248, 0.5);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+            transform: translateY(-100%);
+            transition: transform 0.25s ease, height 0.2s ease;
             z-index: 8500;
             display: flex;
             flex-direction: column;
         }
-        .ref-drawer.open { transform: translateX(0); }
-        .ref-drawer.wide { width: 680px; }
-        .ref-viewport { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #050508; padding: 10px; }
-        .ref-viewport img { max-width: 100%; border-radius: 6px; }
+        .ref-drawer.open { transform: translateY(0); }
+        .ref-drawer.wide { height: 520px; }
+        .ref-viewport { flex: 1; overflow: auto; background: #050508; padding: 8px; }
+        .ref-viewport img { max-height: 100%; max-width: 100%; width: auto; height: auto; border-radius: 6px; }
 
         .quota-modal-box {
             width: 720px;
@@ -864,25 +867,27 @@
 <!-- Ground-Truth Reference Drawer -->
 <div id="refDrawer" class="ref-drawer">
     <div class="lightbox-header" style="flex-wrap:wrap; gap:6px;">
-        <b style="color:#7dd3fc; font-size:13px;">🧬 Reference &amp; Anchor Inspector</b>
-        <div style="display:flex; gap:6px; align-items:center;">
-            <label style="font-size:11px; color:var(--silver-dim);">Zoom <span id="refZoomLabel">100%</span></label>
-            <input id="refZoomSlider" type="range" min="100" max="300" step="10" value="100" oninput="setRefZoom(this.value)" style="width:76px; accent-color:#38bdf8;">
+        <b style="color:#7dd3fc; font-size:13px;">🧬 Reference Inspector</b>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <button class="chip" onclick="stepRefAnchor(-1)" title="Previous anchor">◀</button>
+            <span id="refIndexLabel" style="font-size:11px; color:var(--silver-dim); min-width:44px; text-align:center;">1 / 1</span>
+            <button class="chip" onclick="stepRefAnchor(1)" title="Next anchor">▶</button>
+            <label style="font-size:11px; color:var(--silver-dim); margin-left:4px;">Zoom <span id="refZoomLabel">100%</span></label>
+            <input id="refZoomSlider" type="range" min="100" max="350" step="10" value="100" oninput="setRefZoom(this.value)" style="width:74px; accent-color:#38bdf8;">
             <button class="chip" onclick="setRefZoom(100)" title="Reset zoom">1:1</button>
-            <button class="chip" onclick="toggleRefWide()">◨ Wide</button>
+            <button class="chip" onclick="toggleRefWide()">⬍ Tall</button>
             <button class="chip" onclick="toggleRefDrawer(false)">✖</button>
         </div>
     </div>
-    <div style="display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2);">
-        <button class="tab-btn active" id="refTabSheet" onclick="selectRefTab('sheet')" style="padding:4px 10px; font-size:11.5px;">📋 6-Panel Sheet</button>
-        <button class="tab-btn" id="refTabFace" onclick="selectRefTab('face')" style="padding:4px 10px; font-size:11.5px;">🎯 Face Anchors (<span id="refFaceCount">0</span>)</button>
-        <button class="tab-btn" id="refTabBody" onclick="selectRefTab('body')" style="padding:4px 10px; font-size:11.5px;">💃 Body/Angles (<span id="refBodyCount">0</span>)</button>
+    <div style="display:flex; gap:6px; padding:6px 10px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2);">
+        <button class="tab-btn active" id="refTabSheet" onclick="selectRefTab('sheet')" style="padding:4px 9px; font-size:11.5px;">📋 6-Panel</button>
+        <button class="tab-btn" id="refTabFace" onclick="selectRefTab('face')" style="padding:4px 9px; font-size:11.5px;">🎯 Face (<span id="refFaceCount">0</span>)</button>
+        <button class="tab-btn" id="refTabBody" onclick="selectRefTab('body')" style="padding:4px 9px; font-size:11.5px;">💃 Body/T2 (<span id="refBodyCount">0</span>)</button>
+        <span id="refFileLabel" style="margin-left:auto; font-size:11px; color:#93c5fd; align-self:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:150px;">6-Panel Sheet</span>
     </div>
-    <div class="ref-viewport" style="overflow:auto; flex:1; display:flex; flex-direction:column; gap:10px; padding:10px;">
-        <div style="overflow:auto; text-align:center; border-radius:6px; background:#090910;">
-            <img id="refImg" src="/api/master_reference" alt="Vespera Reference" style="max-width:100%; transform-origin:top center; transition:transform 0.1s ease;" onclick="setRefZoom(100)">
-        </div>
-        <div id="refThumbGrid" style="display:none; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:6px;"></div>
+    <div id="refThumbGrid" style="display:none; gap:6px; padding:6px 10px; overflow-x:auto; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.35); flex-shrink:0;"></div>
+    <div id="refScrollBox" class="ref-viewport" style="overflow:auto; flex:1; padding:8px; background:#090910; cursor:grab; text-align:center;">
+        <img id="refImg" src="/api/master_reference" alt="Vespera Reference" draggable="false" style="max-height:100%; width:auto; max-width:100%; display:block; margin:0 auto; border-radius:6px; user-select:none;">
     </div>
 </div>
 
@@ -1583,6 +1588,9 @@ document.addEventListener('keydown', (e) => {
 /* Reference Drawer */
 let _refAnchorsLoaded = false;
 let _refAnchors = { face: [], body: [] };
+let _refActiveTab = 'sheet';
+let _refActiveIdx = 0;
+
 function toggleRefDrawer(force = null) {
     const d = document.getElementById('refDrawer');
     const open = force !== null ? force : !d.classList.contains('open');
@@ -1597,11 +1605,19 @@ function toggleRefWide() {
     document.body.classList.toggle('ref-wide', wide);
 }
 function setRefZoom(val) {
-    const z = parseInt(val, 10) || 100;
+    const z = Math.max(100, Math.min(350, parseInt(val, 10) || 100));
     document.getElementById('refZoomSlider').value = z;
     document.getElementById('refZoomLabel').textContent = z + '%';
     const img = document.getElementById('refImg');
-    img.style.transform = `scale(${z / 100})`;
+    if (z <= 100) {
+        img.style.width = 'auto';
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = '100%';
+    } else {
+        img.style.maxHeight = 'none';
+        img.style.maxWidth = 'none';
+        img.style.width = Math.round(z * 0.45) + '%';
+    }
 }
 async function loadRefAnchors() {
     try {
@@ -1613,7 +1629,26 @@ async function loadRefAnchors() {
         document.getElementById('refBodyCount').textContent = (_refAnchors.body || []).length;
     } catch (e) {}
 }
+function showRefIndex(idx) {
+    if (_refActiveTab === 'sheet') return;
+    const list = _refActiveTab === 'face' ? (_refAnchors.face || []) : (_refAnchors.body || []);
+    if (!list.length) return;
+    _refActiveIdx = ((idx % list.length) + list.length) % list.length;
+    const fn = list[_refActiveIdx];
+    document.getElementById('refImg').src = `/api/reference_image?group=${_refActiveTab}&fname=${encodeURIComponent(fn)}`;
+    document.getElementById('refIndexLabel').textContent = `${_refActiveIdx + 1} / ${list.length}`;
+    document.getElementById('refFileLabel').textContent = fn.replace('.png', '');
+    document.querySelectorAll('.ref-strip-thumb').forEach((el, i) => {
+        el.style.borderColor = (i === _refActiveIdx) ? '#38bdf8' : 'var(--border)';
+        el.style.opacity = (i === _refActiveIdx) ? '1' : '0.65';
+    });
+}
+function stepRefAnchor(delta) {
+    showRefIndex(_refActiveIdx + delta);
+}
 function selectRefTab(tab) {
+    _refActiveTab = tab;
+    _refActiveIdx = 0;
     ['Sheet', 'Face', 'Body'].forEach(t => {
         document.getElementById('refTab' + t).classList.toggle('active', t.toLowerCase() === tab);
     });
@@ -1623,16 +1658,39 @@ function selectRefTab(tab) {
     if (tab === 'sheet') {
         grid.style.display = 'none';
         img.src = '/api/master_reference';
+        document.getElementById('refIndexLabel').textContent = '1 / 1';
+        document.getElementById('refFileLabel').textContent = '6-Panel Sheet';
         return;
     }
     const list = tab === 'face' ? (_refAnchors.face || []) : (_refAnchors.body || []);
-    grid.style.display = 'grid';
+    grid.style.display = 'flex';
     grid.innerHTML = list.map((fn, idx) => {
         const url = `/api/reference_image?group=${tab}&fname=${encodeURIComponent(fn)}`;
-        if (idx === 0) img.src = url;
-        return `<img src="${url}" title="${fn}" onclick="document.getElementById('refImg').src=this.src; setRefZoom(100);" style="width:100%; height:96px; object-fit:cover; border-radius:4px; cursor:pointer; border:1px solid var(--border);">`;
+        return `<img class="ref-strip-thumb" src="${url}" title="${fn}" onclick="showRefIndex(${idx})" style="width:54px; height:64px; flex-shrink:0; object-fit:cover; border-radius:4px; cursor:pointer; border:2px solid var(--border);">`;
     }).join('');
+    showRefIndex(0);
 }
+// Mouse-wheel zoom & click-drag pan inside Reference Inspector
+(() => {
+    const box = document.getElementById('refScrollBox');
+    if (!box) return;
+    box.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const cur = parseInt(document.getElementById('refZoomSlider').value, 10) || 100;
+        setRefZoom(cur + (e.deltaY < 0 ? 20 : -20));
+    }, { passive: false });
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    box.addEventListener('mousedown', (e) => {
+        dragging = true; sx = e.clientX; sy = e.clientY; sl = box.scrollLeft; st = box.scrollTop;
+        box.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        box.scrollLeft = sl - (e.clientX - sx);
+        box.scrollTop = st - (e.clientY - sy);
+    });
+    window.addEventListener('mouseup', () => { dragging = false; box.style.cursor = 'grab'; });
+})();
 
 /* Silent UI Usage Telemetry (sendBeacon) */
 document.addEventListener('click', (ev) => {
