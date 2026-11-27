@@ -38,7 +38,7 @@ from PIL import Image
 import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import curation_studio_webui as recipe_core  # noqa: E402
+import recipe_core  # noqa: E402
 import vision_synthesis  # noqa: E402
 
 app = FastAPI(title="Vespera ZIT 450-Dataset Balance & Curation Studio")
