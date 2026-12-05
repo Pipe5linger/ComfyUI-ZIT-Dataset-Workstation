@@ -56,7 +56,7 @@
       "pose": "Extreme macro photography with tight focal framing on the face. Sharp 90-degree pure side profile facing left, neck extended gracefully, showcasing refined nose bridge, full lip projection, ear geometry and cheekbone contour. Hyper-detailed iris with amber-gold flecks, individual eyelashes, and authentic epidermal pores",
       "expression": "an alluring contemplative expression gazing forward into warm ambient shadows",
       "attire": "bare shoulders and neck",
-      "env": "inside an opulent private French boudoir with vintage mirrors and warm ambient shadows",
+      "env": "inside an opulent private French editorial studio with vintage mirrors and warm ambient shadows",
       "rig": "Gordon Willis (Baltar 50mm f/2.0 Low-Key Sepia)",
       "physics": "realskin, high-fidelity subsurface scattering with soft biological skin warmth, natural pore structure without plastic smoothing"
     },
@@ -86,7 +86,7 @@
       "pose": "Extreme macro photography with tight focal framing on the face. Torso rotated 60 degrees away to the right, head turned back over left shoulder with casual elegance, left clavicle and trapezius muscle engaged, looking back over shoulder. Hyper-detailed iris with amber-gold flecks, individual eyelashes, and authentic epidermal pores",
       "expression": "a sultry sidelong glance over left shoulder with heavy-lidded hazel eyes and parted soft lips",
       "attire": "bare shoulders and neck",
-      "env": "in a private high-fashion boudoir with deep velvet drapery and warm amber rim lighting",
+      "env": "in a private high-fashion editorial studio with deep velvet drapery and warm amber rim lighting",
       "rig": "Ridley Scott (Panavision 50mm f/1.4 Anamorphic)",
       "physics": "realskin, high-fidelity subsurface scattering with soft biological skin warmth, natural pore structure without plastic smoothing"
     },
@@ -126,7 +126,7 @@
       "pose": "Extreme macro photography with tight focal framing on the face. Bird's-eye overhead close-up portrait, reclining on back with voluminous Mediterranean spiral corkscrew spiral curls fanned out across dark silk pillow, face framed from above. Hyper-detailed iris with amber-gold flecks, individual eyelashes, and authentic epidermal pores",
       "expression": "a dreamy, relaxed bedroom gaze looking straight up into the lens with soft natural lips",
       "attire": "bare shoulders and neck",
-      "env": "in a private high-fashion boudoir with deep velvet drapery and warm amber rim lighting",
+      "env": "in a private high-fashion editorial studio with deep velvet drapery and warm amber rim lighting",
       "rig": "Wong Kar-Wai (Cooke 40mm f/1.4 Neon)",
       "physics": "realskin, high-fidelity subsurface scattering with soft biological skin warmth, natural pore structure without plastic smoothing"
     },
@@ -155,10 +155,10 @@
     {
       "tier": "Tier 2: Raw Anatomy",
       "name": "Anatomy Slot 01 (Kneeling Frontal Proportions)",
-      "pose": "Full body or medium shot capturing complete anatomical proportion. Kneeling tall with spine erect, both hands resting on bare 30-inch muscular thighs, narrow 24-inch waist and flared 38-inch hips in direct frontal view, quadriceps and abdominal muscle definition visible",
+      "pose": "Full body or medium shot capturing complete anatomical proportion. Kneeling tall with spine erect, both hands resting on natural 30-inch muscular thighs, narrow 24-inch waist and flared 38-inch hips in direct frontal view, quadriceps and abdominal muscle definition visible",
       "expression": "a confident direct gaze with soft-smudged smoky eyeliner and subtle knowing smirk",
-      "attire": "completely nude, bare unblemished realskin with anatomical precision",
-      "env": "in an intimate candlelit Parisian boudoir with obsidian black satin sheets and warm ambient shadows",
+      "attire": "wearing sleek matte charcoal fitted athletic bodysuit with clean architectural seams",
+      "env": "inside bright minimalist architectural daylight studio with warm oiled oak floorboards and raw concrete feature wall",
       "rig": "Stanley Kubrick (Zeiss 50mm f/0.7 Candlelit)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -166,9 +166,9 @@
       "tier": "Tier 2: Raw Anatomy",
       "name": "Anatomy Slot 02 (Reclining Torso 3/4 Hip Curve)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Cowboy medium shot, reclining on one elbow across satin pillows, torso twisted 30 degrees to accentuate waist-to-hip ratio and natural bust silhouette, oblique muscles tensed on one side",
-      "expression": "a sultry half-lidded gaze looking over bare shoulder with parted soft naturally contoured lips",
-      "attire": "sheer black micro-lace bralette with delicate high-waist silk thong",
-      "env": "in an opulent Parisian master bedroom suite with deep crimson silk velvet bedding",
+      "expression": "a sultry half-lidded gaze looking over natural shoulder with parted soft naturally contoured lips",
+      "attire": "wearing tailored matte black high-waist athletic leggings and fitted studio sports crop top",
+      "env": "in a spacious Parisian high-ceiling dance atelier with matte plaster walls and natural skylight diffusion",
       "rig": "Roger Deakins (Arri LF 32mm Tungsten)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -177,8 +177,8 @@
       "name": "Anatomy Slot 03 (Standing Frontal Contrapposto)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Full body shot from head to toe, standing in natural contrapposto with weight on right hip, hands resting on waistline, showing athletic leg definition and 0.66 waist-to-hip ratio",
       "expression": "a dominant poised expression with arched sable brows and direct eye contact",
-      "attire": "completely nude, bare realskin with natural biological dermal tones",
-      "env": "high-end commercial fashion studio with neutral medium-grey background",
+      "attire": "wearing sculptural dark espresso fitted sleeveless studio unitard",
+      "env": "inside a clean commercial editorial studio with neutral slate backdrop and soft directional window light",
       "rig": "David Fincher (Red 8K Leica 27mm Monochromatic)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -187,18 +187,18 @@
       "name": "Anatomy Slot 04 (Standing 3/4 Rear Arch)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Full body three-quarter rear silhouette, standing with arched lower spine, one hand on hip, head turned back over shoulder, 38-inch hip curve and 30-inch thighs in profile",
       "expression": "an alluring sidelong glance with smudged smoky eyeliner and enigmatic half-smile",
-      "attire": "bare realskin, minimalist high-cut silk brief accentuating hip contour",
-      "env": "in a luxury penthouse suite overlooking rainy Paris skyline at 3 AM",
+      "attire": "wearing minimalist matte slate seamless athletic compression set",
+      "env": "in a tranquil architectural sunlit loft with smooth micro-cement floors and sculptural shadow lines",
       "rig": "Denis Villeneuve (Alexa 65 Anamorphic 50mm)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
     {
       "tier": "Tier 2: Raw Anatomy",
-      "name": "Anatomy Slot 05 (Steamy Bath Reclining)",
-      "pose": "Full body or medium shot capturing complete anatomical proportion. Medium close shot, reclining in marble clawfoot tub, arms resting along rim, bare wet collarbone and shoulders glistening with water droplets, chest partially submerged",
+      "name": "Anatomy Slot 05 (Sculptural Plinth Recline)",
+      "pose": "Full body or medium shot seated gracefully on a matte stone studio plinth, showing balanced shoulders, waist, and posture.",
       "expression": "a relaxed breathless sensual expression with head tilted back and parted lips",
-      "attire": "completely nude, wet bare realskin glistening under soft amber light",
-      "env": "in a steamy private marble bathroom with oversized clawfoot tub and warm atmospheric mist",
+      "attire": "wearing crisp ivory ribbed studio tank top and high-waist dark charcoal fitted leggings",
+      "env": "inside bright minimalist architectural daylight studio with warm oiled oak floorboards and raw concrete feature wall",
       "rig": "Stanley Kubrick (Zeiss 50mm f/0.7 Candlelit)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -207,8 +207,8 @@
       "name": "Anatomy Slot 06 (Seated Cross-Legged Torso)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Cowboy medium shot, seated cross-legged on polished floor with straight spine, hands resting on knees, showing defined ribcage, waist, and quadriceps symmetry",
       "expression": "a calm serene analytical expression engaging the camera directly",
-      "attire": "minimalist charcoal silk slip unbuttoned revealing bare chest",
-      "env": "concrete minimalist photo studio with smooth polished grey floor",
+      "attire": "wearing sleek midnight-navy sculpted sleeveless leotard with matte architectural lines",
+      "env": "in a spacious Parisian high-ceiling dance atelier with matte plaster walls and natural skylight diffusion",
       "rig": "Roger Deakins (Arri LF 32mm Tungsten)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -217,8 +217,8 @@
       "name": "Anatomy Slot 07 (Side Lying Hip Curve)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Full body horizontal shot, lying on side with legs loosely stacked, top hip pushed forward, hand tracing waist curve, 0.66 ratio clearly visible",
       "expression": "a dreamy bedroom expression with heavy-lidded hazel eyes",
-      "attire": "completely nude, bare unblemished realskin",
-      "env": "reclining across a vintage velvet chaise lounge beside marble fireplace",
+      "attire": "wearing sleek matte charcoal fitted athletic bodysuit with clean architectural seams",
+      "env": "inside a clean commercial editorial studio with neutral slate backdrop and soft directional window light",
       "rig": "Gordon Willis (Baltar 50mm f/2.0 Low-Key Sepia)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -227,8 +227,8 @@
       "name": "Anatomy Slot 08 (Athletic Stretch Overhead)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Full body shot, standing tall stretching arms overhead with fingers interlaced, elongating torso and ribcage, narrow waist and athletic abs visible",
       "expression": "a playful confident smile with clean white teeth",
-      "attire": "minimalist black silk micro-harness top and sheer bottoms",
-      "env": "neutral studio backdrop with seamless dark charcoal cyclorama wall",
+      "attire": "wearing tailored matte black high-waist athletic leggings and fitted studio sports crop top",
+      "env": "in a tranquil architectural sunlit loft with smooth micro-cement floors and sculptural shadow lines",
       "rig": "Helmut Newton (Hasselblad 80mm B&W High-Fashion)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -237,8 +237,8 @@
       "name": "Anatomy Slot 09 (All-Fours Arched Spine)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Medium full shot, propped on hands and knees with arched spine, weight on hands, showing muscular shoulders, narrow waist, and flared hips",
       "expression": "an intense commanding stare with dilated pupils and soft-smudged smoky kohl liner",
-      "attire": "completely nude, bare realskin",
-      "env": "in a private high-fashion boudoir with deep velvet drapery",
+      "attire": "wearing sculptural dark espresso fitted sleeveless studio unitard",
+      "env": "inside bright minimalist architectural daylight studio with warm oiled oak floorboards and raw concrete feature wall",
       "rig": "Quentin Tarantino (Ultra Speed 40mm Punchy)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     },
@@ -247,8 +247,8 @@
       "name": "Anatomy Slot 10 (Seated Forward Lean)",
       "pose": "Full body or medium shot capturing complete anatomical proportion. Cowboy shot, leaning forward with elbows on knees, resting chin on palm, gazing intensely up at camera, chest and collarbone prominent",
       "expression": "an alluring intimate gaze with parted soft naturally contoured lips and amber flecks",
-      "attire": "open silk robe draped off bare shoulders and chest",
-      "env": "in a candlelit luxury suite with carved oak headboard",
+      "attire": "wearing minimalist matte slate seamless athletic compression set",
+      "env": "in a spacious Parisian high-ceiling dance atelier with matte plaster walls and natural skylight diffusion",
       "rig": "Stanley Kubrick (Zeiss 50mm f/0.7 Candlelit)",
       "physics": "realskin, authentic biological micro-textures, warm subcutaneous dermal scattering, and zero plastic smoothing"
     }
@@ -269,7 +269,7 @@
       "name": "Wardrobe Slot 02 (Ivory Power Suit)",
       "pose": "Low-angle three-quarter standing shot looking slightly down at camera, hands hooked in trouser pockets, blazer falling open",
       "expression": "an authoritative commanding expression with sharp analytical eye contact",
-      "attire": "Wearing an impeccably tailored cream-ivory linen double-breasted suit open over black chantilly lace bralette",
+      "attire": "Wearing an impeccably tailored cream-ivory linen double-breasted suit open over black chantilly lace studio crop top",
       "env": "in an ultra-modern glass-walled office suite overlooking rainy Paris twilight",
       "rig": "David Fincher (Red 8K Leica 27mm Monochromatic)",
       "physics": "textured crisp Italian linen fabric with visible weave and natural drape"
@@ -299,8 +299,8 @@
       "name": "Wardrobe Slot 05 (Lace Corset & Gold Palazzo)",
       "pose": "Reclining full-length shot, lounging diagonally across antique velvet chaise, one arm draped over backrest",
       "expression": "an alluring intimate gaze with a subtle knowing half-smile",
-      "attire": "Wearing a structured obsidian French chantilly lace corset with sheer side panels and champagne-gold silk palazzo trousers",
-      "env": "in an intimate Marais boudoir beside a roaring marble fireplace with antique gilded mirrors",
+      "attire": "Wearing a structured obsidian French chantilly lace corset with lightweight side panels and champagne-gold silk palazzo trousers",
+      "env": "in an intimate Marais editorial studio beside a roaring marble fireplace with antique gilded mirrors",
       "rig": "Stanley Kubrick (Zeiss 50mm f/0.7 Candlelit)",
       "physics": "delicate French chantilly lace openwork casting lattice shadows onto realskin, fluid silk pooled on velvet"
     },
@@ -329,10 +329,10 @@
       "name": "Wardrobe Slot 08 (Crimson Kimono & Lace)",
       "pose": "Three-quarter action shot, walking toward camera while gathering lapels of billowing silk kimono in mid-stride",
       "expression": "a sultry seductive bedroom gaze with parted soft naturally contoured lips",
-      "attire": "Wearing a vibrant crimson silk floral jacquard kimono robe with gold dragon embroidery over black lace lingerie",
+      "attire": "Wearing a vibrant crimson silk floral jacquard kimono robe with gold dragon embroidery over black lace loungewear",
       "env": "in a candlelit luxury suite with dark carved mahogany headboard and bronze floor candelabras",
       "rig": "Gordon Willis (Baltar 50mm f/2.0 Low-Key Sepia)",
-      "physics": "translucent sheer lace tension revealing warm realskin texture, fluid crimson silk with motion blur"
+      "physics": "translucent lightweight lace tension revealing warm realskin texture, fluid crimson silk with motion blur"
     },
     {
       "tier": "Tier 3: Wardrobe Agnosticism",
@@ -386,13 +386,13 @@
     },
     {
       "tier": "Tier 3: Wardrobe Agnosticism",
-      "name": "Wardrobe Slot 14 (Gold Lam\u00e9 Gown)",
+      "name": "Wardrobe Slot 14 (Gold Lamé Gown)",
       "pose": "Full-length fashion editorial shot, arching spine gracefully with one arm raised brushing hair back",
       "expression": "a haughty commanding look of supreme elegance with sculpted cheekbones",
-      "attire": "Wearing a liquid metallic molten-gold lam\u00e9 asymmetrical one-shoulder evening gown with thigh-high slit",
+      "attire": "Wearing a liquid metallic molten-gold lamé asymmetrical one-shoulder evening gown with thigh-high slit",
       "env": "in a minimalist marble gallery hall with tall arched windows and dramatic golden light shafts",
       "rig": "Denis Villeneuve (Alexa 65 Anamorphic 50mm)",
-      "physics": "molten liquid gold lam\u00e9 reflecting undulating warm highlights across body contours"
+      "physics": "molten liquid gold lamé reflecting undulating warm highlights across body contours"
     },
     {
       "tier": "Tier 3: Wardrobe Agnosticism",

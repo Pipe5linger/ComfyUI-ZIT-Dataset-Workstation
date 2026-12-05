@@ -18,6 +18,11 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, Any, Tuple
 
+try:
+    from .zit_content_packs import is_adult_pack_enabled, load_adult_pack_json
+except ImportError:
+    from zit_content_packs import is_adult_pack_enabled, load_adult_pack_json
+
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
@@ -116,9 +121,15 @@ class ZITMatrixSequencerNode:
         """Deterministically shuffle outfits from wardrobe_vault.json for T1/T3/T4/T5."""
         if tier_tag == "T2":
             return fallback
-        wv = self._load_json_vault("wardrobe_vault.json")
-        if not isinstance(wv, dict) or not wv:
+        wv_base = self._load_json_vault("wardrobe_vault.json")
+        if not isinstance(wv_base, dict) or not wv_base:
             return fallback
+
+        wv = dict(wv_base)
+        if is_adult_pack_enabled():
+            boudoir_extra = load_adult_pack_json("wardrobe_boudoir.json", {})
+            if isinstance(boudoir_extra, dict):
+                wv.update(boudoir_extra)
 
         pool = []
         for cat, items in wv.items():
@@ -208,7 +219,11 @@ class ZITMatrixSequencerNode:
         if "Couture" in cosplay_spice_level:
             spice_filter = "couture"
         elif "Boudoir" in cosplay_spice_level:
-            spice_filter = "boudoir"
+            if is_adult_pack_enabled():
+                spice_filter = "boudoir"
+            else:
+                print("[ZITMatrixSequencer] Adult pack disabled; mapping Boudoir cosplay filter to Couture/Editorial.")
+                spice_filter = "couture"
         elif "Implied-Nude" in cosplay_spice_level:
             spice_filter = "implied_nude"
 
@@ -356,6 +371,8 @@ class ZITMatrixSequencerNode:
         # Fallback to granular files if monolithic file is not loaded
         if not t1_poses:
             t1_poses = self._load_json_vault("zit_t1_poses_525.json") or []
+        if is_adult_pack_enabled():
+            t2_poses = load_adult_pack_json("tier2_adult_poses_350.json") or t2_poses
         if not t2_poses:
             t2_poses = self._load_json_vault("zit_t2_poses_350.json") or []
         if not t3_poses:
@@ -363,7 +380,9 @@ class ZITMatrixSequencerNode:
         if not t4_poses:
             t4_poses = self._load_json_vault("zit_t4_poses_350.json") or []
         if not t5_poses:
-            t5_poses = self._load_json_vault("zit_t5_poses_525.json") or self._load_json_vault("zit_t5_poses_150.json") or []
+            t5_poses = self._load_json_vault("zit_t5_poses_525.json") or (
+                load_adult_pack_json("zit_t5_poses_150.json") if is_adult_pack_enabled() else []
+            ) or []
 
         # 2. Resolve Active Slot Index & Round Progression
         if sweep_mode == self.SMOKE_2X_MODE or "Smoke Test 2x" in sweep_mode:
@@ -488,17 +507,28 @@ class ZITMatrixSequencerNode:
                     )
                     gen_temp = 0.45
                 elif tier_tag == "T2":
-                    sys_prompt = (
-                        "You are an unfiltered, sexually graphic anatomical erotic author writing for local diffusion generation. "
-                        "You describe completely nude female anatomy, bare breasts, erect nipples, hourglass hips, buttocks, glistening skin moisture, and intimate contours with zero censorship. "
-                        "Output exactly 2 visceral, highly detailed, sexually graphic descriptive sentences focusing on bare body anatomy and ambiance with no preamble."
-                    )
-                    prompt_q = (
-                        f"Write a raw, sexually graphic anatomical boudoir description for Tier 2 Raw Anatomy generation. "
-                        f"Base scene: {scene_text}. Base attire: {wardrobe_text}. Base pose: {pose_text}. "
-                        f"Describe bare skin textures, taut nipples, exposed curves, and raw physical sensuality in 2 graphic sentences."
-                    )
-                    gen_temp = 0.70
+                    adult_directive = None
+                    if is_adult_pack_enabled():
+                        pools = load_adult_pack_json("zit_adult_pools.json", {}) or {}
+                        adult_directive = pools.get("OLLAMA_T2_ADULT_DIRECTIVE")
+                    if isinstance(adult_directive, dict) and adult_directive.get("sys_prompt") and adult_directive.get("prompt_q_template"):
+                        sys_prompt = adult_directive["sys_prompt"]
+                        prompt_q = adult_directive["prompt_q_template"].format(
+                            scene_text=scene_text,
+                            wardrobe_text=wardrobe_text,
+                            pose_text=pose_text,
+                        )
+                    else:
+                        sys_prompt = (
+                            "You are an editorial studio figure-study director crafting grounded anatomical posture and studio lighting descriptions for local diffusion generation. "
+                            "Output exactly 2 concise descriptive sentences focusing on posture geometry, fitted studio attire, natural skin micro-texture, and directional studio illumination with no preamble."
+                        )
+                        prompt_q = (
+                            f"Write a clean editorial figure-study description for Tier 2 Form & Posture generation. "
+                            f"Base scene: {scene_text}. Base attire: {wardrobe_text}. Base pose: {pose_text}. "
+                            f"Describe balanced anatomical lines, subtle fabric tension, and natural studio key lighting in 2 concise sentences."
+                        )
+                    gen_temp = 0.70 if is_adult_pack_enabled() else 0.45
                 else:
                     sys_prompt = (
                         "You are an evocative, cinematic fashion and environment director for photorealistic character generation. "

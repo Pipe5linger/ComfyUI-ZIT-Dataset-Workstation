@@ -14,6 +14,11 @@ except ModuleNotFoundError:
     folder_paths = None  # graceful fallback for standalone inspection
 
 try:
+    from .zit_content_packs import get_env_flag, is_adult_pack_enabled
+except ImportError:
+    from zit_content_packs import get_env_flag, is_adult_pack_enabled
+
+try:
     from .zit_data import (
         LORA_TIER1_ANCHORS,
         LORA_TIER2_ANATOMY,
@@ -64,8 +69,8 @@ except ImportError:
         BODY_SUBJECT_CONFLICTS,
     )
 
-DEFAULT_DB = r"D:\AI\Projects\antigravity-overdrive-sync\sync_state.db"
-DB_PATH = os.environ.get("ZIT_SYNC_DB_PATH", DEFAULT_DB)
+DEFAULT_DB = str(Path(__file__).resolve().parent / "data" / "sync_state.db")
+DB_PATH = get_env_flag("ZIT_SYNC_DB_PATH", DEFAULT_DB)
 UNIFIED_CATEGORY = "ZIT/Dataset Workstation"
 
 def fetch_live_vespera_traits() -> str:
@@ -485,9 +490,12 @@ class ZITDynamicWardrobeEngine:
         if wardrobe_level == "🎲 Full Stochastic (Random All)":
             chosen_key = rng.choice(list(WARDROBE_DATA.keys()))
         else:
-            chosen_key = tier_key_map.get(wardrobe_level, "lingerie")
+            chosen_key = tier_key_map.get(wardrobe_level, "glamorous")
 
-        tier_data = WARDROBE_DATA.get(chosen_key, WARDROBE_DATA["lingerie"])
+        fallback_key = "glamorous" if "glamorous" in WARDROBE_DATA else next(iter(WARDROBE_DATA))
+        if chosen_key not in WARDROBE_DATA:
+            chosen_key = fallback_key
+        tier_data = WARDROBE_DATA[chosen_key]
         main_item = rng.choice(tier_data["items"])
         
         acc_item = ""
@@ -663,11 +671,11 @@ class ZITMasterPromptWorkstation:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "rating_mode": (cls.RATING_MODES, {"default": "🎲 Stochastic Coin-Flip (Random NSFW / SFW)"}),
+                "rating_mode": (cls.RATING_MODES, {"default": "🍷 SFW Editorial & Haute Couture"}),
                 "cohesion_equalizer": (cls.COHESION_MODES, {"default": "🧠 Smart Context Equalizer (Matched Venue, Attire & Poses)"}),
                 "character_anchor": (cls.SUBJECT_MODES, {"default": "👑 Vespera (Photographic Baseline)"}),
                 "hair_state_mode": (cls.HAIR_MODES, {"default": "🎲 Dynamic Stochastic Hair (Bedhead, Wet, Tousled, Styled)"}),
-                "wardrobe_level": (cls.WARDROBE_TIERS, {"default": "🔞 Full Nudity (Anatomical Precision, Bare Realskin)"}),
+                "wardrobe_level": (cls.WARDROBE_TIERS, {"default": "🍸 Glamorous (Haute Couture, Velvet Gowns, Silk Drapery)"}),
                 "pose_action_mode": (cls.POSE_MODES, {"default": "🎯 Tier 1: Identity Anchors (Close-Ups & 3D Head Angles)"}),
                 "material_skin_physics": (cls.PHYSICS_MODES, {"default": "🎲 Dynamic / Matched Physics"}),
                 "scene_environment": (cls.SCENE_THEMES, {"default": "🎲 Dynamic Cinematics Matrix"}),
@@ -771,9 +779,13 @@ class ZITMasterPromptWorkstation:
             return clean_slug(slug[:35]) if slug else 'Custom_Wardrobe'
         
         if "Random" in rating_mode or "Stochastic" in rating_mode or "Coin-Flip" in rating_mode:
-            is_nsfw = rng.choice([True, False])
+            is_nsfw = rng.choice([True, False]) if is_adult_pack_enabled() else False
         else:
             is_nsfw = "NSFW" in rating_mode or "Explicit" in rating_mode
+
+        if is_nsfw and not is_adult_pack_enabled():
+            print("[ZITMasterPromptWorkstation] Adult pack disabled/not installed; falling back to SFW Editorial mode.")
+            is_nsfw = False
 
         use_equalizer = "Smart Context Equalizer" in cohesion_equalizer
 
@@ -798,7 +810,10 @@ class ZITMasterPromptWorkstation:
             else:
                 chosen_tier_name = tier_key_map.get(wardrobe_level, "nudity" if is_nsfw else "casual")
 
-            tier_data = WARDROBE_DATA.get(chosen_tier_name, WARDROBE_DATA["nudity"])
+            fallback_key = "glamorous" if "glamorous" in WARDROBE_DATA else next(iter(WARDROBE_DATA))
+            if chosen_tier_name not in WARDROBE_DATA:
+                chosen_tier_name = fallback_key
+            tier_data = WARDROBE_DATA[chosen_tier_name]
             main_item = rng.choice(tier_data["items"])
             acc_item = rng.choice(tier_data["bottoms_acc"]) if tier_data.get("bottoms_acc") else ""
 
@@ -1022,15 +1037,15 @@ class ZITMasterPromptWorkstation:
             active_tier_tag = f"T4_{slot_idx+1:02d}_{slug_name}"
 
         else:
-            poses_pool = POSES_POOL_NSFW if is_nsfw else POSES_POOL_SFW
-            expressions_pool = EXPRESSIONS_POOL_NSFW if is_nsfw else EXPRESSIONS_POOL_SFW
+            poses_pool = POSES_POOL_NSFW if (is_nsfw and POSES_POOL_NSFW) else POSES_POOL_SFW
+            expressions_pool = EXPRESSIONS_POOL_NSFW if (is_nsfw and EXPRESSIONS_POOL_NSFW) else EXPRESSIONS_POOL_SFW
             selected_pose = rng.choice(poses_pool) if pose_action_mode == "🎲 Dynamic Random Pose" else pose_action_mode
             selected_exp = rng.choice(expressions_pool)
 
             slug_name = clean_slug(selected_pose[:35])
             active_tier_tag = f"Custom_{slug_name}"
 
-            physics_pool = PHYSICS_POOL_NSFW if is_nsfw else PHYSICS_POOL_SFW
+            physics_pool = PHYSICS_POOL_NSFW if (is_nsfw and PHYSICS_POOL_NSFW) else PHYSICS_POOL_SFW
             physics_map = {
                 "💧 Oiled Skin & Specular Glistening (OiledSkin_ZIT)": "realskin, oiled skin with glistening specular highlights and micro-droplets of water catching directional lighting",
                 "🔬 Realskin Subsurface Dermal Warmth (fluxRealSkin)": "realskin, subsurface dermal scattering with natural warmth and soft flush across bare shoulders and collarbone",

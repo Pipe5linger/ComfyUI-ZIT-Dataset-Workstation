@@ -210,7 +210,7 @@ class ZITPromptCaptionCompilerNode:
                 ]
                 bio_core = ", ".join([p for p in bio_parts if p])
             else:
-                # Tier 2 (Raw Anatomy & Boudoir) & Tier 5 (After-Hours & Bondage):
+                # Tier 2 (Anatomy & Form Study) & Tier 5 (Candid Lifestyle):
                 # Full uninhibited anatomical precision.
                 bio_core = character_profile.get("full_biometric_str", "")
 
