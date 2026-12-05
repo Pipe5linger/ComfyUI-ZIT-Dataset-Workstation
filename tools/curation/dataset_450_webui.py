@@ -37,19 +37,29 @@ from fastapi.responses import FileResponse, HTMLResponse
 from PIL import Image
 import uvicorn
 
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from zit_paths import (  # noqa: E402
+    get_comfy_custom_nodes_dir,
+    get_comfy_output_dir,
+    get_comfy_url,
+    get_workspace_dir,
+)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import recipe_core  # noqa: E402
 import vision_synthesis  # noqa: E402
 
-app = FastAPI(title="Vespera ZIT 450-Dataset Balance & Curation Studio")
+app = FastAPI(title="ZIT Dataset Balance & Curation Studio")
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = BASE_DIR / "data"
 CONFIG_PATH = DATA_DIR / "dataset_450_config.json"
 DB_PATH = DATA_DIR / "dataset_450_manifest.db"
 RECIPE_PATH = DATA_DIR / "tier_lora_recipes_phase1.json"
 DATASET_RECIPE_PATH = DATA_DIR / "dataset_450_recipes.json"
-COMFY_NODE_RECIPE_PATH = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT\data\tier_lora_recipes_phase1.json")
+COMFY_NODE_RECIPE_PATH = get_comfy_custom_nodes_dir() / "data" / "tier_lora_recipes_phase1.json"
 DATASET_DOSSIER_PATH = DATA_DIR / "dataset_450_synthesis_dossier.json"
 API_PROMPT_TEMPLATE_PATH = DATA_DIR / "phase1_api_prompt_template.json"
 API_PROMPT_TEMPLATE_FACEDETAILER_PATH = DATA_DIR / "phase1_api_prompt_template_facedetailer.json"
@@ -59,9 +69,9 @@ TURNAROUND_REF_PATH = DATA_DIR / "vespera_turnaround_reference.png"
 JOYCAPTION_SCRIPT = BASE_DIR / "scripts" / "run_joycaption_folder.py"
 HTML_PATH = Path(__file__).resolve().parent / "dataset_450_studio.html"
 
-COMFY_OUTPUT_ROOT = Path(r"D:\AI\Projects\ComfyUI\output")
-DEFAULT_WORKSPACE_DIR = str(COMFY_OUTPUT_ROOT / "ZIT_450_Sweeps")
-COMFY_URL = "http://127.0.0.1:8188"
+COMFY_OUTPUT_ROOT = get_comfy_output_dir()
+DEFAULT_WORKSPACE_DIR = str(get_workspace_dir())
+COMFY_URL = get_comfy_url()
 _LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 TIER_SLOT_BLUEPRINTS: Dict[str, Dict[str, Any]] = {

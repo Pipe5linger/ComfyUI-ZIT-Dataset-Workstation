@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>👑 Vespera 450-Dataset Balance, Sweep Review & JoyCaption Studio</title>
+    <title>👑 ZIT Dataset Balance, Sweep Review &amp; JoyCaption Studio</title>
     <style>
         :root {
             --bg-obsidian: #06060a;
@@ -590,13 +590,32 @@
         }
         .quota-modal-body { flex: 1; overflow-y: auto; padding: 14px 18px; }
         .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--silver-dim); background: var(--panel); border: 1px dashed var(--card-border); border-radius: 10px; }
+        .cockpit-drawer-body.collapsed { display: none; }
+        .onboarding-card { max-width: 760px; margin: 0 auto; text-align: left; }
+        .onboarding-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
+        .onboarding-step { background: rgba(10, 10, 18, 0.72); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 14px; }
+        .onboarding-step b { color: var(--silver-bright); display: block; margin-bottom: 6px; font-size: 12.5px; }
+        .toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 420px; pointer-events: none; }
+        .toast { pointer-events: auto; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--silver-bright); background: rgba(18, 18, 28, 0.96); border: 1px solid var(--card-border); box-shadow: 0 10px 28px rgba(0,0,0,0.55); animation: toastIn 0.16s ease-out; cursor: pointer; }
+        .toast-ok { border-color: rgba(110, 231, 183, 0.55); color: #d1fae5; }
+        .toast-warn { border-color: rgba(252, 211, 77, 0.55); color: #fef3c7; }
+        .toast-err { border-color: rgba(244, 63, 94, 0.65); color: #ffe4e6; }
+        .toast-info { border-color: rgba(125, 211, 252, 0.55); color: #e0f2fe; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .shortcuts-overlay { position: fixed; inset: 0; background: rgba(4, 4, 9, 0.78); backdrop-filter: blur(4px); z-index: 9500; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .shortcuts-overlay.open { display: flex; }
+        .shortcuts-box { width: 100%; max-width: 480px; background: #12121c; border: 1px solid var(--accent); border-radius: 10px; overflow: hidden; box-shadow: 0 18px 48px rgba(0,0,0,0.65); }
+        .shortcuts-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--card-border); }
+        .shortcuts-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--silver); }
+        .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        kbd { display: inline-block; padding: 2px 7px; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--silver-bright); background: #0a0a12; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; }
     </style>
 </head>
 <body>
 
 <header>
     <div>
-        <h1>👑 Vespera 450-Dataset Balance &amp; Sweep Studio</h1>
+        <h1>👑 ZIT Dataset Balance &amp; Curation Studio</h1>
         <div class="subhead">65-Slot Character LoRA Ratio Gate · Multi-Round Sweep Curation · Targeted ComfyUI Deficit Dispatcher · JoyCaption Beta One Staging</div>
     </div>
     <div class="hud">
@@ -605,6 +624,7 @@
         <span class="hud-chip">GPU <div class="vram-bar"><div class="vram-fill" id="vramFill" style="width:0%"></div></div> <span id="vramText">0 GB</span></span>
         <button class="btn btn-ghost" id="btnCalibModal" onclick="openCalibrationModal()" style="border-color:#a855f7; color:#e9d5ff;">🧪 Calibration Lab</button>
         <button class="btn btn-ghost" id="btnRefDrawer" onclick="toggleRefDrawer()">🧬 Ref Sheet</button>
+        <button class="btn btn-ghost" id="btnShortcuts" onclick="toggleShortcutsModal()" title="Keyboard Shortcuts (?)">⌨️ ?</button>
         <select id="pollIntervalSelect" onchange="resetPollTimer()">
             <option value="2500" selected>Poll: 2.5s</option>
             <option value="5000">Poll: 5s</option>
@@ -631,6 +651,7 @@
             <span id="balanceGatePill" class="badge">Checking balance...</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-ghost" id="btnToggleCockpit" onclick="toggleCockpitDrawer()" title="Show or hide 65-Slot Matrix, ComfyUI Dispatcher, Staging & Global LoRA Stack">▸ Pipeline &amp; 65-Slot Matrix</button>
             <button class="btn btn-ghost" onclick="openQuotaModal()">⚙️ Edit Slot Quotas</button>
             <button class="btn btn-green" onclick="autoFillSlots()">✨ Auto-Fill from S/A</button>
             <button class="btn btn-blue" id="btnRunQa" onclick="runVisualQA()">👁️ Run Visual QA</button>
@@ -640,6 +661,7 @@
     </div>
     <div id="qaBanner" style="display:none; margin-top:8px; padding:8px 12px; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); font-size:12px;"></div>
 
+    <div id="cockpitDrawerBody" class="cockpit-drawer-body collapsed">
     <!-- Tier Ratio Progress Cards -->
     <div class="tier-ratio-grid" id="tierRatioGrid"></div>
 
@@ -695,8 +717,8 @@
                 </div>
             </div>
             <div class="staging-row">
-                <input id="stagingDirInput" class="path-input" style="flex:1; min-width:220px;" placeholder="Target staging path (e.g. D:\AI\Projects\ai-toolkit\Ves_Character_Lora_v7_dataset\Images)" onchange="saveStagingPath()">
-                <input id="triggerInput" class="path-input" style="width:105px;" value="vespera, " title="Trigger prefix">
+                <input id="stagingDirInput" class="path-input" style="flex:1; min-width:220px;" placeholder="Target staging path (e.g. /path/to/lora_dataset/images or C:\AI\datasets\my_character)" onchange="saveStagingPath()">
+                <input id="triggerInput" class="path-input" style="width:105px;" value="" placeholder="trigger_word, " title="Trigger prefix">
                 <button class="btn" id="btnStageCaption" onclick="stageAndCaption()">📝 Stage &amp; Queue JoyCaption</button>
             </div>
             <div id="captionProgressWrap" style="display:none; flex-direction:column; gap:4px;">
@@ -753,6 +775,7 @@
             <textarea id="synthGuidanceInput" rows="2" style="width:100%; background:#0b0b12; border:1px solid var(--card-border); color:#f3e8ff; border-radius:6px; padding:7px 10px; font-size:12px; outline:none;" placeholder="Optional global guidance for Vision AI + Reasoning LLM (e.g., 'reduce nose width drift in T2, keep olive skin tone steady across T1-T4')..."></textarea>
             <div id="synthDossierBanner" style="margin-top:6px; font-size:11px; color:var(--silver-dim);"></div>
         </div>
+    </div>
     </div>
 </div>
 
@@ -911,9 +934,28 @@
         <span id="refFileLabel" style="margin-left:auto; font-size:11px; color:#93c5fd; align-self:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px;">6-Panel Sheet</span>
     </div>
     <div id="refScrollBox" class="ref-viewport" style="overflow:auto; flex:1; padding:10px; background:#090910; cursor:grab; text-align:center;">
-        <img id="refImg" src="/api/master_reference" alt="Vespera Reference" draggable="false" style="max-height:100%; width:auto; max-width:100%; display:block; margin:0 auto; border-radius:6px; user-select:none;">
+        <img id="refImg" src="/api/master_reference" alt="Master Reference Sheet" draggable="false" style="max-height:100%; width:auto; max-width:100%; display:block; margin:0 auto; border-radius:6px; user-select:none;">
     </div>
 </div>
+
+<div id="shortcutsModal" class="shortcuts-overlay" onclick="if (event.target === this) toggleShortcutsModal(false)">
+    <div class="shortcuts-box">
+        <div class="shortcuts-head">
+            <b style="color:var(--silver-bright); font-size:13.5px;">⌨️ Studio Keyboard Shortcuts</b>
+            <button class="chip" onclick="toggleShortcutsModal(false)">✕ Close</button>
+        </div>
+        <div class="shortcuts-body">
+            <div class="shortcut-row"><span>Open / Close this cheat-sheet</span><span><kbd>?</kbd></span></div>
+            <div class="shortcut-row"><span>Next / Previous render (in Lightbox)</span><span><kbd>→</kbd> <kbd>←</kbd></span></div>
+            <div class="shortcut-row"><span>Accept &amp; advance (Fast Triage)</span><span><kbd>K</kbd> or <kbd>L</kbd></span></div>
+            <div class="shortcut-row"><span>Skip / reject &amp; advance</span><span><kbd>X</kbd></span></div>
+            <div class="shortcut-row"><span>Assign tier directly</span><span><kbd>S</kbd> <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>F</kbd></span></div>
+            <div class="shortcut-row"><span>Close Lightbox or Modal</span><span><kbd>Esc</kbd></span></div>
+        </div>
+    </div>
+</div>
+
+<div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
 <script>
 const POSITIVE_TAGS = ['Perfect Face', 'Natural Skin / Pores', 'Great Anatomy', 'Sharp Details', 'Good Lighting', 'On-Prompt Pose'];
@@ -940,6 +982,42 @@ let recipeData = null;
 let globalStack = [];
 let loraPins = {};
 let injectLoras = [];
+
+function showToast(message, type = 'info', durationMs = 4200) {
+    const stack = document.getElementById('toastStack');
+    if (!stack || !message) return;
+    const el = document.createElement('div');
+    const cls = ['ok', 'warn', 'err', 'info'].includes(type) ? type : 'info';
+    el.className = `toast toast-${cls}`;
+    el.textContent = String(message);
+    el.onclick = () => el.remove();
+    stack.appendChild(el);
+    setTimeout(() => {
+        if (el.parentNode) el.remove();
+    }, durationMs);
+}
+
+function toggleCockpitDrawer(force = null) {
+    const body = document.getElementById('cockpitDrawerBody');
+    const btn = document.getElementById('btnToggleCockpit');
+    if (!body) return;
+    const isCollapsed = body.classList.contains('collapsed');
+    const open = force !== null ? Boolean(force) : isCollapsed;
+    body.classList.toggle('collapsed', !open);
+    if (btn) btn.textContent = open ? '▾ Hide Pipeline & Matrix' : '▸ Pipeline & 65-Slot Matrix';
+    try { localStorage.setItem('zit_cockpit_open', open ? '1' : '0'); } catch (e) {}
+}
+
+try {
+    if (localStorage.getItem('zit_cockpit_open') === '1') toggleCockpitDrawer(true);
+} catch (e) {}
+
+function toggleShortcutsModal(force = null) {
+    const modal = document.getElementById('shortcutsModal');
+    if (!modal) return;
+    const open = force !== null ? Boolean(force) : !modal.classList.contains('open');
+    modal.classList.toggle('open', open);
+}
 
 function setCardSize(sz) {
     currentCardSize = sz;
@@ -1012,17 +1090,18 @@ function onWorkspacePresetPick() {
 
 async function applyWorkspaceDir(createMissing) {
     const ws = document.getElementById('workspaceDirInput').value.trim();
-    if (!ws) return alert('Enter a sweep workspace path.');
+    if (!ws) return showToast('Enter a sweep workspace path.', 'warn');
     const res = await fetch('/api/config', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ workspace_dir: ws, create_if_missing: createMissing })
     });
     const data = await res.json();
-    if (!res.ok) return alert(data.detail || 'Failed to update workspace path');
+    if (!res.ok) return showToast(data.detail || 'Failed to update workspace path', 'err');
     appConfig = data.config;
     lastFingerprint = '';
     await fetchRenders(true);
+    showToast(`Loaded workspace: ${appConfig.workspace_dir}`, 'ok');
 }
 
 async function saveStagingPath() {
@@ -1252,7 +1331,34 @@ function renderCards() {
 
     if (!list.length) {
         container.className = 'grid';
-        container.innerHTML = `<div class="empty-state">No renders match the current filters in <code>${appConfig.workspace_dir || ''}</code>.</div>`;
+        if (!cachedRenders.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="onboarding-card">
+                        <div style="font-size:15px; font-weight:800; color:var(--silver-bright);">✨ Ready to Curate Your Character Dataset</div>
+                        <div style="font-size:12px; color:var(--silver-dim); margin-top:4px;">Active workspace <code>${appConfig.workspace_dir || '(not set)'}</code> currently has 0 PNG renders.</div>
+                        <div class="onboarding-steps">
+                            <div class="onboarding-step">
+                                <b>1. Choose Workspace</b>
+                                Pick or create your Sweep Workspace folder in the bar above.
+                            </div>
+                            <div class="onboarding-step">
+                                <b>2. Populate Renders</b>
+                                Drop PNGs into the folder or queue a ComfyUI parity sweep:
+                                <div style="margin-top:8px;">
+                                    <button class="btn btn-blue" onclick="toggleCockpitDrawer(true)">🎛️ Open Pipeline &amp; Dispatcher</button>
+                                </div>
+                            </div>
+                            <div class="onboarding-step">
+                                <b>3. Fast Triage</b>
+                                Click any image to open the Lightbox and press <kbd>K</kbd>/<kbd>L</kbd> to Accept, <kbd>X</kbd> to Skip, or <kbd>?</kbd> for all shortcuts.
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        } else {
+            container.innerHTML = `<div class="empty-state">No renders match the current filters in <code>${appConfig.workspace_dir || ''}</code>.<div style="margin-top:12px;"><button class="btn btn-ghost" onclick="selectTier('ALL'); setCardFilter('all');">Reset Filters</button></div></div>`;
+        }
         return;
     }
 
@@ -1435,7 +1541,7 @@ async function autoFillSlots() {
         body: JSON.stringify({ workspace_dir: appConfig.workspace_dir, tier: currentTier === 'ALL' ? null : currentTier })
     });
     const data = await res.json();
-    alert(data.message || 'Auto-fill complete');
+    showToast(data.message || 'Auto-fill complete', res.ok ? 'ok' : 'err');
     await fetchRenders(true);
 }
 
@@ -1447,7 +1553,7 @@ async function purgeRejected() {
         body: JSON.stringify({ workspace_dir: appConfig.workspace_dir })
     });
     const data = await res.json();
-    alert(data.message || 'Purge complete');
+    showToast(data.message || 'Purge complete', res.ok ? 'ok' : 'err');
     await fetchRenders(true);
 }
 
@@ -1467,7 +1573,7 @@ async function queueDeficitComfy(dryRun) {
         })
     });
     const data = await res.json();
-    if (!res.ok) return alert(data.detail || 'Queue failed');
+    if (!res.ok) return showToast(data.detail || 'Queue failed', 'err');
 
     const statusEl = document.getElementById('queuePlanStatus');
     if (dryRun) {
@@ -1475,7 +1581,7 @@ async function queueDeficitComfy(dryRun) {
         statusEl.textContent = data.queued ? `Preview (${data.queued} queued / ${data.total_deficit} total deficit): ${preview}` : data.message;
     } else {
         statusEl.textContent = data.message;
-        alert(data.message);
+        showToast(data.message, 'ok');
     }
 }
 
@@ -1491,15 +1597,15 @@ async function queueParityTest(perTier, mode = null) {
         })
     });
     const data = await res.json();
-    if (!res.ok) return alert(data.detail || 'Parity test queue failed');
+    if (!res.ok) return showToast(data.detail || 'Parity test queue failed', 'err');
     const statusEl = document.getElementById('queuePlanStatus');
     if (statusEl) statusEl.textContent = data.message;
-    alert(data.message);
+    showToast(data.message, 'ok');
 }
 
 async function stageAndCaption() {
     const stagingDir = document.getElementById('stagingDirInput').value.trim();
-    if (!stagingDir) return alert('Please specify a Target Staging Folder path in the path window first.');
+    if (!stagingDir) return showToast('Please specify a Target Staging Folder path in the path window first.', 'warn');
     const triggerPrefix = document.getElementById('triggerInput').value;
     const overwrite = document.getElementById('chkOverwriteCaptions').checked;
     const forceUnbalanced = document.getElementById('chkForceUnbalanced').checked;
@@ -1516,8 +1622,8 @@ async function stageAndCaption() {
         })
     });
     const data = await res.json();
-    if (!res.ok) return alert(data.detail || 'Failed to stage & queue JoyCaption');
-    alert(data.message);
+    if (!res.ok) return showToast(data.detail || 'Failed to stage & queue JoyCaption', 'err');
+    showToast(data.message, 'ok');
     pollCaptionStatus();
 }
 
@@ -1746,11 +1852,22 @@ try {
 } catch (e) { toggleFastTriage(true); }
 
 document.addEventListener('keydown', (e) => {
-    if (!lbCurrentFilename) return;
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-        if (e.key === 'Escape') document.activeElement.blur();
+    const ae = document.activeElement;
+    if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) {
+        if (e.key === 'Escape') ae.blur();
         return;
     }
+    if (e.key === '?') {
+        e.preventDefault();
+        toggleShortcutsModal();
+        return;
+    }
+    const scModal = document.getElementById('shortcutsModal');
+    if (e.key === 'Escape' && scModal && scModal.classList.contains('open')) {
+        toggleShortcutsModal(false);
+        return;
+    }
+    if (!lbCurrentFilename) return;
     if (e.key === 'Escape') closeModal();
     else if (e.key === 'ArrowRight') stepLightbox(1);
     else if (e.key === 'ArrowLeft') stepLightbox(-1);
@@ -2034,13 +2151,13 @@ async function saveGlobalStack() {
             body: JSON.stringify({ loras: globalStack })
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.detail || 'Save failed');
+        if (!res.ok) return showToast(data.detail || 'Save failed', 'err');
         recipeData = data.recipe || recipeData;
         globalStack = JSON.parse(JSON.stringify(data.global_stack || globalStack));
         renderGlobalStackEditor();
         const statusEl = document.getElementById('queuePlanStatus');
         if (statusEl) statusEl.textContent = data.message;
-        alert(data.message);
+        showToast(data.message, 'ok');
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = '💾 Save & Lock Global Stack (T1–T5)'; }
     }
@@ -2147,10 +2264,10 @@ async function synthesizeAndQueue() {
             })
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.detail || 'Synthesis failed');
+        if (!res.ok) return showToast(data.detail || 'Synthesis failed', 'err');
         await loadRecipeTelemetry();
         await fetchRenders(true);
-        alert(data.message || 'Synthesis complete!');
+        showToast(data.message || 'Synthesis complete!', 'ok');
     } finally {
         btn.disabled = false;
         btn.textContent = '🧠 Synthesize Global Stack & Queue';
