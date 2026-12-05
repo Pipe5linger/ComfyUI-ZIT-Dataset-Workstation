@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parent.parent
 HARDCODED_PAT = re.compile(r"([dD]:[/\\]{1,2}AI|[cC]:[/\\]{1,2}Users[/\\]{1,2}boben)", re.IGNORECASE)
 
 EXPECTED_PUBLIC_WORKFLOWS = {
-    "workflows/Vespera_LoRA_StressTest_Lab.json",
-    "workflows/Vespera_Phase2_3500_Solo_CosplayPro.json",
-    "workflows/Vespera_Phase2_3500_Solo_HyperStudio.json",
-    "workflows/Vespera_Phase2_3500_Solo_Minimal.json",
-    "workflows/Vespera_ZIT_Cosplay_Pro_Upscale_FaceDetailer.json",
-    "workflows/Vespera_ZIT_Master_Phase_Canvas.json",
-    "workflows/Vespera_v2_Phase1_HyperStudio.json",
-    "workflows/ZIT_Phase1_HyperStudio_Template.json",
+    "workflows/01_ZIT_Solo_Minimal.json",
+    "workflows/02_ZIT_Solo_HyperStudio.json",
+    "workflows/03_ZIT_Solo_CosplayPro.json",
+    "workflows/04_ZIT_Dataset_Generator_Phase1.json",
+    "workflows/05_ZIT_Dataset_Template_Blank.json",
+    "workflows/06_ZIT_CosplayPro_Upscale_FaceDetailer.json",
+    "workflows/07_ZIT_Master_Phase_Canvas.json",
+    "workflows/08_ZIT_LoRA_StressTest_Lab.json",
 }
 
 PUBLIC_RECIPE_AND_TEMPLATE_FILES = [

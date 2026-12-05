@@ -43,7 +43,7 @@ The workstation separates **generation**, **curation**, and **captioning** into 
 1. **8-Node ComfyUI v2.0 Core** (`__init__.py`):
    - `📁 0. ZIT Master Output Render Path` (`ZITOutputPathNode`) — Portable relative/absolute output routing via ComfyUI `folder_paths` with zero hardcoded machine paths.
    - `👑 1. ZIT Character Profile & Invariant Core` (`ZITCharacterProfileNode`) — Loads `data/characters/*.json` and emits `CHARACTER_PROFILE` with Phase 1/2/3 injection modes.
-   - `👑 2. ZIT 50-Pose Matrix Sequencer (T1-T4)` (`ZITMatrixSequencerNode`) — Cycles 5 tiers / 65 slots × 35 rounds (`2,275` poses in `data/zit_matrix_poses_2275.json`), shuffles `270` outfits from `data/wardrobe_vault.json`, supports 9 Cosplay Studio universes (`59` scenes in `data/cosplay_themes_vault.json`), and optionally runs VRAM-safe Hybrid Ollama synthesis (`keep_alive=0`).
+   - `👑 2. ZIT 65-Pose Matrix Sequencer (T1-T5)` (`ZITMatrixSequencerNode`) — Cycles 5 tiers / 65 slots × 35 rounds (`2,275` poses in `data/zit_matrix_poses_2275.json`), shuffles `270` outfits from `data/wardrobe_vault.json`, supports 9 Cosplay Studio universes (`59` scenes in `data/cosplay_themes_vault.json`), and optionally runs VRAM-safe Hybrid Ollama synthesis (`keep_alive=0`).
    - `👑 3. ZIT Prompt & Caption Compiler (Dual-Output)` (`ZITPromptCaptionCompilerNode`) — Compiles full biometric diffusion prompts alongside regex-dissociated `.txt` training captions (`trigger_word` + variable traits only), with framing-aware T1/T3/T4 wardrobe/crop sanitization (`_sanitize_macro_wardrobe`).
    - `🔀 3b. ZIT Prompt Override Switch (Auto vs Custom)` (`ZITPromptOverrideSwitchNode`) — Switches between matrix prompts and manual overrides without canvas rewiring.
    - `👑 4. ZIT Hyper LoRA Loader (Forge)` (`ZITHyperLoRALoader`) — Unified or per-tier LoRA patching with Anti-Burn weight normalization, safetensors trigger harvesting, and a live LiteGraph UI (`web/tier_lora_router_ui.js`).
@@ -55,7 +55,7 @@ The workstation separates **generation**, **curation**, and **captioning** into 
    - **Tier 3 (`T3`, Slots `25–39`)**: Wardrobe Agnosticism & Editorial Styling (clothed silhouette + bottom-garment & crop guards).
    - **Tier 4 (`T4`, Slots `40–49`)**: 3D Spatial Awareness & Dynamic Movement (full-body perspective + de-conflicted lighting).
    - **Tier 5 (`T5`, Slots `50–64`)**: Candid Lifestyle & Micro-Expressions (natural everyday lighting & framing).
-3. **ZIT Dataset Balance & Curation Studio** (`tools/curation/dataset_450_webui.py`, `http://127.0.0.1:8886`):
+3. **ZIT Dataset Balance & Curation Studio** (`python run_studio.py` / `tools/curation/dataset_450_webui.py`, `http://127.0.0.1:8886`):
    - **Collapsible Cockpit Drawer**: Keeps the 65-slot quota matrix, ComfyUI deficit dispatcher, JoyCaption staging panel, and Global LoRA Stack editor tucked behind a 1-click drawer so curation stays distraction-free.
    - **Character-Agnostic 3-Step Onboarding**: Clean empty-state card guiding new users through Workspace selection, Render population / parity sweep queueing, and Fast Triage.
    - **Side-by-Side Reference Inspector (`6-Panel` / `Face` / `Body`)**: Pinned top-shade drawer and Lightbox companion with wheel zoom, drag pan, and multi-anchor stepping.
@@ -69,14 +69,14 @@ The workstation separates **generation**, **curation**, and **captioning** into 
 
 All **8 public GUI workflows** are graph-validated and free of hardcoded local paths:
 
-1. `workflows/Vespera_Phase2_3500_Solo_Minimal.json` — Streamlined 14-node Phase 2 `3500`-step solo inference + FaceDetailer canvas (`ZITOutputPathNode`).
-2. `workflows/Vespera_Phase2_3500_Solo_HyperStudio.json` — 18-node Phase 2 `3500`-step solo dataset generation & biometric culling canvas (`data/phase2_3500_solo_recipe.json`).
-3. `workflows/Vespera_Phase2_3500_Solo_CosplayPro.json` — 26-node Phase 2 `3500`-step solo Cosplay Studio with upscale & FaceDetailer (`data/phase2_3500_cosplay_recipe.json`).
-4. `workflows/Vespera_v2_Phase1_HyperStudio.json` — 18-node primary Phase 1 dataset generation & culling canvas.
-5. `workflows/ZIT_Phase1_HyperStudio_Template.json` — 15-node portable Phase 1 template canvas with `ZITManualPromptBypassNode`.
-6. `workflows/Vespera_ZIT_Cosplay_Pro_Upscale_FaceDetailer.json` — 25-node 9-universe Cosplay Studio with upscale & FaceDetailer (`data/cosplay_lora_recipes.json`).
-7. `workflows/Vespera_ZIT_Master_Phase_Canvas.json` — 16-node master legacy-compatible phase canvas with Ollama coherence and `ExecutionWatchdogNode`.
-8. `workflows/Vespera_LoRA_StressTest_Lab.json` — 24-node interactive Auto-vs-Custom prompt LoRA stress-testing lab with upscale & FaceDetailer.
+1. `workflows/01_ZIT_Solo_Minimal.json` — Streamlined 14-node Phase 2 `3500`-step solo inference + FaceDetailer canvas (`ZITOutputPathNode`).
+2. `workflows/02_ZIT_Solo_HyperStudio.json` — 18-node Phase 2 `3500`-step solo dataset generation & biometric culling canvas (`data/phase2_3500_solo_recipe.json`).
+3. `workflows/03_ZIT_Solo_CosplayPro.json` — 26-node Phase 2 `3500`-step solo Cosplay Studio with upscale & FaceDetailer (`data/phase2_3500_cosplay_recipe.json`).
+4. `workflows/04_ZIT_Dataset_Generator_Phase1.json` — 18-node primary Phase 1 dataset generation & culling canvas.
+5. `workflows/05_ZIT_Dataset_Template_Blank.json` — 15-node portable Phase 1 template canvas with `ZITManualPromptBypassNode`.
+6. `workflows/06_ZIT_CosplayPro_Upscale_FaceDetailer.json` — 25-node 9-universe Cosplay Studio with upscale & FaceDetailer (`data/cosplay_lora_recipes.json`).
+7. `workflows/07_ZIT_Master_Phase_Canvas.json` — 16-node master legacy-compatible phase canvas with Ollama coherence and `ExecutionWatchdogNode`.
+8. `workflows/08_ZIT_LoRA_StressTest_Lab.json` — 24-node interactive Auto-vs-Custom prompt LoRA stress-testing lab with upscale & FaceDetailer.
 
 > **Workflow Sync Rule**: Use `python scripts/sync_to_comfy.py` to synchronize custom nodes and workflows with ComfyUI. The script uses true file copies (`shutil.copy2`, zero hardlinks) and automatically reverse-syncs newer GUI canvas layouts from `<ComfyUI>/user/default/workflows` back into `workflows/`.
 
@@ -105,7 +105,7 @@ Portable path resolution (`zit_paths.py`) auto-detects sibling or parent ComfyUI
 pip install -r requirements.txt
 Copy-Item .env.example .env
 python scripts/sync_to_comfy.py
-python tools/curation/dataset_450_webui.py
+python run_studio.py
 ```
 
 ### Linux / macOS (bash)
@@ -113,8 +113,9 @@ python tools/curation/dataset_450_webui.py
 pip install -r requirements.txt
 cp .env.example .env
 python scripts/sync_to_comfy.py
-python tools/curation/dataset_450_webui.py
+python run_studio.py
 ```
+*(Or invoke `python tools/curation/dataset_450_webui.py` directly.)*
 
 1. Edit `.env` (optional) if your ComfyUI root lives outside a parent/sibling folder (`ZIT_COMFY_ROOT=/path/to/ComfyUI`).
 2. Restart ComfyUI after `sync_to_comfy.py` so the 8 v2.0 core nodes and `web/tier_lora_router_ui.js` register cleanly.

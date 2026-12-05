@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Phase 2 `3500`-Step Gold Master Solo Workflows & Recipes**:
   - Verified Phase 2 Gold Master checkpoint (`vespera_zit_phase2_h100_cont.safetensors`, `3500` steps, `0.7379` InsightFace BioSim, `274.6` face sharpness).
   - Added `data/phase2_3500_solo_recipe.json` (pure solo `1.0` anchor stack with zero secondary LoRAs) and `data/phase2_3500_cosplay_recipe.json` (with optional `Experimental-Scene_Smith.safetensors` @ `0.4`).
-  - Added 3 flagship Phase 2 solo GUI workflows: `workflows/Vespera_Phase2_3500_Solo_Minimal.json`, `workflows/Vespera_Phase2_3500_Solo_HyperStudio.json`, and `workflows/Vespera_Phase2_3500_Solo_CosplayPro.json`.
+  - Added 3 flagship Phase 2 solo GUI workflows: `workflows/01_ZIT_Solo_Minimal.json`, `workflows/02_ZIT_Solo_HyperStudio.json`, and `workflows/03_ZIT_Solo_CosplayPro.json`.
 - **InsightFace Biometric Parity Gate (`ZITBiometricCullingGateNode`)**:
   - Wired CPU-bound `InsightFace buffalo_l` Golden Anchor centroid cosine similarity (`biometric_sim` output, `min_biometric_sim` default `0.65`) with tier- and angle-aware thresholds (`0.55` on T1/T2 profile slots, `0.58` on T3–T5) and optional `save_txt_caption` toggle.
 - **Optional Adult Content Pack Architecture (`zit_content_packs.py`)**:
@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Added `zit_paths.py` (portable `.env` + `folder_paths` + sibling ComfyUI auto-detection), `requirements.txt`, `.env.example`, `.gitattributes` (enforcing LF/CRLF normalization), and `data/dataset_450_config.example.json`.
   - Added automated pytest suites: `tests/test_content_packs.py`, `tests/test_portability.py`, and `tests/test_workflows_and_recipes.py`.
 - **`:8886` Curation Studio v2.0 UX Polish & Visual QA**:
-  - Added Collapsible Cockpit Drawer, character-agnostic branding with 3-step empty-state onboarding, bottom-right Toast notification stack, and `?` Keyboard Shortcuts cheat-sheet modal.
+  - Added root `run_studio.py` launcher (`python run_studio.py`), Collapsible Cockpit Drawer, character-agnostic branding with 3-step empty-state onboarding, bottom-right Toast notification stack, and `?` Keyboard Shortcuts cheat-sheet modal.
   - Added Side-by-Side Reference Inspector (`6-Panel` / `Face` / `Body` tabs, wheel zoom, drag pan, multi-anchor stepping), Fast Triage binary mode (`K`/`L`/`X` hotkeys), Calibration Lab (`/api/calibration/*`), silent UX telemetry (`/api/telemetry/event`, `/api/telemetry/summary`), and background Ollama Visual QA + Auto-QA (`/api/qa/run`, `/api/qa/status`, `/api/qa/cancel`).
   - Extracted shared LoRA catalog and recipe helpers into `tools/curation/recipe_core.py`.
 
@@ -54,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Interactive LiteGraph Frontend UI** (`web/tier_lora_router_ui.js`): Pinned Master Identity bar, `M/C` Model/CLIP split sliders, Separate vs. Unified stack toggle, Quick Tier Execution Lock, and dual-hook (`onNodeCreated` + `onConfigure`) hydration.
 - **Cosplay Studio & StressTest Workflows**:
   - `data/cosplay_themes_vault.json` (9 universes, 59 curated scenes with spice-level filtering) and isolated `data/cosplay_lora_recipes.json` (anchoring `vespera_zit_fresh250_6000ada_v4.safetensors`).
-  - `workflows/Vespera_LoRA_StressTest_Lab.json` and `workflows/Vespera_ZIT_Cosplay_Pro_Upscale_FaceDetailer.json`.
+  - `workflows/08_ZIT_LoRA_StressTest_Lab.json` and `workflows/06_ZIT_CosplayPro_Upscale_FaceDetailer.json`.
 - **Dual FastAPI Curation Studios & JoyCaption Pipeline**:
   - `tools/curation/curation_studio_webui.py` (Port `8885`, SQLite WAL mode) and `tools/curation/dataset_450_webui.py` (Port `8886`, SQLite WAL mode, 65-slot quota tracking, deficit-only ComfyUI queuing, and `shutil.copy2` staging).
   - `scripts/run_joycaption_folder.py` — Resumable JoyCaption Beta One (`fancyfeast/llama-joycaption-beta-one-hf-llava`, 4-bit NF4) batch captioner with grammar-safe invariant stripping.

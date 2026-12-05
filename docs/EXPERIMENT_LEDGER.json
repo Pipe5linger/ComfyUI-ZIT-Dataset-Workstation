@@ -14,14 +14,14 @@
     "adult_pack_env_flag": "ZIT_ENABLE_ADULT_PACK",
     "public_workflows_count": 8,
     "public_workflows": [
-      "workflows/Vespera_Phase2_3500_Solo_Minimal.json",
-      "workflows/Vespera_Phase2_3500_Solo_HyperStudio.json",
-      "workflows/Vespera_Phase2_3500_Solo_CosplayPro.json",
-      "workflows/Vespera_v2_Phase1_HyperStudio.json",
-      "workflows/ZIT_Phase1_HyperStudio_Template.json",
-      "workflows/Vespera_ZIT_Cosplay_Pro_Upscale_FaceDetailer.json",
-      "workflows/Vespera_ZIT_Master_Phase_Canvas.json",
-      "workflows/Vespera_LoRA_StressTest_Lab.json"
+      "workflows/01_ZIT_Solo_Minimal.json",
+      "workflows/02_ZIT_Solo_HyperStudio.json",
+      "workflows/03_ZIT_Solo_CosplayPro.json",
+      "workflows/04_ZIT_Dataset_Generator_Phase1.json",
+      "workflows/05_ZIT_Dataset_Template_Blank.json",
+      "workflows/06_ZIT_CosplayPro_Upscale_FaceDetailer.json",
+      "workflows/07_ZIT_Master_Phase_Canvas.json",
+      "workflows/08_ZIT_LoRA_StressTest_Lab.json"
     ]
   },
   "phase2_gold_master_benchmark": {
@@ -35,9 +35,9 @@
       "data/phase2_3500_cosplay_recipe.json"
     ],
     "workflows": [
-      "workflows/Vespera_Phase2_3500_Solo_Minimal.json",
-      "workflows/Vespera_Phase2_3500_Solo_HyperStudio.json",
-      "workflows/Vespera_Phase2_3500_Solo_CosplayPro.json"
+      "workflows/01_ZIT_Solo_Minimal.json",
+      "workflows/02_ZIT_Solo_HyperStudio.json",
+      "workflows/03_ZIT_Solo_CosplayPro.json"
     ]
   },
   "milestones": [
