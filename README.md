@@ -123,6 +123,20 @@ python run_studio.py
 
 ---
 
+## Starting From Scratch at Phase 1 (Your Own Character)
+
+Want to build a brand-new character LoRA from zero? Follow these 5 steps:
+
+1. **Create Your Character Profile**: Copy `data/characters/character_template.json` to `data/characters/<your_character>.json` and update `trigger_word`, `invariant_traits`, and `invariant_strip_regex` (or paste your description directly into `custom_biometric_override` on `ZITCharacterProfileNode`).
+2. **Open `workflows/04_ZIT_Dataset_Generator_Phase1.json` in ComfyUI**: Pre-configured out of the box for `Phase 1: Full Biometric Injection (Foundation)`, `Full 65-Pose Master Matrix (1 Round: T1->T5)`, incrementing seed from `0`, and the character-agnostic `data/tier_lora_recipes_phase1_template.json` recipe. Pick your character JSON and queue 65–250 renders.
+3. **Curate & Balance in the Studio (`python run_studio.py`)**: Open `http://127.0.0.1:8886`, load `ZIT_Phase1_Workspace`, Fast Triage with `K`/`L` (Accept) and `X` (Skip), and use the **ComfyUI Deficit Dispatcher** inside the Pipeline drawer to fill any underfilled slots until the balance pill turns green.
+4. **Stage & Auto-Caption**: Enter a target staging folder in the Pipeline drawer and click **Stage & Queue JoyCaption** to copy accepted renders (`shutil.copy2`, zero hardlinks) and generate regex-dissociated `.txt` captions with zero biometric bleed.
+5. **Train & Graduate to Phase 2**: Train your foundation LoRA (e.g., `ai-toolkit` or `kohya_ss`), drop the resulting `.safetensors` into ComfyUI `models/loras/`, and switch to `workflows/02_ZIT_Solo_HyperStudio.json` or `workflows/01_ZIT_Solo_Minimal.json`.
+
+*(For deeper curation background, see [Zero_to_Hero_ZIT_Curation_Guide.md](docs/Zero_to_Hero_ZIT_Curation_Guide.md) and [WORKFLOW_AND_NODE_GUIDES.md](docs/WORKFLOW_AND_NODE_GUIDES.md).)*
+
+---
+
 ## Documentation Suite (`docs/`)
 
 | Document | Purpose |

@@ -90,6 +90,9 @@ The extension `Vespera.TierLoRAStackRouterUI` attaches an interactive DOM (Docum
 
 ## 5. Curated Flagship Workflows (`workflows/`) & Canvas Sanctity
 
+### Phase 1 From-Scratch Recipe
+For a brand-new character with no existing LoRA, load `workflows/04_ZIT_Dataset_Generator_Phase1.json` (pre-set to `Phase 1: Full Biometric Injection`, `Full 65-Pose Master Matrix`, incrementing seed `0`, and character-agnostic `data/tier_lora_recipes_phase1_template.json`), curate/balance via `python run_studio.py`, then stage and caption before training.
+
 ### All 8 Public GUI Workflows (`workflows/`)
 | Workflow File | Format | Node Count | Active ZIT Core / Suite Nodes | Purpose |
 | :--- | :--- | :---: | :--- | :--- |

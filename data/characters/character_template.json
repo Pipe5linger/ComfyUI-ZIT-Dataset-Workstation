@@ -1,0 +1,42 @@
+{
+  "character_name": "Subject_A",
+  "trigger_word": "subject_a",
+  "demographics": {
+    "age": "late 20s",
+    "height": "5'6\"",
+    "heritage": "Southern European",
+    "build": "balanced athletic frame"
+  },
+  "invariant_traits": {
+    "facial_structure": "late-20s woman with a balanced oval face, defined cheekbones, soft natural jawline, and a straight nose",
+    "eyes": "warm brown almond-shaped eyes with natural upper lashline and softly arched dark eyebrows",
+    "lips": "naturally full neutral satin lips with a defined cupid's bow and relaxed natural expression",
+    "beauty_mark": "",
+    "skin": "natural light-warm complexion with dry satin-matte finish, visible epidermal micro-pores, zero plastic smoothing",
+    "hair_base": "shoulder-length dark chestnut wavy hair parted naturally off-center with soft loose framing strands",
+    "body_measurements": "balanced athletic proportions, natural posture, and proportionate limbs"
+  },
+  "default_bare_cosmetics": {
+    "eyelids": "bare natural eyelids, untreated lashes, zero eyeliner, zero eyeshadow",
+    "lips": "bare uncolored natural satin lips, no lipstick",
+    "nails": "clean minimalist buffed natural nails",
+    "face_finish": "raw un-retouched dry satin-matte skin finish, zero foundation, zero bronzer, zero blush"
+  },
+  "variable_cosmetic_palettes": [
+    "minimalist natural daytime look, clean bare eyelids, soft muted rose satin lips, natural matte skin finish",
+    "refined editorial look, subtle dark lashline definition, neutral berry satin lips, authentic micro-pore skin finish"
+  ],
+  "variable_hair_arrangements": [
+    "shoulder-length dark chestnut wavy hair falling naturally over shoulders, parted off-center",
+    "half-up half-down dark chestnut waves with loose framing tendrils around jawline",
+    "low relaxed updo with soft face-framing strands"
+  ],
+  "negative_prompt_anchor": "plastic skin, airbrushed, cartoon, 3d render, anime, deformed, blurry, extra limbs, bad hands, mutated fingers, orange skin, bronzer, spray tan, duplicate person, watermark, text",
+  "invariant_strip_regex": [
+    "\\bsubject_a\\b",
+    "\\b(?:warm\\s+)?brown\\s+eyes\\b",
+    "\\bdark\\s+chestnut\\s+(?:wavy\\s+)?hair\\b",
+    "\\bdefined\\s+cheekbones\\b",
+    "\\bcupid'?s\\s+bow\\b"
+  ]
+}
