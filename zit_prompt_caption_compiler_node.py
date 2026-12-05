@@ -42,7 +42,7 @@ class ZITPromptCaptionCompilerNode:
         "compiler_telemetry"
     )
     FUNCTION = "compile_prompts"
-    CATEGORY = "Vespera Dataset Suite/v2 Core"
+    CATEGORY = "ZIT Dataset Workstation/Core"
 
     def _sanitize_macro_wardrobe(self, wardrobe: str, footwear: str, tier: str, framing: str) -> Tuple[str, str]:
         """Sanitize wardrobe & footwear:

@@ -97,7 +97,7 @@ class ZITMatrixSequencerNode:
     RETURN_TYPES = ("MATRIX_SLOT_PAYLOAD", "STRING", "INT", "STRING")
     RETURN_NAMES = ("slot_payload", "active_tier_tag", "slot_index", "sequencer_telemetry")
     FUNCTION = "sequence_slot"
-    CATEGORY = "Vespera Dataset Suite/v2 Core"
+    CATEGORY = "ZIT Dataset Workstation/Core"
 
     _VAULT_CACHE: Dict[str, Any] = {}
 

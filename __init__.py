@@ -24,7 +24,7 @@ except Exception as e:
 try:
     from .zit_matrix_sequencer_node import ZITMatrixSequencerNode
     NODE_CLASS_MAPPINGS["ZITMatrixSequencerNode"] = ZITMatrixSequencerNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITMatrixSequencerNode"] = "👑 2. ZIT 50-Pose Matrix Sequencer (T1-T4)"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITMatrixSequencerNode"] = "👑 2. ZIT 65-Pose Matrix Sequencer (T1-T5)"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITMatrixSequencerNode: {e}")
 

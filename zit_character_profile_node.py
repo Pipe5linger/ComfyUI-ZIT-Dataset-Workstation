@@ -42,7 +42,7 @@ class ZITCharacterProfileNode:
     RETURN_TYPES = ("CHARACTER_PROFILE", "STRING", "STRING")
     RETURN_NAMES = ("character_profile", "trigger_word", "profile_summary")
     FUNCTION = "build_profile"
-    CATEGORY = "Vespera Dataset Suite/v2 Core"
+    CATEGORY = "ZIT Dataset Workstation/Core"
 
     def build_profile(
         self,

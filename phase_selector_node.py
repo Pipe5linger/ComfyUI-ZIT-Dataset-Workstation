@@ -54,7 +54,7 @@ class CurationPhaseSelector:
     RETURN_TYPES = ("PHASE_CONFIG", "INT", "FLOAT", "INT", "INT", "STRING")
     RETURN_NAMES = ("phase_config", "steps", "cfg", "width", "height", "phase_report")
     FUNCTION = "select"
-    CATEGORY = "Vespera Dataset Suite/Phase Control"
+    CATEGORY = "ZIT Dataset Workstation/Phase Control"
 
     @classmethod
     def IS_CHANGED(cls, phase="Phase 3", identity_lora="(None)", steps_override=0, cfg_override=0.0):
