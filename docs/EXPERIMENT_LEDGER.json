@@ -1,8 +1,45 @@
 {
-  "$schema": "vespera-experiment-ledger/v1",
+  "$schema": "vespera-experiment-ledger/v2",
   "repository": "ComfyUI-ZIT-Dataset-Workstation",
-  "release_target": "v1.0.0-phase1",
+  "release_target": "v2.0.0",
+  "release_date": "2026-12-05",
   "generated_from_live_repo": true,
+  "public_release_metadata": {
+    "version": "2.0.0",
+    "release_date": "2026-12-05",
+    "curation_studio_port": 8886,
+    "curation_studio_entry": "tools/curation/dataset_450_webui.py",
+    "legacy_8885_archived": "tools/curation/archive/curation_studio_webui.py",
+    "sfw_by_default": true,
+    "adult_pack_env_flag": "ZIT_ENABLE_ADULT_PACK",
+    "public_workflows_count": 8,
+    "public_workflows": [
+      "workflows/Vespera_Phase2_3500_Solo_Minimal.json",
+      "workflows/Vespera_Phase2_3500_Solo_HyperStudio.json",
+      "workflows/Vespera_Phase2_3500_Solo_CosplayPro.json",
+      "workflows/Vespera_v2_Phase1_HyperStudio.json",
+      "workflows/ZIT_Phase1_HyperStudio_Template.json",
+      "workflows/Vespera_ZIT_Cosplay_Pro_Upscale_FaceDetailer.json",
+      "workflows/Vespera_ZIT_Master_Phase_Canvas.json",
+      "workflows/Vespera_LoRA_StressTest_Lab.json"
+    ]
+  },
+  "phase2_gold_master_benchmark": {
+    "checkpoint": "vespera_zit_phase2_h100_cont.safetensors",
+    "steps": 3500,
+    "insightface_biosim": 0.7379,
+    "face_sharpness": 274.6,
+    "stack_mode": "solo_anchor_only",
+    "recipe_files": [
+      "data/phase2_3500_solo_recipe.json",
+      "data/phase2_3500_cosplay_recipe.json"
+    ],
+    "workflows": [
+      "workflows/Vespera_Phase2_3500_Solo_Minimal.json",
+      "workflows/Vespera_Phase2_3500_Solo_HyperStudio.json",
+      "workflows/Vespera_Phase2_3500_Solo_CosplayPro.json"
+    ]
+  },
   "milestones": [
     {
       "date": "2026-08-20",
@@ -48,9 +85,21 @@
     },
     {
       "date": "2026-11-26",
-      "commit": "working-tree-phase1-release",
-      "label": "Phase 1 Release Candidate (v1.0.0-phase1)",
+      "commit": "8bbf5d3",
+      "label": "Phase 1 Release (v1.0.0-phase1)",
       "summary": "Added ZITPromptOverrideSwitchNode, Cosplay Studio (9 universes / 59 scenes), Wave 01 Experimental LoRA Audit Ledger, T3/T4 sanitization, comfyui-node-craft skill, and runtime Git hygiene."
+    },
+    {
+      "date": "2026-11-27",
+      "commit": "da504de",
+      "label": "Phase 2 Calibration Lab, InsightFace BioSim Gate & Studio UX Overhaul",
+      "summary": "Wired InsightFace buffalo_l centroid scoring into ZITBiometricCullingGateNode, archived :8885 studio, added Calibration Lab + Ref Inspector + UX telemetry, and promoted the winning Phase 2 v4_3000 stack."
+    },
+    {
+      "date": "2026-12-05",
+      "commit": "c96530f",
+      "label": "Phase 2 3500-Step Gold Master & v2.0.0 Public Release Hardening",
+      "summary": "Shipped vespera_zit_phase2_h100_cont.safetensors solo workflows/recipes (0.7379 BioSim, 274.6 face sharpness), compiler T1/T3/T4 wardrobe/crop sanitization, Ollama Visual QA + Auto-QA, Collapsible Cockpit + Fast Triage, zit_paths.py portability, SFW-by-default zit_content_packs.py, and 8-workflow public hygiene scrub."
     }
   ],
   "vault_inventory": {
@@ -92,8 +141,8 @@
   },
   "dataset_blueprints": [
     {
-      "id": "phase1_fresh_250_active",
-      "source_file": "data/dataset_450_config.json",
+      "id": "phase1_fresh_250_template",
+      "source_file": "data/dataset_450_config.example.json",
       "trigger_prefix": "vespera, ",
       "total_slots": 65,
       "target_images": 250,
@@ -127,8 +176,8 @@
   ],
   "lora_recipes": [
     {
-      "id": "phase1_unified_global_stack",
-      "source_file": "data/tier_lora_recipes_phase1.json",
+      "id": "phase1_unified_global_stack_baseline",
+      "source_file": "data/tier_lora_recipes_phase1_template.json",
       "master_identity_enabled": false,
       "cumulative_model_weight": 1.55,
       "cumulative_clip_weight": 0.73,
@@ -137,6 +186,25 @@
         { "lora": "Body-Age_Slider.safetensors", "strength_model": 0.28, "strength_clip": 0.14, "enabled": true },
         { "lora": "Realism-Rebel_Authentic.safetensors", "strength_model": 0.26, "strength_clip": 0.12, "enabled": true },
         { "lora": "Skin-Pore_Texture_Photoreal.safetensors", "strength_model": 0.26, "strength_clip": 0.12, "enabled": true }
+      ]
+    },
+    {
+      "id": "phase2_calibration_promoted_stack",
+      "source_file": "data/tier_lora_recipes_phase1.json",
+      "mirrored_in": "data/dataset_450_recipes.json",
+      "master_identity": {
+        "lora": "vespera_zit_fresh250_6000ada_v4.safetensors",
+        "default_strength_model": 1.0,
+        "default_strength_clip": 1.0,
+        "enabled": true,
+        "role": "Promoted via 450 Studio Calibration Lab"
+      },
+      "cumulative_model_weight": 1.83,
+      "cumulative_clip_weight": 1.41,
+      "stack": [
+        { "lora": "Body-Skinny_Voluptuous_Slider.safetensors", "strength_model": 0.35, "strength_clip": 0.17, "enabled": true },
+        { "lora": "Realism-Rebel_Authentic.safetensors", "strength_model": 0.24, "strength_clip": 0.12, "enabled": true },
+        { "lora": "Detailer-Detail_Daemon.safetensors", "strength_model": 0.24, "strength_clip": 0.12, "enabled": true }
       ]
     },
     {
@@ -153,6 +221,38 @@
       },
       "optional_modifiers": [
         { "lora": "Experimental-Scene_Smith.safetensors", "strength_model": 0.3, "strength_clip": 0.3, "enabled": false }
+      ]
+    },
+    {
+      "id": "phase2_3500_solo_gold_master",
+      "source_file": "data/phase2_3500_solo_recipe.json",
+      "separate_tier_stacks": false,
+      "unified_source_tier": "T1",
+      "master_identity": {
+        "lora": "vespera_zit_phase2_h100_cont.safetensors",
+        "default_strength_model": 1.0,
+        "default_strength_clip": 1.0,
+        "enabled": true,
+        "role": "Phase 2 3500 Gold Master Solo"
+      },
+      "cumulative_model_weight": 1.0,
+      "cumulative_clip_weight": 1.0,
+      "stack": []
+    },
+    {
+      "id": "phase2_3500_cosplay_gold_master",
+      "source_file": "data/phase2_3500_cosplay_recipe.json",
+      "separate_tier_stacks": false,
+      "unified_source_tier": "T1",
+      "master_identity": {
+        "lora": "vespera_zit_phase2_h100_cont.safetensors",
+        "default_strength_model": 1.0,
+        "default_strength_clip": 1.0,
+        "enabled": true,
+        "role": "Phase 2 3500 Gold Master"
+      },
+      "optional_modifiers": [
+        { "lora": "Experimental-Scene_Smith.safetensors", "strength_model": 0.4, "strength_clip": 0.2, "enabled": true }
       ]
     }
   ],
@@ -182,6 +282,14 @@
     "source_file": "zit_biometric_culling_gate_node.py",
     "min_dermal_pore_score": 85.0,
     "max_rg_ratio_guard": 1.65,
-    "face_crop_size_px": 512
+    "face_crop_size_px": 512,
+    "min_biometric_sim": 0.65,
+    "biometric_model": "InsightFace buffalo_l (CPUExecutionProvider)",
+    "tier_aware_biosim_thresholds": {
+      "T1_T2_frontal": 0.65,
+      "T1_T2_profile_slots_5_6": 0.55,
+      "T3_T4_T5": 0.58
+    },
+    "save_txt_caption_default": false
   }
 }

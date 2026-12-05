@@ -6,6 +6,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.0.0] - 2026-12-05
+
+### Added
+- **Phase 2 `3500`-Step Gold Master Solo Workflows & Recipes**:
+  - Verified Phase 2 Gold Master checkpoint (`vespera_zit_phase2_h100_cont.safetensors`, `3500` steps, `0.7379` InsightFace BioSim, `274.6` face sharpness).
+  - Added `data/phase2_3500_solo_recipe.json` (pure solo `1.0` anchor stack with zero secondary LoRAs) and `data/phase2_3500_cosplay_recipe.json` (with optional `Experimental-Scene_Smith.safetensors` @ `0.4`).
+  - Added 3 flagship Phase 2 solo GUI workflows: `workflows/Vespera_Phase2_3500_Solo_Minimal.json`, `workflows/Vespera_Phase2_3500_Solo_HyperStudio.json`, and `workflows/Vespera_Phase2_3500_Solo_CosplayPro.json`.
+- **InsightFace Biometric Parity Gate (`ZITBiometricCullingGateNode`)**:
+  - Wired CPU-bound `InsightFace buffalo_l` Golden Anchor centroid cosine similarity (`biometric_sim` output, `min_biometric_sim` default `0.65`) with tier- and angle-aware thresholds (`0.55` on T1/T2 profile slots, `0.58` on T3–T5) and optional `save_txt_caption` toggle.
+- **Optional Adult Content Pack Architecture (`zit_content_packs.py`)**:
+  - Implemented SFW-by-default core (`ZIT_ENABLE_ADULT_PACK=0`) with drop-in `data/packs/adult/` activation (`ZIT_ENABLE_ADULT_PACK=1`), schema-preserving `COMBO` fallback across `zit_nodes.py`, `zit_data.py`, and `zit_matrix_sequencer_node.py`, and pack validation/bundling CLI (`scripts/export_adult_pack.py`).
+- **Cross-Platform Portability & Verification Suite**:
+  - Added `zit_paths.py` (portable `.env` + `folder_paths` + sibling ComfyUI auto-detection), `requirements.txt`, `.env.example`, `.gitattributes` (enforcing LF/CRLF normalization), and `data/dataset_450_config.example.json`.
+  - Added automated pytest suites: `tests/test_content_packs.py`, `tests/test_portability.py`, and `tests/test_workflows_and_recipes.py`.
+- **`:8886` Curation Studio v2.0 UX Polish & Visual QA**:
+  - Added Collapsible Cockpit Drawer, character-agnostic branding with 3-step empty-state onboarding, bottom-right Toast notification stack, and `?` Keyboard Shortcuts cheat-sheet modal.
+  - Added Side-by-Side Reference Inspector (`6-Panel` / `Face` / `Body` tabs, wheel zoom, drag pan, multi-anchor stepping), Fast Triage binary mode (`K`/`L`/`X` hotkeys), Calibration Lab (`/api/calibration/*`), silent UX telemetry (`/api/telemetry/event`, `/api/telemetry/summary`), and background Ollama Visual QA + Auto-QA (`/api/qa/run`, `/api/qa/status`, `/api/qa/cancel`).
+  - Extracted shared LoRA catalog and recipe helpers into `tools/curation/recipe_core.py`.
+
+### Changed
+- **Relative Path Routing (`ZITOutputPathNode` & `golden_anchor_dir`)**: Removed hardcoded workstation drive paths across custom nodes, templates, and Curation Studio defaults; `ZITBiometricCullingGateNode` now resolves relative `golden_anchor_dir` paths against `get_comfy_output_dir()`, and `ZITOutputPathNode` resolves relative/absolute paths via ComfyUI `folder_paths`.
+- **Promoted Phase 2 Calibration Stack**: Updated `data/tier_lora_recipes_phase1.json` and `data/dataset_450_recipes.json` to the Calibration Lab winning stack (`vespera_zit_fresh250_6000ada_v4.safetensors` @ `1.0` + `Body-Skinny_Voluptuous_Slider` @ `0.35` + `Realism-Rebel_Authentic` @ `0.24` + `Detailer-Detail_Daemon` @ `0.24`).
+- **4-Gate Vault Hygiene**: Enforced Phase 2 statistical budget gates across pose/wardrobe vaults and updated `README.md`, `docs/`, and the 8 flagship public workflows to zero hardcoded local paths.
+
+### Fixed
+- **Compiler T1/T3/T4 Wardrobe & Crop Sanitization (`ZITPromptCaptionCompilerNode`)**: Hardened `_sanitize_macro_wardrobe()` in `zit_prompt_caption_compiler_node.py` to normalize mangled bare-legs phrasing, enforce mutual exclusion between dresses/skirts and trousers/pants, and strip footwear/lower-body descriptors on macro (`T1`) and three-quarter/medium (`T3`) crops.
+
+### Removed
+- **Public Repository Hygiene Scrub**: Untracked `scratch/` scripts, volatile runtime JSON dumps (`data/dataset_450_config.json`, `data/last_comfy_api_prompt.json`, `data/latest_synthesis_dossier.json`, `data/latest_vespera_bridge_request.json`, `data/dataset_450_synthesis_dossier.json`), legacy explicit Tier-5 vaults/generators, and legacy personal/benchmark workflows via `git rm --cached` (retaining only the 8 curated flagship workflows in Git).
+- **Legacy `:8885` Studio Archived**: Retired `curation_studio_webui.py` (`:8885`) into `tools/curation/archive/` in favor of the unified `:8886` ZIT Dataset Balance & Curation Studio (`tools/curation/dataset_450_webui.py`).
+
+---
+
 ## [1.0.0-phase1] - 2026-11-26
 
 ### Added
