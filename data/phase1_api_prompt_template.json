@@ -265,7 +265,7 @@
         "102",
         0
       ],
-      "golden_anchor_dir": "D:\\AI\\Projects\\ComfyUI\\output\\Face_references",
+      "golden_anchor_dir": "Face_references",
       "image": [
         "11",
         0
@@ -309,7 +309,7 @@
   },
   "102": {
     "inputs": {
-      "output_path": "D:\\AI\\Projects\\ComfyUI\\output\\ZIT_Phase1_Workspace"
+      "output_path": "ZIT_Phase1_Workspace"
     },
     "class_type": "ZITOutputPathNode",
     "_meta": {
