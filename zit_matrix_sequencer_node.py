@@ -24,6 +24,16 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 class ZITMatrixSequencerNode:
     T5_SWEEP_MODE = "📸 Tier 5: Candid Lifestyle & Micro-Expressions (Slots 50-64, 15 Poses)"
     FULL65_SWEEP_MODE = "\U0001f451 Full 65-Pose Master Matrix (1 Round: T1->T5)"
+    SMOKE_2X_MODE = "🧪 Smoke Test 2x: 2 Per Tier (10 Poses: T1->T5)"
+    SMOKE_5X_MODE = "🧪 Smoke Test 5x: 5 Per Tier (25 Poses: T1->T5)"
+    SMOKE_2X_SLOTS = [0, 7, 15, 20, 25, 32, 40, 45, 50, 57]
+    SMOKE_5X_SLOTS = [
+        0, 3, 6, 9, 12,
+        15, 17, 19, 21, 23,
+        25, 28, 31, 34, 37,
+        40, 42, 44, 46, 48,
+        50, 53, 56, 59, 62,
+    ]
     COSPLAY_ALL_MODE = "🎭 Cosplay Studio: All 9 Universes Sweep"
     COSPLAY_UNIVERSE_MODES = {
         "🎭 Cosplay: Star Wars (OT Canon & Legends)": "star_wars",
@@ -45,6 +55,8 @@ class ZITMatrixSequencerNode:
     SWEEP_MODES = [
         FULL65_SWEEP_MODE,
         "👑 Full 50-Pose Master Matrix (1 Round: T1->T4)",
+        SMOKE_2X_MODE,
+        SMOKE_5X_MODE,
         "🎯 Tier 1: Identity Anchors (Slots 0-14, 15 Poses)",
         "🔥 Tier 2: Raw Anatomy & Boudoir (Slots 15-24, 10 Poses)",
         "👗 Tier 3: Wardrobe Agnosticism (Slots 25-39, 15 Poses)",
@@ -354,7 +366,13 @@ class ZITMatrixSequencerNode:
             t5_poses = self._load_json_vault("zit_t5_poses_525.json") or self._load_json_vault("zit_t5_poses_150.json") or []
 
         # 2. Resolve Active Slot Index & Round Progression
-        if "Tier 1" in sweep_mode:
+        if sweep_mode == self.SMOKE_2X_MODE or "Smoke Test 2x" in sweep_mode:
+            active_slot_idx = self.SMOKE_2X_SLOTS[master_seed % len(self.SMOKE_2X_SLOTS)]
+            round_number = (master_seed // len(self.SMOKE_2X_SLOTS)) + starting_round
+        elif sweep_mode == self.SMOKE_5X_MODE or "Smoke Test 5x" in sweep_mode:
+            active_slot_idx = self.SMOKE_5X_SLOTS[master_seed % len(self.SMOKE_5X_SLOTS)]
+            round_number = (master_seed // len(self.SMOKE_5X_SLOTS)) + starting_round
+        elif "Tier 1" in sweep_mode:
             active_slot_idx = master_seed % 15
             round_number = (master_seed // 15) + starting_round
         elif "Tier 2" in sweep_mode:

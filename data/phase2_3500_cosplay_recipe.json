@@ -1,0 +1,41 @@
+{
+  "_description": "Vespera ZIT Phase 2 3500 Gold Master Cosplay Pro (Optional Scene_Smith)",
+  "separate_tier_stacks": false,
+  "unified_source_tier": "T1",
+  "master_identity": {
+    "lora": "vespera_zit_phase2_h100_cont.safetensors",
+    "default_strength_model": 1.0,
+    "default_strength_clip": 1.0,
+    "enabled": true,
+    "role": "Phase 2 3500 Gold Master"
+  },
+  "tiers": {
+    "T1": {
+      "name": "Cosplay Pro Unified Stack",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Scene Smith Optional",
+          "loras": [
+            {
+              "lora": "Experimental-Scene_Smith.safetensors",
+              "strength_model": 0.4,
+              "strength_clip": 0.2,
+              "enabled": true,
+              "role": "Optional Scene Atmosphere"
+            }
+          ]
+        }
+      },
+      "loras": [
+        {
+          "lora": "Experimental-Scene_Smith.safetensors",
+          "strength_model": 0.4,
+          "strength_clip": 0.2,
+          "enabled": true,
+          "role": "Optional Scene Atmosphere"
+        }
+      ]
+    }
+  }
+}

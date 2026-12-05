@@ -62,6 +62,7 @@ HTML_PATH = Path(__file__).resolve().parent / "dataset_450_studio.html"
 COMFY_OUTPUT_ROOT = Path(r"D:\AI\Projects\ComfyUI\output")
 DEFAULT_WORKSPACE_DIR = str(COMFY_OUTPUT_ROOT / "ZIT_450_Sweeps")
 COMFY_URL = "http://127.0.0.1:8188"
+_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 TIER_SLOT_BLUEPRINTS: Dict[str, Dict[str, Any]] = {
     "T1": {"slots": list(range(0, 15)), "name": "Tier 1: Identity Anchors", "total_slots": 15},
@@ -971,7 +972,10 @@ def lock_render(body: dict = Body(...)):
             "detail": f"Slot #{entry['slot_id']} already has {accepted_now}/{target_quota} accepted renders. Confirm to overfill.",
         }
 
-    state = _upsert_render_row(ws, entry, {"is_locked": True, "is_skipped": False})
+    updates: Dict[str, Any] = {"is_locked": True, "is_skipped": False}
+    if not (target_item and target_item.get("rpg_tier")):
+        updates["rpg_tier"] = "S"
+    state = _upsert_render_row(ws, entry, updates)
     return {"status": "locked", "filename": filename, "state": state}
 
 
@@ -1228,7 +1232,7 @@ def _load_base_prompt_graph(workflow_mode: str = "standard") -> Optional[dict]:
 
     try:
         req = urllib.request.Request(f"{COMFY_URL}/history", headers={"User-Agent": "Vespera450DatasetStudio"})
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
+        with _LOCAL_OPENER.open(req, timeout=2.5) as resp:
             hist = json.loads(resp.read().decode("utf-8"))
         if isinstance(hist, dict):
             for pid in reversed(list(hist.keys())):
@@ -1323,7 +1327,7 @@ def _dispatch_slot_jobs_to_comfy(
                 data=json.dumps({"prompt": p_graph, "client_id": "vespera_450_studio"}).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=5.0) as resp:
+            with _LOCAL_OPENER.open(req, timeout=5.0) as resp:
                 resp.read()
                 queued += 1
     except urllib.error.HTTPError as exc:
@@ -1408,7 +1412,7 @@ def queue_deficit_comfy(body: dict = Body(default={})):
     ws_path = Path(ws)
     tier_filter = body.get("tier")
     explicit_slots = body.get("slot_ids")
-    max_queue = max(1, min(200, int(body.get("max_queue", 60))))
+    max_queue = max(1, min(500, int(body.get("max_queue", 60))))
     dry_run = bool(body.get("dry_run", False))
 
     feed = get_renders(tier="ALL", workspace_dir=ws)
@@ -1430,15 +1434,31 @@ def queue_deficit_comfy(body: dict = Body(default={})):
     if not plan:
         return {"status": "complete", "queued": 0, "plan": [], "message": "No underfilled slots match your selection!"}
 
-    # Flatten to individual jobs capped by max_queue
+    # Round-robin fill up to max_queue:
+    # Phase 1: cover each slot's deficit fairly round-robin
+    # Phase 2: if max_queue > total_deficit, keep cycling round-robin for extra variations
     jobs: List[int] = []
-    for item in plan:
-        for _ in range(item["need"]):
+    rem = {item["slot_id"]: item["need"] for item in plan}
+    while len(jobs) < max_queue and any(v > 0 for v in rem.values()):
+        for item in plan:
+            if len(jobs) >= max_queue:
+                break
+            sid = item["slot_id"]
+            if rem[sid] > 0:
+                jobs.append(sid)
+                rem[sid] -= 1
+
+    while len(jobs) < max_queue:
+        for item in plan:
             if len(jobs) >= max_queue:
                 break
             jobs.append(item["slot_id"])
-        if len(jobs) >= max_queue:
-            break
+
+    counts = {}
+    for sid in jobs:
+        counts[sid] = counts.get(sid, 0) + 1
+    for item in plan:
+        item["queued_count"] = counts.get(item["slot_id"], 0)
 
     if dry_run:
         return {
@@ -2217,7 +2237,7 @@ def queue_calibration_run(body: dict = Body(...)):
                     data=json.dumps({"prompt": p_graph, "client_id": "vespera_450_calibration"}).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                 )
-                with urllib.request.urlopen(req, timeout=5.0) as resp:
+                with _LOCAL_OPENER.open(req, timeout=5.0) as resp:
                     resp.read()
                     queued += 1
     except urllib.error.HTTPError as exc:
@@ -2439,13 +2459,207 @@ def serve_reference_image(group: str = Query(...), fname: str = Query(...)):
     return FileResponse(target)
 
 
+_QA_LOCK = threading.Lock()
+_QA_JOB: Dict[str, Any] = {
+    "running": False,
+    "status": "idle",
+    "workspace_dir": "",
+    "scanned": 0,
+    "total": 0,
+    "kept": 0,
+    "quarantined": 0,
+    "vision_checked": 0,
+    "recommendations": [],
+    "quarantined_files": [],
+    "cancel": False,
+}
+
+
+def _quarantine_render(ws_path: Path, fname: str) -> None:
+    """Move rejected PNG, .meta.json, and crop PNG into _rejected_mutations/ (never delete)."""
+    rej_dir = ws_path / "_rejected_mutations"
+    rej_dir.mkdir(parents=True, exist_ok=True)
+    stem = Path(fname).stem
+    for src in (ws_path / fname, ws_path / f"{stem}.meta.json", ws_path / "crops" / f"crop_{stem}.png"):
+        if src.exists():
+            shutil.move(str(src), str(rej_dir / src.name))
+
+
+def _vision_check_render(img_path: Path, model_name: str, framing: str) -> Dict[str, Any]:
+    """Ask local Ollama Vision (qwen2.5vl) for binary mutation/corner-leg/ghost-hosiery check."""
+    import base64
+    b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+    prompt = (
+        f"Inspect this AI portrait ({framing} framing) strictly for defects. Reply ONLY in JSON with boolean keys: "
+        '{"corner_legs_or_extra_people": false, "limb_or_hand_mutation": false, "ghost_hosiery_on_bare_legs": false, "severe_hair_or_face_drift": false, "note": "short reason"}. '
+        "Mark true ONLY for clear defects (disembodied feet/shoes/people in corners, extra/melted fingers or limbs, unprompted sheer tights, or wrong face/short bob)."
+    )
+    payload = {
+        "model": model_name,
+        "messages": [{"role": "user", "content": prompt, "images": [b64]}],
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": 0.1},
+    }
+    req = urllib.request.Request(
+        f"{recipe_core.OLLAMA_URL}/api/chat",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with _LOCAL_OPENER.open(req, timeout=25.0) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    content = (raw.get("message") or {}).get("content") or "{}"
+    return json.loads(content)
+
+
+def _run_visual_qa_worker(ws: str, auto_quarantine: bool = True, run_vision: bool = True) -> None:
+    ws_path = Path(ws)
+    metas = sorted(ws_path.glob("*.meta.json"))
+    vision_model = recipe_core.get_available_vision_model() if run_vision else ""
+
+    tier_stats: Dict[str, Dict[str, Any]] = {}
+    with _QA_LOCK:
+        _QA_JOB.update({
+            "running": True,
+            "status": "running",
+            "workspace_dir": ws,
+            "scanned": 0,
+            "total": len(metas),
+            "kept": 0,
+            "quarantined": 0,
+            "vision_checked": 0,
+            "recommendations": [],
+            "quarantined_files": [],
+            "cancel": False,
+        })
+
+    for mp in metas:
+        with _QA_LOCK:
+            if _QA_JOB["cancel"]:
+                _QA_JOB["status"] = "cancelled"
+                _QA_JOB["running"] = False
+                return
+        try:
+            d = json.loads(mp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        fname = d.get("filename") or f"{mp.stem.replace('.meta', '')}.png"
+        tier = str(d.get("tier") or "T1")
+        ts = tier_stats.setdefault(tier, {"total": 0, "kept": 0, "bio_fail": 0, "rg_fail": 0, "vis_fail": 0})
+        ts["total"] += 1
+
+        cull = str(d.get("culling_status") or "")
+        is_gate_pass = cull.startswith("PASS")
+        if not is_gate_pass:
+            if "BIOMETRIC" in cull:
+                ts["bio_fail"] += 1
+            elif "BRONZER" in cull:
+                ts["rg_fail"] += 1
+            if auto_quarantine:
+                _quarantine_render(ws_path, fname)
+            with _QA_LOCK:
+                _QA_JOB["scanned"] += 1
+                _QA_JOB["quarantined"] += 1
+                _QA_JOB["quarantined_files"].append(f"{fname} ({cull})")
+            continue
+
+        # Already vision-checked cleanly in a prior pass?
+        if d.get("qa_inspected") and d.get("qa_verdict") == "PASS":
+            ts["kept"] += 1
+            with _QA_LOCK:
+                _QA_JOB["scanned"] += 1
+                _QA_JOB["kept"] += 1
+            continue
+
+        vis_fail_reason = ""
+        img_path = ws_path / fname
+        if run_vision and vision_model and img_path.exists():
+            try:
+                verdict = _vision_check_render(img_path, vision_model, str(d.get("framing") or ""))
+                with _QA_LOCK:
+                    _QA_JOB["vision_checked"] += 1
+                bad_keys = [
+                    k for k in ("corner_legs_or_extra_people", "limb_or_hand_mutation", "ghost_hosiery_on_bare_legs", "severe_hair_or_face_drift")
+                    if verdict.get(k) is True
+                ]
+                if bad_keys:
+                    vis_fail_reason = f"{','.join(bad_keys)}: {verdict.get('note', '')}"
+            except Exception:
+                pass
+
+        if vis_fail_reason:
+            ts["vis_fail"] += 1
+            if auto_quarantine:
+                _quarantine_render(ws_path, fname)
+            with _QA_LOCK:
+                _QA_JOB["scanned"] += 1
+                _QA_JOB["quarantined"] += 1
+                _QA_JOB["quarantined_files"].append(f"{fname} ({vis_fail_reason})")
+        else:
+            ts["kept"] += 1
+            d["qa_inspected"] = True
+            d["qa_verdict"] = "PASS"
+            mp.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+            with _QA_LOCK:
+                _QA_JOB["scanned"] += 1
+                _QA_JOB["kept"] += 1
+
+    recs: List[str] = []
+    for t in ("T1", "T2", "T3", "T4", "T5"):
+        st = tier_stats.get(t)
+        if not st:
+            recs.append(f"{t}: 0 renders yet — queue {t} deficit slots next.")
+            continue
+        pct = round((st["kept"] / st["total"]) * 100.0, 1) if st["total"] else 0.0
+        if pct < 45.0:
+            recs.append(f"{t} pass rate is {pct}% ({st['kept']}/{st['total']}) — {st['bio_fail']} BioDrift, {st['vis_fail']} visual defects; prioritize {t} rerenders.")
+    if not recs:
+        recs.append("All active tiers passing cleanly — ready to queue remaining 450 deficits!")
+
+    with _QA_LOCK:
+        _QA_JOB["recommendations"] = recs
+        _QA_JOB["status"] = "done"
+        _QA_JOB["running"] = False
+
+
+@app.post("/api/qa/run")
+def start_visual_qa(body: dict = Body(default={})):
+    """Launch background Auto-QA Inspector on workspace_dir."""
+    cfg = load_config()
+    ws = str(body.get("workspace_dir") or cfg["workspace_dir"]).strip()
+    auto_q = bool(body.get("auto_quarantine", True))
+    run_vis = bool(body.get("run_vision", True))
+    with _QA_LOCK:
+        if _QA_JOB["running"]:
+            return {"status": "already_running", "job": _QA_JOB}
+    t = threading.Thread(target=_run_visual_qa_worker, args=(ws, auto_q, run_vis), daemon=True)
+    t.start()
+    return {"status": "started", "workspace_dir": ws}
+
+
+@app.get("/api/qa/status")
+def get_visual_qa_status():
+    with _QA_LOCK:
+        return {k: v for k, v in _QA_JOB.items()}
+
+
+@app.post("/api/qa/cancel")
+def cancel_visual_qa():
+    with _QA_LOCK:
+        if _QA_JOB["running"]:
+            _QA_JOB["cancel"] = True
+            return {"status": "cancelling"}
+    return {"status": "idle"}
+
+
 @app.get("/api/hud")
 def get_hud():
     """Live telemetry for ComfyUI queue & RTX 4070 VRAM."""
     comfy_info = {"running": 0, "pending": 0, "online": False}
     try:
         req = urllib.request.Request(f"{COMFY_URL}/queue")
-        with urllib.request.urlopen(req, timeout=0.6) as resp:
+        with _LOCAL_OPENER.open(req, timeout=0.6) as resp:
             if resp.status == 200:
                 qdata = json.loads(resp.read().decode("utf-8"))
                 comfy_info["online"] = True

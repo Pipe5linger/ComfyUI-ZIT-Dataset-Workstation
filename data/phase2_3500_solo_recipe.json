@@ -1,0 +1,115 @@
+{
+  "_description": "Vespera ZIT Phase 2 3500 Gold Master Solo Stack (Zero Secondary LoRAs)",
+  "separate_tier_stacks": false,
+  "unified_source_tier": "T1",
+  "master_identity": {
+    "lora": "vespera_zit_phase2_h100_cont.safetensors",
+    "default_strength_model": 1.0,
+    "default_strength_clip": 1.0,
+    "enabled": true,
+    "role": "Phase 2 3500 Gold Master Solo"
+  },
+  "tiers": {
+    "T1": {
+      "name": "Tier 1 Solo",
+      "description": "Pure solo Phase 2 3500 LoRA without secondary modifiers.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_b": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_c": {
+          "name": "Solo 3500",
+          "loras": []
+        }
+      },
+      "loras": []
+    },
+    "T2": {
+      "name": "Tier 2 Solo",
+      "description": "Pure solo Phase 2 3500 LoRA without secondary modifiers.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_b": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_c": {
+          "name": "Solo 3500",
+          "loras": []
+        }
+      },
+      "loras": []
+    },
+    "T3": {
+      "name": "Tier 3 Solo",
+      "description": "Pure solo Phase 2 3500 LoRA without secondary modifiers.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_b": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_c": {
+          "name": "Solo 3500",
+          "loras": []
+        }
+      },
+      "loras": []
+    },
+    "T4": {
+      "name": "Tier 4 Solo",
+      "description": "Pure solo Phase 2 3500 LoRA without secondary modifiers.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_b": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_c": {
+          "name": "Solo 3500",
+          "loras": []
+        }
+      },
+      "loras": []
+    },
+    "T5": {
+      "name": "Tier 5 Solo",
+      "description": "Pure solo Phase 2 3500 LoRA without secondary modifiers.",
+      "active_set": "set_a",
+      "sets": {
+        "set_a": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_b": {
+          "name": "Solo 3500",
+          "loras": []
+        },
+        "set_c": {
+          "name": "Solo 3500",
+          "loras": []
+        }
+      },
+      "loras": []
+    }
+  },
+  "global_stack": []
+}

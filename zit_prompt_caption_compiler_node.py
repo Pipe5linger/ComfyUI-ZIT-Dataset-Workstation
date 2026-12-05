@@ -45,18 +45,82 @@ class ZITPromptCaptionCompilerNode:
     CATEGORY = "Vespera Dataset Suite/v2 Core"
 
     def _sanitize_macro_wardrobe(self, wardrobe: str, footwear: str, tier: str, framing: str) -> Tuple[str, str]:
-        """Strip lower-body, hosiery, and footwear tokens on macro/T1 close-ups so ZIT doesn't hallucinate corner legs."""
+        """Sanitize wardrobe & footwear:
+        1. Normalize mangled hosiery-replacement phrases (e.g. 'matte black patterned bare legs' -> 'bare legs').
+        2. Drop mutually exclusive bottom-garment collisions (e.g. 'midi skirt' + 'wool trousers').
+        3. Strip footwear on medium/three-quarter/waist-up crops and both footwear & lower-body on macro/close-up crops.
+        """
         f_low = (framing or "").lower()
-        if tier != "T1" and not any(k in f_low for k in ("macro", "close-up", "closeup", "headshot")):
-            return wardrobe, footwear
-        lower_re = re.compile(
+        is_macro = tier == "T1" or any(k in f_low for k in ("macro", "close-up", "closeup", "headshot"))
+        is_three_q = tier == "T3" or any(
+            k in f_low for k in ("three-quarter", "three-quarters", "waist-up", "cowboy", "medium", "mid-shot", "mid shot", "half-body", "bust-up")
+        )
+
+        footwear_re = re.compile(
             r"\b(stockings?|tights|pantyhose|nylon|fishnet|hosiery|thigh-?highs?|garter|"
-            r"heels?|stilettos?|pumps|boots?|booties|sneakers?|sandals?|loafers?|flats|shoes?|footwear|"
-            r"mini-?skirts?|skirts?|trousers?|pants|jeans|leggings|shorts)\b",
+            r"socks?|heels?|stilettos?|pumps|mules?|oxfords?|monk\s*straps?|wedges?|moccasins?|slippers?|"
+            r"boots?|booties|sneakers?|runners?|trainers?|sandals?|loafers?|flats|clogs?|espadrilles?|"
+            r"brogues?|derbies?|slides?|flip-?flops?|shoes?|footwear|barefoot)\b",
             re.IGNORECASE,
         )
-        kept = [c.strip() for c in (wardrobe or "").split(",") if c.strip() and not lower_re.search(c)]
-        return ", ".join(kept), ""
+        lower_re = re.compile(
+            r"\b(mini-?skirts?|midi-?skirts?|maxi-?skirts?|skirts?|trousers?|pants|jeans|"
+            r"leggings|shorts|culottes?|capris?|chinos?|joggers?|slacks|bare\s+legs)\b",
+            re.IGNORECASE,
+        )
+        mangled_bare_legs_re = re.compile(
+            r"^(?:(?:matte|opaque|sheer|patterned|ribbed|lacy|floral|dark|black|tinted|"
+            r"mesh|fishnet|seamed|nylon|silk|satin|velvet|burgundy|charcoal|navy|espresso|"
+            r"ultra-?fine|\d+-?denier)\s+)+bare\s+legs$",
+            re.IGNORECASE,
+        )
+        dress_or_skirt_re = re.compile(
+            r"\b(?:midi-?dress|mini-?dress|maxi-?dress|slip\s+dress|bodycon\s+dress|evening\s+gown|"
+            r"gown|dress(?!\s+(?:shirt|jacket|coat|shoes?|boots?|pants|trousers))|"
+            r"mini-?skirts?|midi-?skirts?|maxi-?skirts?|pencil\s+skirts?|pleated\s+skirts?|skirts?)\b",
+            re.IGNORECASE,
+        )
+        trousers_or_pants_re = re.compile(
+            r"\b(?:trousers?|pants|jeans|leggings|shorts|culottes?|capris?|chinos?|joggers?|slacks)\b",
+            re.IGNORECASE,
+        )
+
+        raw_clauses = [c.strip() for c in (wardrobe or "").split(",") if c.strip()]
+        normalized = []
+        seen_bottom_kind = None  # "dress_skirt" or "trousers"
+
+        for clause in raw_clauses:
+            # 1. Fix mangled hosiery->bare legs replacements (e.g. "matte black patterned bare legs" -> "bare legs")
+            if mangled_bare_legs_re.match(clause):
+                clause = "bare legs"
+
+            # 2. Enforce bottom-garment mutual exclusion (avoid skirt+trousers or dress+trousers collisions)
+            has_dress_skirt = bool(dress_or_skirt_re.search(clause))
+            has_trousers = bool(trousers_or_pants_re.search(clause))
+            if has_dress_skirt and not has_trousers:
+                if seen_bottom_kind == "trousers":
+                    continue
+                seen_bottom_kind = "dress_skirt"
+            elif has_trousers and not has_dress_skirt:
+                if seen_bottom_kind == "dress_skirt":
+                    continue
+                seen_bottom_kind = "trousers"
+
+            normalized.append(clause)
+
+        # 3. Framing-aware stripping
+        if is_macro:
+            kept = [c for c in normalized if not footwear_re.search(c) and not lower_re.search(c)]
+            return ", ".join(kept), ""
+        if is_three_q:
+            kept = [c for c in normalized if not footwear_re.search(c)]
+            return ", ".join(kept), ""
+
+        # Also clean mangled bare-legs in footwear slot if present
+        fw_clean = (footwear or "").strip()
+        if fw_clean and mangled_bare_legs_re.match(fw_clean):
+            fw_clean = "bare legs"
+        return ", ".join(normalized), fw_clean
 
     def _strip_invariants(self, text: str, strip_patterns: list) -> str:
         """Strips invariant biometric traits from text using regex to prevent training caption leakage."""
@@ -93,6 +157,9 @@ class ZITPromptCaptionCompilerNode:
             tier,
             slot_payload.get("framing", ""),
         )
+        framing_clean = slot_payload.get("framing", "")
+        if tier == "T4" and "head-to-toe" not in framing_clean.lower():
+            framing_clean = f"{framing_clean}, full-length head-to-toe framing with feet planted on ground".strip(", ")
 
         # 1. Resolve Cosmetics & Hair Styling
         if is_bare:
@@ -154,7 +221,7 @@ class ZITPromptCaptionCompilerNode:
 
             pos_parts = [
                 f"{bio_core}",
-                f"{slot_payload.get('framing', '')} framing",
+                f"{framing_clean} framing",
                 f"{slot_payload.get('pose', '')}",
                 f"with {slot_payload.get('expression', '')}",
                 hair_chunk,
@@ -175,7 +242,7 @@ class ZITPromptCaptionCompilerNode:
 
             pos_parts = [
                 f"photograph of {trigger}",
-                f"{slot_payload.get('framing', '')} shot",
+                f"{framing_clean} shot",
                 f"{slot_payload.get('pose', '')}",
                 f"with {slot_payload.get('expression', '')}",
                 hair_chunk,

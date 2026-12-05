@@ -38,8 +38,7 @@
             padding: 14px 22px;
             transition: padding-right 0.25s ease;
         }
-        body.ref-docked { padding-top: 348px; }
-        body.ref-docked.ref-wide { padding-top: 528px; }
+        /* Centered Top Reference Shade */
 
         header {
             display: flex;
@@ -438,6 +437,10 @@
         }
 
         .tier-pill-row { display: flex; gap: 5px; align-items: center; }
+        body.fast-triage .tier-pill-row,
+        body.fast-triage .defect-row,
+        body.fast-triage .director-note-input,
+        body.fast-triage .caption-box { display: none !important; }
         .tier-pill-btn {
             flex: 1;
             background: #141420;
@@ -552,23 +555,26 @@
         .ref-drawer {
             position: fixed;
             top: 0;
-            left: 0;
-            right: 0;
-            height: 340px;
-            width: 100%;
-            background: rgba(9, 9, 15, 0.97);
-            backdrop-filter: blur(10px);
-            border-bottom: 2px solid rgba(56, 189, 248, 0.5);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
-            transform: translateY(-100%);
-            transition: transform 0.25s ease, height 0.2s ease;
+            left: 50%;
+            height: 470px;
+            max-height: 76vh;
+            width: min(820px, 94vw);
+            background: rgba(9, 9, 15, 0.98);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+            transform: translate(-50%, -110%);
+            transition: transform 0.25s ease, width 0.2s ease, height 0.2s ease;
             z-index: 8500;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
-        .ref-drawer.open { transform: translateY(0); }
-        .ref-drawer.wide { height: 520px; }
-        .ref-viewport { flex: 1; overflow: auto; background: #050508; padding: 8px; }
+        .ref-drawer.open { transform: translate(-50%, 0); }
+        .ref-drawer.wide { width: min(1140px, 96vw); height: 640px; max-height: 86vh; }
+        .ref-viewport { flex: 1; overflow: auto; background: #050508; padding: 10px; }
         .ref-viewport img { max-height: 100%; max-width: 100%; width: auto; height: auto; border-radius: 6px; }
 
         .quota-modal-box {
@@ -624,12 +630,15 @@
             <b style="font-size:13.5px; color:var(--silver-bright);">⚖️ Character LoRA 450-Image Balance &amp; Slot Coverage</b>
             <span id="balanceGatePill" class="badge">Checking balance...</span>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button class="btn btn-ghost" onclick="openQuotaModal()">⚙️ Edit Slot Quotas</button>
             <button class="btn btn-green" onclick="autoFillSlots()">✨ Auto-Fill from S/A</button>
+            <button class="btn btn-blue" id="btnRunQa" onclick="runVisualQA()">👁️ Run Visual QA</button>
+            <button class="chip" id="btnAutoQa" onclick="toggleAutoQa()" title="Automatically run Visual QA when ComfyUI finishes a queue">🤖 Auto-QA: OFF</button>
             <button class="btn btn-red" onclick="purgeRejected()">🗑️ Purge B/C/F / Skipped</button>
         </div>
     </div>
+    <div id="qaBanner" style="display:none; margin-top:8px; padding:8px 12px; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); font-size:12px;"></div>
 
     <!-- Tier Ratio Progress Cards -->
     <div class="tier-ratio-grid" id="tierRatioGrid"></div>
@@ -665,8 +674,8 @@
                     </select>
                 </label>
                 <label style="font-size:11.5px; color:var(--silver); display:flex; align-items:center; gap:4px;">
-                    Max Queue:
-                    <input id="maxQueueInput" type="number" min="1" max="200" value="45" style="width:64px; background:#0b0b12; border:1px solid var(--card-border); color:#fff; border-radius:5px; padding:4px 6px; font-size:12px;">
+                    Queue Count:
+                    <input id="maxQueueInput" type="number" min="1" max="500" value="45" style="width:64px; background:#0b0b12; border:1px solid var(--card-border); color:#fff; border-radius:5px; padding:4px 6px; font-size:12px;">
                 </label>
                 <button class="btn btn-blue" id="btnQueueDeficit" onclick="queueDeficitComfy(false)">🚀 Queue Deficit Slots in ComfyUI</button>
                 <button class="btn btn-ghost" onclick="queueDeficitComfy(true)">👁️ Preview Plan</button>
@@ -811,6 +820,8 @@
         <button class="chip on" id="viewGrid" onclick="setView('grid')">▦ Grid</button>
         <button class="chip" id="viewLanes" onclick="setView('lanes')">🏁 Slot Showdown</button>
         <button class="chip" id="viewArena" onclick="setView('arena')">⚔️ Set Arena</button>
+        <span style="border-left:1px solid var(--card-border); height:16px; margin:0 3px;"></span>
+        <button class="chip" id="btnFastTriage" onclick="toggleFastTriage()" title="Binary Keep/Skip mode: hide S/A/B/C/F and tag clutter">⚡ Fast Triage</button>
     </span>
 </div>
 
@@ -828,6 +839,7 @@
                 <span id="lbTitle" style="font-size:13px; font-weight:700; color:var(--silver-bright);"></span>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="chip on" id="lbRefBtn" onclick="toggleLightboxRef()">🧬 Ref Side-by-Side</button>
                 <button class="chip" id="lbSplitBtn" onclick="toggleLightboxSplit()">👥 Full + Crop</button>
                 <button class="tier-pill-btn tier-s" style="padding:4px 10px;" onclick="rateLightbox('S')">⭐ S</button>
                 <button class="tier-pill-btn tier-a" style="padding:4px 10px;" onclick="rateLightbox('A')">✨ A</button>
@@ -841,6 +853,19 @@
         <div class="lightbox-body" id="lbBody">
             <img id="lbFullImg" class="lb-img" src="" alt="Render">
             <img id="lbCropImg" class="lb-img" src="" alt="Crop" style="display:none;">
+            <div id="lbRefWrap" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; width:48%; min-height:0; gap:6px;">
+                <div style="display:flex; align-items:center; gap:5px; font-size:11px; color:#7dd3fc; flex-wrap:wrap; justify-content:center; flex-shrink:0;">
+                    <button class="chip" onclick="selectRefTab('sheet')">6-Panel</button>
+                    <button class="chip" onclick="selectRefTab('face')">Face</button>
+                    <button class="chip" onclick="selectRefTab('body')">Body</button>
+                    <button class="chip" onclick="stepRefAnchor(-1)">◀</button>
+                    <span id="lbRefLabel">🧬 Ref: 6-Panel Sheet</span>
+                    <button class="chip" onclick="stepRefAnchor(1)">▶</button>
+                </div>
+                <div style="flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center;">
+                    <img id="lbRefImg" src="/api/master_reference" alt="Reference Anchor" style="max-height:100%; max-width:100%; object-fit:contain; border-radius:6px;">
+                </div>
+            </div>
         </div>
         <div class="lightbox-footer">
             <span style="font-size:11.5px; color:var(--silver-dim);"><b>← / →</b> step · <b>S/A/B/C/F</b> rate · <b>L</b> accept/unlock · <b>X</b> skip · <b>Esc</b> close</span>
@@ -875,18 +900,17 @@
             <label style="font-size:11px; color:var(--silver-dim); margin-left:4px;">Zoom <span id="refZoomLabel">100%</span></label>
             <input id="refZoomSlider" type="range" min="100" max="350" step="10" value="100" oninput="setRefZoom(this.value)" style="width:74px; accent-color:#38bdf8;">
             <button class="chip" onclick="setRefZoom(100)" title="Reset zoom">1:1</button>
-            <button class="chip" onclick="toggleRefWide()">⬍ Tall</button>
+            <button class="chip" onclick="toggleRefWide()">⤢ Larger</button>
             <button class="chip" onclick="toggleRefDrawer(false)">✖</button>
         </div>
     </div>
-    <div style="display:flex; gap:6px; padding:6px 10px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2);">
+    <div style="display:flex; gap:6px; padding:6px 12px; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2);">
         <button class="tab-btn active" id="refTabSheet" onclick="selectRefTab('sheet')" style="padding:4px 9px; font-size:11.5px;">📋 6-Panel</button>
         <button class="tab-btn" id="refTabFace" onclick="selectRefTab('face')" style="padding:4px 9px; font-size:11.5px;">🎯 Face (<span id="refFaceCount">0</span>)</button>
         <button class="tab-btn" id="refTabBody" onclick="selectRefTab('body')" style="padding:4px 9px; font-size:11.5px;">💃 Body/T2 (<span id="refBodyCount">0</span>)</button>
-        <span id="refFileLabel" style="margin-left:auto; font-size:11px; color:#93c5fd; align-self:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:150px;">6-Panel Sheet</span>
+        <span id="refFileLabel" style="margin-left:auto; font-size:11px; color:#93c5fd; align-self:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px;">6-Panel Sheet</span>
     </div>
-    <div id="refThumbGrid" style="display:none; gap:6px; padding:6px 10px; overflow-x:auto; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.35); flex-shrink:0;"></div>
-    <div id="refScrollBox" class="ref-viewport" style="overflow:auto; flex:1; padding:8px; background:#090910; cursor:grab; text-align:center;">
+    <div id="refScrollBox" class="ref-viewport" style="overflow:auto; flex:1; padding:10px; background:#090910; cursor:grab; text-align:center;">
         <img id="refImg" src="/api/master_reference" alt="Vespera Reference" draggable="false" style="max-height:100%; width:auto; max-width:100%; display:block; margin:0 auto; border-radius:6px; user-select:none;">
     </div>
 </div>
@@ -907,6 +931,8 @@ let selectedSlotFilter = null;
 let multiSelectedSlots = new Set();
 let pollTimer = null;
 let lbCurrentFilename = null;
+let lbLastIdx = 0;
+let lbBusy = false;
 let lbSplitMode = false;
 let lastFingerprint = '';
 let setFilter = 'all';
@@ -1316,7 +1342,7 @@ function cardHtml(r) {
             <div class="defect-row">${defectChips}</div>
 
             <div class="metrics">
-                <div><b>Parity:</b> ${r.parity_score} | <b>Pore:</b> ${r.dermal_pore_score} | <b>R/G:</b> ${r.rg_color_ratio}</div>
+                <div><b>BioSim:</b> ${r.biometric_sim !== undefined && r.biometric_sim >= 0 ? r.biometric_sim : 'N/A'} | <b>Pore:</b> ${r.dermal_pore_score} | <b>R/G:</b> ${r.rg_color_ratio}</div>
                 <div><b>Framing:</b> ${r.framing} · <b>Status:</b> ${r.culling_status}</div>
             </div>
 
@@ -1445,7 +1471,7 @@ async function queueDeficitComfy(dryRun) {
 
     const statusEl = document.getElementById('queuePlanStatus');
     if (dryRun) {
-        const preview = (data.plan || []).map(p => `Slot #${p.slot_id} (${p.tier}): need ${p.need}`).join(' | ');
+        const preview = (data.plan || []).map(p => `Slot #${p.slot_id} (${p.tier}): ${p.queued_count ?? p.need}x (need ${p.need})`).join(' | ');
         statusEl.textContent = data.queued ? `Preview (${data.queued} queued / ${data.total_deficit} total deficit): ${preview}` : data.message;
     } else {
         statusEl.textContent = data.message;
@@ -1519,6 +1545,53 @@ async function cancelCaption() {
     pollCaptionStatus();
 }
 
+let _wasComfyBusy = false;
+let _autoQaEnabled = false;
+try { _autoQaEnabled = localStorage.getItem('vespera_auto_qa') === '1'; } catch (e) {}
+function syncAutoQaBtn() {
+    const b = document.getElementById('btnAutoQa');
+    if (!b) return;
+    b.classList.toggle('on', _autoQaEnabled);
+    b.textContent = _autoQaEnabled ? '🤖 Auto-QA: ON' : '🤖 Auto-QA: OFF';
+}
+syncAutoQaBtn();
+function toggleAutoQa() {
+    _autoQaEnabled = !_autoQaEnabled;
+    try { localStorage.setItem('vespera_auto_qa', _autoQaEnabled ? '1' : '0'); } catch (e) {}
+    syncAutoQaBtn();
+}
+
+async function runVisualQA() {
+    const res = await fetch('/api/qa/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspace_dir: appConfig.workspace_dir, auto_quarantine: true, run_vision: true }),
+    });
+    if (res.ok) pollQaStatus();
+}
+
+async function pollQaStatus() {
+    try {
+        const res = await fetch('/api/qa/status');
+        if (!res.ok) return;
+        const st = await res.json();
+        const box = document.getElementById('qaBanner');
+        if (!box) return;
+        if (st.status === 'idle') { box.style.display = 'none'; return; }
+        box.style.display = 'block';
+        const recs = (st.recommendations || []).map(r => `<li>${r}</li>`).join('');
+        box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <b>👁️ Visual QA Inspector (${st.status.toUpperCase()}): ${st.scanned}/${st.total} · Kept: <span style="color:#6ee7b7;">${st.kept}</span> · Quarantined: <span style="color:#fda4af;">${st.quarantined}</span> · Vision Checked: ${st.vision_checked}</b>
+                ${st.running ? '<button class="chip" onclick="fetch(\'/api/qa/cancel\',{method:\'POST\'})">⏹ Stop</button>' : '<button class="chip" onclick="document.getElementById(\'qaBanner\').style.display=\'none\'">✖</button>'}
+            </div>
+            ${recs ? `<ul style="margin:6px 0 0 18px; color:var(--silver);">${recs}</ul>` : ''}
+        `;
+        if (st.running) setTimeout(pollQaStatus, 1500);
+        else await fetchRenders(true);
+    } catch (e) {}
+}
+
 async function pollHud() {
     try {
         const res = await fetch('/api/hud');
@@ -1528,6 +1601,9 @@ async function pollHud() {
         document.getElementById('comfyText').textContent = h.comfy?.online
             ? `ComfyUI (R:${h.comfy.running} P:${h.comfy.pending})`
             : 'ComfyUI Offline';
+        const busyNow = Boolean(h.comfy?.online && ((h.comfy.running || 0) + (h.comfy.pending || 0) > 0));
+        if (_wasComfyBusy && !busyNow && _autoQaEnabled) runVisualQA();
+        _wasComfyBusy = busyNow;
         if (h.vram) {
             document.getElementById('vramFill').style.width = (h.vram.pct || 0) + '%';
             document.getElementById('vramText').textContent = `${(h.vram.used_mb / 1024).toFixed(1)}/${(h.vram.total_mb / 1024).toFixed(0)} GB`;
@@ -1542,33 +1618,132 @@ function resetPollTimer() {
 }
 
 /* Lightbox */
-function openModal(filename, showCropFirst = false) {
+async function openModal(filename, showCropFirst = false) {
     lbCurrentFilename = filename;
+    const curIdx = visibleOrdered.findIndex(x => x.filename === filename);
+    if (curIdx >= 0) lbLastIdx = curIdx;
     lbSplitMode = showCropFirst;
+    if (!_refAnchorsLoaded) await loadRefAnchors();
     syncLightboxState();
     document.getElementById('lightboxModal').style.display = 'flex';
+}
+
+let lbRefMode = true;
+
+function getCurrentRefInfo() {
+    if (_refActiveTab === 'sheet') {
+        return { url: '/api/master_reference', label: '6-Panel Sheet' };
+    }
+    const list = _refActiveTab === 'face' ? (_refAnchors.face || []) : (_refAnchors.body || []);
+    if (!list.length) return { url: '/api/master_reference', label: '6-Panel Sheet' };
+    const idx = ((_refActiveIdx % list.length) + list.length) % list.length;
+    const fn = list[idx];
+    return {
+        url: `/api/reference_image?group=${_refActiveTab}&fname=${encodeURIComponent(fn)}`,
+        label: `${_refActiveTab === 'face' ? 'Face' : 'Body'} (${idx + 1}/${list.length}): ${fn.replace('.png', '')}`,
+    };
 }
 
 function syncLightboxState() {
     const r = cachedRenders.find(x => x.filename === lbCurrentFilename);
     if (!r) return;
     const wsEnc = encodeURIComponent(appConfig.workspace_dir || '');
-    document.getElementById('lbSlotBadge').textContent = `${r.tier} · Slot #${r.slot_id} (${r.slot_accepted}/${r.slot_target})`;
+    const visIdx = visibleOrdered.findIndex(x => x.filename === lbCurrentFilename);
+    if (visIdx >= 0) lbLastIdx = visIdx;
+    const posStr = visIdx >= 0 ? ` · ${visIdx + 1}/${visibleOrdered.length}` : '';
+    document.getElementById('lbSlotBadge').textContent = `${r.tier} · Slot #${r.slot_id} (${r.slot_accepted}/${r.slot_target})${posStr}`;
     document.getElementById('lbTitle').textContent = `${r.filename} · ${r.pose_name}`;
     document.getElementById('lbFullImg').src = `/images/${encodeURIComponent(r.filename)}?workspace_dir=${wsEnc}`;
     document.getElementById('lbCropImg').src = `/images/${encodeURIComponent(r.crop_filename)}?workspace_dir=${wsEnc}`;
     document.getElementById('lbCropImg').style.display = lbSplitMode ? 'block' : 'none';
-    document.getElementById('lbBody').classList.toggle('lb-split', lbSplitMode);
+    const refInfo = getCurrentRefInfo();
+    document.getElementById('lbRefImg').src = refInfo.url;
+    document.getElementById('lbRefLabel').textContent = '🧬 ' + refInfo.label;
+    document.getElementById('lbRefWrap').style.display = lbRefMode ? 'flex' : 'none';
+    document.getElementById('lbBody').classList.toggle('lb-split', lbSplitMode || lbRefMode);
     document.getElementById('lbSplitBtn').classList.toggle('on', lbSplitMode);
+    document.getElementById('lbRefBtn').classList.toggle('on', lbRefMode);
     document.getElementById('lbLockBtn').textContent = r.is_locked ? '🔒 Accepted (Unlock)' : '🔓 Accept';
     document.getElementById('lbNoteInput').value = r.director_note || '';
+    document.querySelectorAll('#lightboxModal .tier-pill-btn').forEach(btn => {
+        const tier = btn.textContent.trim().slice(-1);
+        btn.classList.toggle('active', r.rpg_tier === tier);
+    });
 }
 
 function toggleLightboxSplit() { lbSplitMode = !lbSplitMode; syncLightboxState(); }
-function closeModal() { document.getElementById('lightboxModal').style.display = 'none'; lbCurrentFilename = null; }
-function rateLightbox(t) { if (lbCurrentFilename) rateRender(lbCurrentFilename, t); }
-function toggleLockLightbox() { if (lbCurrentFilename) toggleLock(lbCurrentFilename); }
+function toggleLightboxRef() { lbRefMode = !lbRefMode; syncLightboxState(); }
+function closeModal() { document.getElementById('lightboxModal').style.display = 'none'; lbCurrentFilename = null; lbBusy = false; }
+
+function stepLightbox(delta) {
+    if (!lbCurrentFilename || !visibleOrdered.length) return;
+    const idx = visibleOrdered.findIndex(x => x.filename === lbCurrentFilename);
+    let targetIdx = -1;
+    if (idx >= 0) {
+        targetIdx = idx + delta;
+    } else {
+        // Current item dropped out of active tab/filter; step cleanly from last known position
+        targetIdx = delta > 0 ? lbLastIdx : lbLastIdx - 1;
+    }
+    if (targetIdx >= 0 && targetIdx < visibleOrdered.length) {
+        openModal(visibleOrdered[targetIdx].filename, lbSplitMode);
+    }
+}
+
+async function runLightboxMutationAndAdvance(mutatorFn) {
+    if (!lbCurrentFilename || lbBusy) return;
+    const currentFile = lbCurrentFilename;
+    const prevIdx = visibleOrdered.findIndex(x => x.filename === currentFile);
+    const effectiveIdx = prevIdx >= 0 ? prevIdx : lbLastIdx;
+    const prevNextFile = (effectiveIdx >= 0 && effectiveIdx < visibleOrdered.length - 1)
+        ? visibleOrdered[effectiveIdx + 1].filename
+        : null;
+
+    lbBusy = true;
+    try {
+        await mutatorFn(currentFile);
+        if (!lbCurrentFilename) return; // user closed modal mid-request
+        const newIdx = visibleOrdered.findIndex(x => x.filename === currentFile);
+        let nextFile = null;
+        if (newIdx >= 0) {
+            nextFile = (newIdx < visibleOrdered.length - 1) ? visibleOrdered[newIdx + 1].filename : null;
+        } else if (prevNextFile && visibleOrdered.some(x => x.filename === prevNextFile)) {
+            nextFile = prevNextFile;
+        } else if (effectiveIdx >= 0 && effectiveIdx < visibleOrdered.length) {
+            nextFile = visibleOrdered[effectiveIdx].filename;
+        }
+
+        if (nextFile) {
+            await openModal(nextFile, lbSplitMode);
+        } else {
+            closeModal();
+        }
+    } finally {
+        lbBusy = false;
+    }
+}
+
+function rateLightbox(t) {
+    return runLightboxMutationAndAdvance((fn) => rateRender(fn, t));
+}
+function toggleLockLightbox() {
+    return runLightboxMutationAndAdvance((fn) => toggleLock(fn));
+}
+function skipLightbox() {
+    return runLightboxMutationAndAdvance((fn) => toggleSkip(fn));
+}
 function saveNoteLightbox(v) { if (lbCurrentFilename) saveNote(lbCurrentFilename, v); }
+
+function toggleFastTriage(force = null) {
+    const next = force !== null ? force : !document.body.classList.contains('fast-triage');
+    document.body.classList.toggle('fast-triage', next);
+    const btn = document.getElementById('btnFastTriage');
+    if (btn) btn.classList.toggle('on', next);
+    try { localStorage.setItem('vespera_fast_triage', next ? '1' : '0'); } catch (e) {}
+}
+try {
+    if (localStorage.getItem('vespera_fast_triage') !== '0') toggleFastTriage(true);
+} catch (e) { toggleFastTriage(true); }
 
 document.addEventListener('keydown', (e) => {
     if (!lbCurrentFilename) return;
@@ -1576,13 +1751,12 @@ document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') document.activeElement.blur();
         return;
     }
-    const idx = visibleOrdered.findIndex(x => x.filename === lbCurrentFilename);
     if (e.key === 'Escape') closeModal();
-    else if (e.key === 'ArrowRight' && idx >= 0 && idx < visibleOrdered.length - 1) openModal(visibleOrdered[idx + 1].filename, lbSplitMode);
-    else if (e.key === 'ArrowLeft' && idx > 0) openModal(visibleOrdered[idx - 1].filename, lbSplitMode);
+    else if (e.key === 'ArrowRight') stepLightbox(1);
+    else if (e.key === 'ArrowLeft') stepLightbox(-1);
     else if (['s','a','b','c','f'].includes(e.key.toLowerCase())) rateLightbox(e.key.toUpperCase());
-    else if (e.key.toLowerCase() === 'l') toggleLockLightbox();
-    else if (e.key.toLowerCase() === 'x') toggleSkip(lbCurrentFilename);
+    else if (e.key.toLowerCase() === 'l' || e.key.toLowerCase() === 'k') toggleLockLightbox();
+    else if (e.key.toLowerCase() === 'x') skipLightbox();
 });
 
 /* Reference Drawer */
@@ -1635,13 +1809,11 @@ function showRefIndex(idx) {
     if (!list.length) return;
     _refActiveIdx = ((idx % list.length) + list.length) % list.length;
     const fn = list[_refActiveIdx];
-    document.getElementById('refImg').src = `/api/reference_image?group=${_refActiveTab}&fname=${encodeURIComponent(fn)}`;
+    const url = `/api/reference_image?group=${_refActiveTab}&fname=${encodeURIComponent(fn)}`;
+    document.getElementById('refImg').src = url;
     document.getElementById('refIndexLabel').textContent = `${_refActiveIdx + 1} / ${list.length}`;
     document.getElementById('refFileLabel').textContent = fn.replace('.png', '');
-    document.querySelectorAll('.ref-strip-thumb').forEach((el, i) => {
-        el.style.borderColor = (i === _refActiveIdx) ? '#38bdf8' : 'var(--border)';
-        el.style.opacity = (i === _refActiveIdx) ? '1' : '0.65';
-    });
+    if (lbCurrentFilename) syncLightboxState();
 }
 function stepRefAnchor(delta) {
     showRefIndex(_refActiveIdx + delta);
@@ -1652,22 +1824,15 @@ function selectRefTab(tab) {
     ['Sheet', 'Face', 'Body'].forEach(t => {
         document.getElementById('refTab' + t).classList.toggle('active', t.toLowerCase() === tab);
     });
-    const grid = document.getElementById('refThumbGrid');
     const img = document.getElementById('refImg');
     setRefZoom(100);
     if (tab === 'sheet') {
-        grid.style.display = 'none';
         img.src = '/api/master_reference';
         document.getElementById('refIndexLabel').textContent = '1 / 1';
         document.getElementById('refFileLabel').textContent = '6-Panel Sheet';
+        if (lbCurrentFilename) syncLightboxState();
         return;
     }
-    const list = tab === 'face' ? (_refAnchors.face || []) : (_refAnchors.body || []);
-    grid.style.display = 'flex';
-    grid.innerHTML = list.map((fn, idx) => {
-        const url = `/api/reference_image?group=${tab}&fname=${encodeURIComponent(fn)}`;
-        return `<img class="ref-strip-thumb" src="${url}" title="${fn}" onclick="showRefIndex(${idx})" style="width:54px; height:64px; flex-shrink:0; object-fit:cover; border-radius:4px; cursor:pointer; border:2px solid var(--border);">`;
-    }).join('');
     showRefIndex(0);
 }
 // Mouse-wheel zoom & click-drag pan inside Reference Inspector
