@@ -39,6 +39,8 @@ data/recipe_snapshots/
 
 # Generated Media, Model Weights & Quarantine Directories
 *.png
+!docs/assets/
+!docs/assets/*.png
 *.jpg
 *.jpeg
 *.webp
@@ -57,6 +59,11 @@ static/crops/
 Thumbs.db
 .vscode/
 .idea/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 env.txt
 check_env.py
 check_mutator_csv.py
@@ -64,3 +71,47 @@ dump_env.py
 zit_data_backup.md
 data/mutator_state.json
 scratch/
+
+# Optional Adult Content Packs & Release Archives (local-only / CivitAI companion)
+data/packs/adult/
+dist/
+
+# Volatile Runtime JSON Dumps (keep data/dataset_450_config.example.json tracked)
+data/dataset_450_config.json
+data/last_comfy_api_prompt.json
+data/latest_synthesis_dossier.json
+data/latest_vespera_bridge_request.json
+data/dataset_450_synthesis_dossier.json
+
+# Local-Only Legacy Explicit Vaults & Generators
+data/t5_wardrobe_vault_500.json
+data/zit_t5_poses_150.json
+data/t5_explicit_archetypes_15.json
+data/t5_new_archetype_blueprints.json
+scripts/compile_explicit_t5_matrix.py
+scripts/generate_explicit_t5_poses.py
+scripts/generate_hermes_t5_vault.py
+scripts/add_t5_recipe.py
+scripts/export_t5_poses.py
+expand_zit_nodes.py
+
+# Archives & Temp Files
+_archive/
+data/test_workspace/
+*.old
+*.tmp
+*.temp
+*.pid
+
+# Local-Only Legacy & Personal Workflows (8 flagship workflows stay tracked)
+workflows/Amy_*.json
+workflows/Dataset_pipeline_*.json
+workflows/Master_Perfection_*.json
+workflows/My_fav_.json
+workflows/PERFECTION.json
+workflows/Perfection_V2.json
+workflows/Phase1_Biometric_Baseline.json
+workflows/Phase2_Refinement_And_Identity.json
+workflows/Vespera_ZIT_v5_*.json
+workflows/Vespera_ZIT_v6_*.json
+workflows/zit_dataset_template.json
