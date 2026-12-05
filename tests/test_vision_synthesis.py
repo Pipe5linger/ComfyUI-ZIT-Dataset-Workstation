@@ -10,6 +10,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools" / "curation"))
+sys.path.insert(0, str(REPO_ROOT / "tools" / "curation" / "archive"))
 
 import vision_synthesis as vs  # noqa: E402
 import curation_studio_webui as webui  # noqa: E402

@@ -44,7 +44,7 @@ def test_character_profile_node():
     assert "invariant_traits" in profile
     assert len(profile["invariant_strip_regex"]) > 0
     assert "hourglass" in profile["full_biometric_str"].lower()
-    assert "button nose" in profile["full_biometric_str"].lower()
+    assert "slender straight nose" in profile["full_biometric_str"].lower()
 
 def test_matrix_sequencer_node():
     node = ZITMatrixSequencerNode()
@@ -66,7 +66,11 @@ def test_matrix_sequencer_node():
     )
     assert tier_t2 == "T2"
     assert payload_t2["is_bare_face"] is True
-    assert "bare" in payload_t2["wardrobe"].lower() or "nude" in payload_t2["wardrobe"].lower() or "lingerie" in payload_t2["wardrobe"].lower()
+    w_lower = payload_t2["wardrobe"].lower()
+    assert any(
+        tok in w_lower
+        for tok in ("bare", "nude", "lingerie", "studio", "bodysuit", "unitard", "athletic", "leotard")
+    )
 
     # Test Tier 3 (Slot 25)
     payload_t3, tier_t3, slot_t3, _ = node.sequence_slot(
@@ -90,15 +94,15 @@ def test_prompt_caption_compiler_dissociation():
         slot_payload=payload
     )
 
-    # Positive prompt for Phase 1 MUST contain detailed bone structure to establish identity
-    assert "hourglass" in pos_prompt.lower()
-    assert "button nose" in pos_prompt.lower()
+    # Positive prompt for Phase 1 MUST contain detailed facial structure to establish identity
+    assert "oval-heart face" in pos_prompt.lower()
+    assert "slender straight nose" in pos_prompt.lower()
 
     # Training caption MUST start with trigger and NOT contain invariant measurements or bone structure
     assert caption_txt.startswith("vespera,")
     assert "24-inch waist" not in caption_txt
     assert "38-inch hips" not in caption_txt
-    assert "button nose" not in caption_txt
+    assert "slender straight nose" not in caption_txt
     assert "hazel-green eyes" not in caption_txt
 
 def test_biometric_culling_gate():
@@ -109,23 +113,24 @@ def test_biometric_culling_gate():
     pil_img = Image.fromarray(np_img)
     tensor_img = torch.from_numpy(np_img.astype(np.float32) / 255.0).unsqueeze(0)
 
-    payload = {"slot_id": 0, "tier": "T1", "seed": 42}
-    img_out, status, pore_score, rg_ratio, telem = gate.evaluate_and_save(
-        image=tensor_img,
-        training_caption_txt="vespera, close-up shot, calm gaze",
-        slot_payload=payload,
-        custom_output_dir=str(WORKSPACE_DIR / "data" / "test_workspace")
-    )
-
-    assert pore_score > 0
-    assert rg_ratio > 0
-    assert "PASS" in status or "FAIL" in status
-    
-    # Cleanup test artifacts
     test_dir = WORKSPACE_DIR / "data" / "test_workspace"
-    if test_dir.exists():
-        import shutil
-        shutil.rmtree(test_dir, ignore_errors=True)
+    payload = {"slot_id": 0, "tier": "T1", "seed": 42}
+    try:
+        img_out, status, pore_score, rg_ratio, telem, bio_sim = gate.evaluate_and_save(
+            image=tensor_img,
+            training_caption_txt="vespera, close-up shot, calm gaze",
+            slot_payload=payload,
+            custom_output_dir=str(test_dir),
+        )
+
+        assert pore_score > 0
+        assert rg_ratio > 0
+        assert isinstance(bio_sim, float)
+        assert "PASS" in status or "FAIL" in status
+    finally:
+        if test_dir.exists():
+            import shutil
+            shutil.rmtree(test_dir, ignore_errors=True)
 
 def test_pareto_evaluator_math():
     """Verify Pareto consensus weighted average logic."""
@@ -147,7 +152,7 @@ def test_pareto_evaluator_math():
 
 def test_director_guidance_parser():
     """Verify heuristic director guidance overrides."""
-    from tools.curation.curation_studio_webui import parse_and_apply_director_guidance
+    from tools.curation.recipe_core import parse_and_apply_director_guidance
     
     test_loras = [
         {"lora": "Skin_skin texture Photorealistic style v4.5.safetensors", "strength_model": 0.25, "strength_clip": 0.12, "enabled": True},

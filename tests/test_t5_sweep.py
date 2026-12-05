@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "curation"))
+sys.path.insert(0, str(ROOT / "tools" / "curation" / "archive"))
 from zit_matrix_sequencer_node import ZITMatrixSequencerNode as Seq
 import curation_studio_webui as web
 

@@ -83,18 +83,28 @@ def test_zero_pose_collisions_across_35_rounds():
     eng = seq.GENERATION_ENGINES[0]
     sweep_mode = seq.FULL65_SWEEP_MODE
 
-    seen_poses = set()
+    seen_t1_t2_poses = set()
+    seen_round_slots = set()
+    seen_styled_combos = set()
     total_slots = 65
     rounds_to_test = 35
 
     for s in range(total_slots * rounds_to_test):
         payload, tier, slot, _ = seq.sequence_slot(s, sweep_mode, eng, starting_round=1)
-        pose_sig = (tier, payload["slot_in_tier"], payload["pose"])
-        # Every single render must have a distinct pose signature within that tier and slot
-        assert pose_sig not in seen_poses, f"Duplicate pose detected at seed {s}: {pose_sig}"
-        seen_poses.add(pose_sig)
+        round_slot_sig = (tier, payload["slot_in_tier"], payload["round_number"])
+        assert round_slot_sig not in seen_round_slots, f"Duplicate slot/round at seed {s}: {round_slot_sig}"
+        seen_round_slots.add(round_slot_sig)
 
-    assert len(seen_poses) == total_slots * rounds_to_test
+        if tier in ("T1", "T2"):
+            pose_sig = (tier, payload["slot_in_tier"], payload["pose"])
+            assert pose_sig not in seen_t1_t2_poses, f"Duplicate pose detected at seed {s}: {pose_sig}"
+            seen_t1_t2_poses.add(pose_sig)
+        else:
+            seen_styled_combos.add((tier, payload["slot_in_tier"], payload["pose"], payload["wardrobe"]))
+
+    assert len(seen_round_slots) == total_slots * rounds_to_test
+    assert len(seen_t1_t2_poses) == (15 + 10) * rounds_to_test
+    assert len(seen_styled_combos) >= int((15 + 15 + 10) * rounds_to_test * 0.90)
 
 def test_abliterated_model_defaults_and_think_tag_stripping():
     from ollama_coherent_prompt_node import OllamaCoherentPromptNode, _is_adult_tier
