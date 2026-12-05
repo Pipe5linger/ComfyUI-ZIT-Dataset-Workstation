@@ -14,6 +14,11 @@ import numpy as np
 import torch
 from PIL import Image
 
+try:
+    from .zit_paths import get_logs_dir
+except ImportError:
+    from zit_paths import get_logs_dir
+
 def _ensure_ollama_online(ollama_url="http://127.0.0.1:11434", timeout_sec=5.0) -> bool:
     try:
         urllib.request.urlopen(ollama_url.rstrip("/") + "/", timeout=timeout_sec)
@@ -176,7 +181,9 @@ class QwenVisionCriticNode:
             if advice_match:
                 advice = advice_match.group(1).strip()
 
-            with open(r"D:\AI\Outputs\critic_debug.txt", "a", encoding="utf-8") as df:
+            logs_dir = get_logs_dir()
+            logs_dir.mkdir(parents=True, exist_ok=True)
+            with open(logs_dir / "critic_debug.txt", "a", encoding="utf-8") as df:
                 df.write(f"SUCCESS Score={score} Advice={advice}\nRAW={response_text}\n")
             
             QwenVisionCriticNode._GLOBAL_LAST_SCORE = score
@@ -188,7 +195,9 @@ class QwenVisionCriticNode:
 
         except Exception as e:
             err_details = str(e)
-            with open(r"D:\AI\Outputs\critic_debug.txt", "a", encoding="utf-8") as df:
+            logs_dir = get_logs_dir()
+            logs_dir.mkdir(parents=True, exist_ok=True)
+            with open(logs_dir / "critic_debug.txt", "a", encoding="utf-8") as df:
                 df.write(f"ERROR: {err_details}\n")
             
             _purge_ollama_vram(ollama_url, ollama_model)

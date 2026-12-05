@@ -31,6 +31,11 @@ except ModuleNotFoundError:
     folder_paths = None
 
 try:
+    from .zit_paths import get_comfy_output_dir
+except ImportError:
+    from zit_paths import get_comfy_output_dir
+
+try:
     import cv2
     from insightface.app import FaceAnalysis
     HAS_INSIGHTFACE = True
@@ -226,7 +231,10 @@ class ZITBiometricCullingGateNode:
         passed_biometric = True
         raw_anchor = (golden_anchor_dir or "").strip()
         if raw_anchor:
-            centroid = _get_golden_centroid(Path(raw_anchor))
+            anchor_path = Path(raw_anchor)
+            if not anchor_path.is_absolute() and not anchor_path.exists():
+                anchor_path = get_comfy_output_dir() / anchor_path
+            centroid = _get_golden_centroid(anchor_path)
             if centroid is not None and cv2 is not None:
                 bgr_full = cv2.cvtColor(np.array(pil_img.convert("RGB")), cv2.COLOR_RGB2BGR)
                 emb = _extract_primary_embedding(bgr_full)

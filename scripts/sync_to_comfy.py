@@ -19,9 +19,14 @@ if sys.platform.startswith("win"):
     except Exception:
         pass
 
-SRC_ROOT = Path(r"D:\AI\Projects\ComfyUI-ZIT-Dataset-Workstation")
-DST_CUSTOM_NODES = Path(r"D:\AI\Projects\ComfyUI\custom_nodes\ComfyUI-Vespera-ZIT")
-DST_WORKFLOWS = Path(r"D:\AI\Projects\ComfyUI\user\default\workflows")
+SRC_ROOT = Path(__file__).resolve().parent.parent
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+
+from zit_paths import get_comfy_custom_nodes_dir, get_comfy_workflows_dir  # noqa: E402
+
+DST_CUSTOM_NODES = get_comfy_custom_nodes_dir()
+DST_WORKFLOWS = get_comfy_workflows_dir()
 
 IGNORE_PATTERNS = shutil.ignore_patterns(
     "__pycache__", "*.pyc", ".git*", "*.tmp", "*.bak*", "sweep_rankings.db"
@@ -33,7 +38,10 @@ def copy_tree_safe(src: Path, dst: Path):
     count = 0
     for root, dirs, files in os.walk(src):
         # Exclude ignored directories
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ["__pycache__", "_archive"]]
+        dirs[:] = [
+            d for d in dirs
+            if not d.startswith(".") and d not in ["__pycache__", "_archive", "dist", "scratch", "logs"]
+        ]
         rel = Path(root).relative_to(src)
         target_dir = dst / rel
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -69,7 +77,10 @@ def sync_workflows_protected(src_dir: Path, dst_dir: Path):
 
     # 1. Inspect source repo workflows against destination
     for root, dirs, files in os.walk(src_dir):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ["__pycache__", "_archive"]]
+        dirs[:] = [
+            d for d in dirs
+            if not d.startswith(".") and d not in ["__pycache__", "_archive", "dist", "scratch", "logs"]
+        ]
         rel = Path(root).relative_to(src_dir)
         target_dir = dst_dir / rel
         target_dir.mkdir(parents=True, exist_ok=True)

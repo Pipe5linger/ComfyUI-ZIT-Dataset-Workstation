@@ -16,10 +16,15 @@ from pathlib import Path
 from datetime import datetime
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from zit_paths import get_workspace_dir  # noqa: E402
+
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "curation_manifest.db"
 RECIPE_PATH = DATA_DIR / "tier_lora_recipes_phase1.json"
-WORKSPACE_DIR = Path(r"D:\AI\Projects\ComfyUI\output\ZIT_Phase1_Workspace")
+WORKSPACE_DIR = get_workspace_dir()
 GOLDEN_VAULT_DIR = WORKSPACE_DIR / "Golden_Vault_Archive"
 LATEST_REQ_PATH = DATA_DIR / "latest_vespera_bridge_request.json"
 

@@ -10,18 +10,24 @@ import json
 import os
 import re
 import struct
+import sys
 import time
 import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-WORKSPACE_DIR = Path(r"D:\AI\Projects\ComfyUI\output\ZIT_Phase1_Workspace")
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from zit_paths import get_comfy_loras_dir, get_ollama_url, get_workspace_dir  # noqa: E402
+
+WORKSPACE_DIR = get_workspace_dir()
 GOLDEN_ANCHOR_DIR = WORKSPACE_DIR / "Golden_Vault_Archive"
 EVOLVED_CHAR_PATH = BASE_DIR / "data" / "characters" / "vespera_evolved.json"
 BASE_CHAR_PATH = BASE_DIR / "data" / "characters" / "vespera.json"
-COMFY_LORAS_DIR = Path(r"D:\AI\Projects\ComfyUI\models\loras")
-OLLAMA_URL = "http://127.0.0.1:11434"
+COMFY_LORAS_DIR = get_comfy_loras_dir()
+OLLAMA_URL = get_ollama_url()
 
 PREFERRED_VISION_MODEL = os.environ.get("VESPERA_VISION_MODEL", "qwen2.5-vl-7b-instruct-q4_k_m")
 FALLBACK_VISION_MODEL = "qwen2.5vl:3b"

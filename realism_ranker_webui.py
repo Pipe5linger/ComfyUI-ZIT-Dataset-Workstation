@@ -16,10 +16,12 @@ from fastapi.staticfiles import StaticFiles
 import uvicorn
 from PIL import Image
 
+from zit_paths import get_comfy_output_dir
+
 app = FastAPI(title="Realism Sweep Ranker")
 
-BASE_DIR = Path(r"D:\AI\Projects\ComfyUI-ZIT-Dataset-Workstation")
-SWEEP_DIR = Path(r"D:\AI\Projects\ComfyUI\output\EvalSweep")
+BASE_DIR = Path(__file__).resolve().parent
+SWEEP_DIR = get_comfy_output_dir() / "EvalSweep"
 CROP_DIR = BASE_DIR / "static" / "crops"
 CROP_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = BASE_DIR / "sweep_rankings.db"

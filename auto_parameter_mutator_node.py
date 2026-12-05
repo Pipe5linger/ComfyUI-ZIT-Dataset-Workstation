@@ -12,6 +12,11 @@ import random
 import re
 from pathlib import Path
 
+try:
+    from .zit_paths import get_logs_dir
+except ImportError:
+    from zit_paths import get_logs_dir
+
 class AutoParameterMutatorNode:
     # State Persistence Path
     _STATE_DIR = Path(__file__).parent / "data"
@@ -188,7 +193,7 @@ class AutoParameterMutatorNode:
 
         # Benchmark Ledger Logging
         if critic_active and last_critic_score > 0.0:
-            csv_path = r"D:\AI\Outputs\ZIT_Benchmark_Ledger.csv"
+            csv_path = str(get_logs_dir() / "ZIT_Benchmark_Ledger.csv")
             file_exists = os.path.exists(csv_path)
             try:
                 os.makedirs(os.path.dirname(csv_path), exist_ok=True)

@@ -1,0 +1,25 @@
+# ==============================================================================
+# ComfyUI-ZIT-Dataset-Workstation Dependencies
+# Cross-platform Python 3.10+ requirements (Windows / Linux)
+# Note: PyTorch / CUDA is typically already provided by your ComfyUI environment.
+# ==============================================================================
+
+# Core ComfyUI Node & Image Helpers
+Pillow>=10.0.0
+numpy>=1.24.0
+PyYAML>=6.0
+
+# Curation Studio WebUI (:8886)
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+pydantic>=2.6.0
+
+# Optional Biometric QA / Face Parity Inspector
+# Uncomment or install separately according to your platform (CPU vs CUDA):
+# insightface>=0.7.3
+# onnxruntime>=1.17.0          # or onnxruntime-gpu for CUDA acceleration
+# opencv-python>=4.9.0
+
+# Development & Automated Test Suite
+pytest>=8.0.0
+httpx>=0.27.0

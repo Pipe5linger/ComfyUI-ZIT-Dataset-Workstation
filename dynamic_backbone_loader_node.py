@@ -11,6 +11,11 @@ import datetime
 import random
 import torch
 
+try:
+    from .zit_paths import get_logs_dir
+except ImportError:
+    from zit_paths import get_logs_dir
+
 class DynamicBackboneLoaderNode:
     _GLOBAL_QUEUE_INDEX = 0
 
@@ -68,7 +73,7 @@ class DynamicBackboneLoaderNode:
             "required": {
                 "rotation_mode": (mode_options, {"default": "🔄 Sequential Round-Robin (Cycles 1 ➔ 2 ➔ 3 ➔ 4)"}),
                 "enable_disk_logging": ("BOOLEAN", {"default": True, "label_on": "ON (Logging)", "label_off": "OFF (Disabled)"}),
-                "log_directory": ("STRING", {"default": r"D:\AI\Outputs\ZIT_Benchmark_Logs", "multiline": False}),
+                "log_directory": ("STRING", {"default": str(get_logs_dir() / "ZIT_Benchmark_Logs"), "multiline": False}),
             },
             "optional": {
                 "master_seed": ("INT", {"default": 0, "min": 0, "max": 0xffffffffffffffff, "forceInput": True}),
