@@ -115,3 +115,24 @@ workflows/Phase2_Refinement_And_Identity.json
 workflows/Vespera_ZIT_v5_*.json
 workflows/Vespera_ZIT_v6_*.json
 workflows/zit_dataset_template.json
+
+# Local-Only Historical Sweeps & Legacy One-Offs
+/tools/*.py
+HANDOFF_VESPERA_ZIT_v5.md
+Vespera_ZIT_Pipeline_Architecture.md
+analyze_evaluator_results.py
+audit_daemon.py
+organize_lora_dataset.py
+patch_daemon.py
+purge_cosmetic_bias.py
+realism_evaluator_sweep.py
+tier2_champion_verifier.py
+tier2_evaluator_sweep.py
+tier2_tournament_runner.py
+scripts/audit_v6_svd_forensics.py
+scripts/caption_phase2_golden_joycaption.py
+scripts/inspect_stress_wf.py
+scripts/post_caption_and_train.py
+scripts/run_pure_pose_sweep.py
+scripts/run_pure_pose_sweep_v6.py
+scripts/setup_and_run_v5_test.py
