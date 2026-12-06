@@ -137,6 +137,19 @@ Want to build a brand-new character LoRA from zero? Follow these 5 steps:
 
 ---
 
+## Adapting to Other Base Models (Flux / SDXL / Pony / Illustrious)
+
+The core dataset engine (`ZITCharacterProfileNode`, `ZITMatrixSequencerNode`, `ZITPromptCaptionCompilerNode`, and the FastAPI Curation Studio) is model-agnostic and outputs plain text strings (`positive_prompt`, `negative_prompt`, `training_caption_txt`, `filename_prefix`). Only the loader, sampler, and LoRAs at the end of the graph are Z-Image-Turbo specific:
+
+- **Model / CLIP / VAE Loaders**: Replace `UNETLoader` (`z_image_turbo_bf16`) + `CLIPLoader` (`qwen_3_4b` / `lumina2`) + `VAELoader` with your target model's loader (e.g., `CheckpointLoaderSimple` for SDXL/Pony/Illustrious, or `DualCLIPLoader` `t5xxl` + `clip_l` for Flux).
+- **Latent & KSampler**:
+  - **Flux**: Keep `EmptySD3LatentImage` (16-channel) and `FlowMatch` / `euler`, and bump steps from `8` to `20–28` (with `FluxGuidance ~3.5`).
+  - **SDXL / Pony / Illustrious**: Swap `EmptySD3LatentImage` for standard `EmptyLatentImage` (4-channel), and set `KSampler` to your usual settings (e.g., `25–35` steps, `CFG 5–7`, `dpmpp_2m` / `euler_a`, `karras`).
+- **LoRAs (`ZITHyperLoRALoader`)**: The bundled recipe JSONs (`data/*.json`) reference Z-Image-Turbo LoRAs, which will not load on SDXL/Flux. Either bypass `ZITHyperLoRALoader` (set `tier_override` to `Bypass (Raw Model)` or remove it) or point the recipe JSONs at LoRAs trained for your target base model.
+- **Prompt Style**: The compiler outputs rich natural-language prompts (ideal for ZIT, Flux, SD3.5, and Lumina2). For Pony / Illustrious, add quality/booru tags into `custom_prompt_suffix`.
+
+---
+
 ## Documentation Suite (`docs/`)
 
 | Document | Purpose |
