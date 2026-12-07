@@ -162,6 +162,26 @@ The core dataset engine (`ZITCharacterProfileNode`, `ZITMatrixSequencerNode`, `Z
 
 ---
 
+## Credits & Acknowledgments
+
+This workstation builds on the shoulders of the open-source AI, ComfyUI, and dataset-curation community:
+
+- **Special Thanks**: **My Wife** — For her patience.
+- **Core Diffusion & ComfyUI Ecosystem**:
+  - **[ComfyUI](https://github.com/comfyanonymous/ComfyUI)** (`comfyanonymous` & contributors) — Node-graph inference engine and LiteGraph frontend.
+  - **Z-Image-Turbo** (`Tongyi-MAI` / Alibaba) & **Qwen 3 4B** (`Qwen Team`) — High-speed diffusion backbone (`z_image_turbo_bf16`) and natural-language text encoder.
+  - **[ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack)** (`ltdrdata`) & **Ultralytics** — `FaceDetailer` and `face_yolov8m` face-refinement passes used in the flagship workflows.
+- **Biometric QA, Captioning & Local Inference**:
+  - **[InsightFace](https://github.com/deepinsight/insightface)** (`deepinsight`, `buffalo_l`) & **ONNX Runtime** — Facial embedding extraction and Golden Centroid cosine-similarity culling.
+  - **[JoyCaption](https://github.com/fpgaminer/joycaption)** (`fpgaminer` / Fancyfeast) — Automated dataset captioning via `scripts/run_joycaption_folder.py`.
+  - **[Ollama](https://ollama.com/)** — Local LLM prompt synthesis, scene coherence, and vision-model mutation QA.
+- **Training & Studio Stack**:
+  - **[ai-toolkit](https://github.com/ostris/ai-toolkit)** (`ostris`) & **[kohya_ss](https://github.com/bmaltais/kohya_ss)** — Downstream character LoRA training pipelines.
+  - **FastAPI**, **Uvicorn**, **Pydantic**, **Pillow**, **NumPy**, **OpenCV**, **PyYAML**, and **pytest** — Powering the `:8886` Curation Studio, image telemetry, and test suite.
+- **AI Engineering Co-Pilot**: **Google Antigravity / Gemini** (with the *Vespera* neural-link persona) — Co-architecture, refactoring, test automation, and documentation synthesis.
+
+---
+
 ## License
 
 MIT License. Free for open-source AI community use and dataset curation pipelines.

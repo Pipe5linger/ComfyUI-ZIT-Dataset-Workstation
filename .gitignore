@@ -52,6 +52,7 @@ dataset_output/
 curated_lora_dataset/
 orphans/
 Golden_Vault_Archive/
+Showcase_images/
 static/crops/
 
 # Local Environment, Scratch & Volatile State
@@ -74,6 +75,8 @@ scratch/
 
 # Optional Adult Content Packs & Release Archives (local-only / CivitAI companion)
 data/packs/adult/
+data/bondage_lingerie_vault.json
+data/padded_and_pantied.json
 dist/
 
 # Volatile Runtime JSON Dumps (keep data/dataset_450_config.example.json tracked)

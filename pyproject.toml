@@ -1,0 +1,24 @@
+[project]
+name = "comfyui-zit-dataset-workstation"
+description = "Cross-platform, SFW-by-default ComfyUI custom-node suite, deterministic 5-tier pose/wardrobe matrix (2,275 poses), dual-channel prompt/caption compiler, and FastAPI curation studio for Z-Image-Turbo (ZIT) character LoRA datasets."
+version = "2.0.0"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "Pillow>=10.0.0",
+    "numpy>=1.24.0",
+    "PyYAML>=6.0",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+    "pydantic>=2.6.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Pipe5linger/ComfyUI-ZIT-Dataset-Workstation"
+"Bug Tracker" = "https://github.com/Pipe5linger/ComfyUI-ZIT-Dataset-Workstation/issues"
+
+[tool.comfy]
+PublisherId = "pipeslinger"
+DisplayName = "ComfyUI ZIT Dataset Workstation"
+Icon = ""
