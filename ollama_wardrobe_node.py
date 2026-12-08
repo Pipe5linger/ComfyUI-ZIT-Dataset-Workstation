@@ -182,6 +182,7 @@ class OllamaWardrobeNode:
     RETURN_NAMES  = ("wardrobe_prompt", "source")
     FUNCTION      = "run"
     CATEGORY      = "ZIT/Dataset Workstation"
+    CATEGORY      = "Dataset Workstation/Legacy"
 
     def run(
         self,

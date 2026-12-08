@@ -61,6 +61,7 @@ class QwenVisionCriticNode:
     RETURN_NAMES = ("diagnostic_report", "quality_score", "parameter_advice")
     FUNCTION = "evaluate_render"
     CATEGORY = "Vespera ZIT Autonomous"
+    CATEGORY = "Dataset Workstation/Autonomous"
 
     def evaluate_render(self, enable_critic, rubric_mode, ollama_model, ollama_url, custom_rubric_prompt, image, reference_image=None):
         if not enable_critic:

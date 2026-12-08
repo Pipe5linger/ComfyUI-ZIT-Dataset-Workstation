@@ -119,6 +119,7 @@ class RefactoredSceneLightingNode:
     RETURN_NAMES = ("scene_lighting_prompt",)
     FUNCTION     = "run"
     CATEGORY     = "ZIT/Dataset Workstation"
+    CATEGORY     = "Dataset Workstation/Legacy"
 
     def run(self, master_seed: int, environment_mode: str = "🎲 Dynamic / Random Scene Sweep",
             custom_scene_override: str = "", active_tier_tag: str = "", **kwargs):

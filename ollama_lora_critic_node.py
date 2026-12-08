@@ -75,7 +75,7 @@ class OllamaLoRACriticNode:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("lora_recommendation",)
     FUNCTION = "run"
-    CATEGORY = "ZIT/Dataset Workstation"
+    CATEGORY = "Dataset Workstation/Legacy"
 
     def run(self, active: bool, prompt: str, current_loras: str, ollama_model: str):
         if not active:

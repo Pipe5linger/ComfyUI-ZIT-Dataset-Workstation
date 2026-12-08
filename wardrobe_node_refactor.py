@@ -106,7 +106,7 @@ class RefactoredWardrobeNode:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("wardrobe_prompt",)
     FUNCTION     = "run"
-    CATEGORY     = "ZIT/Dataset Workstation"
+    CATEGORY     = "Dataset Workstation/Legacy"
 
     def run(self, master_seed: int, style_mode: str = "🎲 Dynamic / Random Style Sweep",
             custom_wardrobe_override: str = "", active_tier_tag: str = "", **kwargs):

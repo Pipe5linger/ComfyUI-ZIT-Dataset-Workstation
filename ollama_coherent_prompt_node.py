@@ -202,7 +202,7 @@ class OllamaCoherentPromptNode:
     RETURN_TYPES  = ("STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING")
     RETURN_NAMES  = ("pose_prompt", "wardrobe_prompt", "scene_lighting_prompt", "active_tier_tag", "source", "eye_makeup_prompt", "hair_prompt", "lip_prompt", "nail_prompt")
     FUNCTION      = "run"
-    CATEGORY      = "ZIT/Dataset Workstation"
+    CATEGORY      = "Dataset Workstation/Legacy"
 
     def run(self, master_seed: int, ollama_model: str, t2_uncensored_model: str, keep_model_loaded: bool = False,
             active_tier_tag: str = "", pose_override: str = "", wardrobe_override: str = "", theme_hint: str = "", **kwargs):

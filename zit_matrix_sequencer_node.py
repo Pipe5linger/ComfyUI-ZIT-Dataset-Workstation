@@ -50,6 +50,8 @@ class ZITMatrixSequencerNode:
         "🎭 Cosplay: Lovecraftian Cthulhu & R'lyeh": "cthulhu",
         "🎭 Cosplay: Cyberpunk 2099 & Android Noir": "cyberpunk",
         "🎭 Cosplay: Grand Crossover Mashups": "crossovers",
+        "🎭 Cosplay: Velvet Bondage, Fishnets & Ill Repose": "lingerie_fishnet_bondage",
+        "🎭 Cosplay: Custom Local JSON Vault": "custom_local_json",
     }
     COSPLAY_SPICE_LEVELS = [
         "All Spice Levels (Mixed)",
@@ -91,13 +93,14 @@ class ZITMatrixSequencerNode:
                 "ollama_model": ("STRING", {"default": "hermes3:8b"}),
                 "ollama_url": ("STRING", {"default": "http://127.0.0.1:11434"}),
                 "cosplay_spice_level": (cls.COSPLAY_SPICE_LEVELS, {"default": "All Spice Levels (Mixed)"}),
+                "custom_cosplay_vault_path": ("STRING", {"default": "", "multiline": False}),
             }
         }
 
     RETURN_TYPES = ("MATRIX_SLOT_PAYLOAD", "STRING", "INT", "STRING")
     RETURN_NAMES = ("slot_payload", "active_tier_tag", "slot_index", "sequencer_telemetry")
     FUNCTION = "sequence_slot"
-    CATEGORY = "ZIT Dataset Workstation/Core"
+    CATEGORY = "Dataset Workstation/Core"
 
     _VAULT_CACHE: Dict[str, Any] = {}
 
@@ -196,13 +199,48 @@ class ZITMatrixSequencerNode:
         ollama_model: str,
         ollama_url: str,
         cosplay_spice_level: str,
+        custom_cosplay_vault_path: str = "",
     ):
-        """Sequences a Cosplay Studio scene across 9 curated universes with optional spice filter and Ollama enrichment."""
+        """Sequences a Cosplay Studio scene across curated universes or a user-supplied local JSON vault."""
         cosplay_vault = self._load_json_vault("cosplay_themes_vault.json")
         target_universe = self.COSPLAY_UNIVERSE_MODES.get(sweep_mode)
 
         pool = []
-        if target_universe:
+        if target_universe == "custom_local_json":
+            raw_path = (custom_cosplay_vault_path or "").strip().strip('"').strip("'")
+            if raw_path:
+                cand = Path(raw_path)
+                if not cand.is_absolute():
+                    cand = DATA_DIR / cand
+                if cand.exists() and cand.is_file():
+                    try:
+                        with open(cand, "r", encoding="utf-8") as f:
+                            custom_data = json.load(f)
+                        if isinstance(custom_data, list):
+                            for item in custom_data:
+                                if isinstance(item, dict):
+                                    entry = dict(item)
+                                    entry.setdefault("_universe", cand.stem)
+                                    pool.append(entry)
+                        elif isinstance(custom_data, dict):
+                            for ukey, items in custom_data.items():
+                                if isinstance(items, list):
+                                    for item in items:
+                                        if isinstance(item, dict):
+                                            entry = dict(item)
+                                            entry.setdefault("_universe", ukey)
+                                            pool.append(entry)
+                    except Exception as e:
+                        print(f"[ZITMatrixSequencer] Error loading custom cosplay vault '{cand}': {e}")
+                else:
+                    print(f"[ZITMatrixSequencer] Custom cosplay vault not found: '{cand}'")
+        elif target_universe == "lingerie_fishnet_bondage":
+            lfb_vault = self._load_json_vault("bondage_lingerie_vault.json")
+            for item in lfb_vault.get("lingerie_fishnet_bondage", []):
+                entry = dict(item)
+                entry.setdefault("_universe", target_universe)
+                pool.append(entry)
+        elif target_universe:
             for item in cosplay_vault.get(target_universe, []):
                 entry = dict(item)
                 entry.setdefault("_universe", target_universe)
@@ -347,6 +385,7 @@ class ZITMatrixSequencerNode:
         ollama_model: str = "hermes3:8b",
         ollama_url: str = "http://127.0.0.1:11434",
         cosplay_spice_level: str = "All Spice Levels (Mixed)",
+        custom_cosplay_vault_path: str = "",
         **kwargs
     ):
         if sweep_mode == self.COSPLAY_ALL_MODE or sweep_mode in self.COSPLAY_UNIVERSE_MODES:
@@ -358,6 +397,7 @@ class ZITMatrixSequencerNode:
                 ollama_model=ollama_model,
                 ollama_url=ollama_url,
                 cosplay_spice_level=cosplay_spice_level,
+                custom_cosplay_vault_path=custom_cosplay_vault_path,
             )
 
         # 1. Load Master 2,275 Pose Vault (35 rounds x 65 slots)

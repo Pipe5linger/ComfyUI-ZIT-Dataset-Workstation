@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `ComfyUI-ZIT-Dataset-Workstation` (`ComfyUI-Vespera-ZIT`) will be documented in this file.
+All notable changes to `ComfyUI-Dataset-Workstation` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning (SemVer)](https://semver.org/spec/v2.0.0.html).
 
@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Phase 2 `3500`-Step Gold Master Solo Workflows & Recipes**:
   - Verified Phase 2 Gold Master checkpoint (`vespera_zit_phase2_h100_cont.safetensors`, `3500` steps, `0.7379` InsightFace BioSim, `274.6` face sharpness).
   - Added `data/phase2_3500_solo_recipe.json` (pure solo `1.0` anchor stack with zero secondary LoRAs) and `data/phase2_3500_cosplay_recipe.json` (with optional `Experimental-Scene_Smith.safetensors` @ `0.4`).
-  - Added 3 flagship Phase 2 solo GUI workflows: `workflows/01_ZIT_Solo_Minimal.json`, `workflows/02_ZIT_Solo_HyperStudio.json`, and `workflows/03_ZIT_Solo_CosplayPro.json`.
+  - Added 3 flagship Phase 2 solo GUI workflows: `workflows/01_Solo_Minimal.json`, `workflows/02_Solo_HyperStudio.json`, and `workflows/03_Solo_CosplayPro.json`.
 - **InsightFace Biometric Parity Gate (`ZITBiometricCullingGateNode`)**:
   - Wired CPU-bound `InsightFace buffalo_l` Golden Anchor centroid cosine similarity (`biometric_sim` output, `min_biometric_sim` default `0.65`) with tier- and angle-aware thresholds (`0.55` on T1/T2 profile slots, `0.58` on T3–T5) and optional `save_txt_caption` toggle.
 - **Optional Adult Content Pack Architecture (`zit_content_packs.py`)**:
@@ -35,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 - **Public Repository Hygiene Scrub**: Untracked `scratch/` scripts, volatile runtime JSON dumps (`data/dataset_450_config.json`, `data/last_comfy_api_prompt.json`, `data/latest_synthesis_dossier.json`, `data/latest_vespera_bridge_request.json`, `data/dataset_450_synthesis_dossier.json`), legacy explicit Tier-5 vaults/generators, and legacy personal/benchmark workflows via `git rm --cached` (retaining only the 8 curated flagship workflows in Git).
-- **Legacy `:8885` Studio Archived**: Retired `curation_studio_webui.py` (`:8885`) into `tools/curation/archive/` in favor of the unified `:8886` ZIT Dataset Balance & Curation Studio (`tools/curation/dataset_450_webui.py`).
+- **Legacy `:8885` Studio Archived**: Retired `curation_studio_webui.py` (`:8885`) into `tools/curation/archive/` in favor of the unified `:8886` Dataset Balance & Curation Studio (`tools/curation/dataset_450_webui.py`).
 
 ---
 
@@ -54,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Interactive LiteGraph Frontend UI** (`web/tier_lora_router_ui.js`): Pinned Master Identity bar, `M/C` Model/CLIP split sliders, Separate vs. Unified stack toggle, Quick Tier Execution Lock, and dual-hook (`onNodeCreated` + `onConfigure`) hydration.
 - **Cosplay Studio & StressTest Workflows**:
   - `data/cosplay_themes_vault.json` (9 universes, 59 curated scenes with spice-level filtering) and isolated `data/cosplay_lora_recipes.json` (anchoring `vespera_zit_fresh250_6000ada_v4.safetensors`).
-  - `workflows/08_ZIT_LoRA_StressTest_Lab.json` and `workflows/06_ZIT_CosplayPro_Upscale_FaceDetailer.json`.
+  - `workflows/08_LoRA_StressTest_Lab.json` and `workflows/06_CosplayPro_Upscale_FaceDetailer.json`.
 - **Dual FastAPI Curation Studios & JoyCaption Pipeline**:
   - `tools/curation/curation_studio_webui.py` (Port `8885`, SQLite WAL mode) and `tools/curation/dataset_450_webui.py` (Port `8886`, SQLite WAL mode, 65-slot quota tracking, deficit-only ComfyUI queuing, and `shutil.copy2` staging).
   - `scripts/run_joycaption_folder.py` — Resumable JoyCaption Beta One (`fancyfeast/llama-joycaption-beta-one-hf-llava`, 4-bit NF4) batch captioner with grammar-safe invariant stripping.

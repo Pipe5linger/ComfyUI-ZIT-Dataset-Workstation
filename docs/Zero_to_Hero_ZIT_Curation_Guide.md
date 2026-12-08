@@ -1,4 +1,4 @@
-# 🌟 Zero-to-Hero: The Master Guide to ZIT Dataset Curation & Synthetic LoRA Training
+# 🌟 Zero-to-Hero: The Master Guide to Dataset Curation & Synthetic LoRA Training
 > *From a Messy Folder of Photos to a Production-Grade Foundation Character LoRA — Designed for Complete Beginners and Studio Veterans Alike.*
 
 ---

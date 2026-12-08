@@ -44,7 +44,7 @@ class ZITPromptOverrideSwitchNode:
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("final_prompt", "active_source_telemetry")
     FUNCTION = "select_prompt"
-    CATEGORY = "ZIT Dataset Workstation/Core"
+    CATEGORY = "Dataset Workstation/Core"
 
     def select_prompt(
         self,

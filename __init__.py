@@ -17,28 +17,28 @@ NODE_DISPLAY_NAME_MAPPINGS = {}
 try:
     from .zit_character_profile_node import ZITCharacterProfileNode
     NODE_CLASS_MAPPINGS["ZITCharacterProfileNode"] = ZITCharacterProfileNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITCharacterProfileNode"] = "👑 1. ZIT Character Profile & Invariant Core"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITCharacterProfileNode"] = "👑 1. Character Profile & Invariant Core"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITCharacterProfileNode: {e}")
 
 try:
     from .zit_matrix_sequencer_node import ZITMatrixSequencerNode
     NODE_CLASS_MAPPINGS["ZITMatrixSequencerNode"] = ZITMatrixSequencerNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITMatrixSequencerNode"] = "👑 2. ZIT 65-Pose Matrix Sequencer (T1-T5)"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITMatrixSequencerNode"] = "👑 2. 65-Pose Matrix Sequencer (T1-T5)"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITMatrixSequencerNode: {e}")
 
 try:
     from .zit_prompt_caption_compiler_node import ZITPromptCaptionCompilerNode
     NODE_CLASS_MAPPINGS["ZITPromptCaptionCompilerNode"] = ZITPromptCaptionCompilerNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITPromptCaptionCompilerNode"] = "👑 3. ZIT Prompt & Caption Compiler (Dual-Output)"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITPromptCaptionCompilerNode"] = "👑 3. Prompt & Caption Compiler (Dual-Output)"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITPromptCaptionCompilerNode: {e}")
 
 try:
     from .zit_hyper_lora_loader_node import ZITHyperLoRALoaderNode
     NODE_CLASS_MAPPINGS["ZITHyperLoRALoader"] = ZITHyperLoRALoaderNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITHyperLoRALoader"] = "👑 4. ZIT Hyper LoRA Loader (Forge)"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITHyperLoRALoader"] = "👑 4. Hyper LoRA Loader (Forge)"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITHyperLoRALoaderNode: {e}")
 
@@ -52,21 +52,21 @@ except Exception as e:
 try:
     from .zit_biometric_culling_gate_node import ZITBiometricCullingGateNode
     NODE_CLASS_MAPPINGS["ZITBiometricCullingGateNode"] = ZITBiometricCullingGateNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITBiometricCullingGateNode"] = "👑 5. ZIT Biometric & Quality Culling Gate"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITBiometricCullingGateNode"] = "👑 5. Biometric & Quality Culling Gate"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITBiometricCullingGateNode: {e}")
 
 try:
     from .zit_output_path_node import ZITOutputPathNode
     NODE_CLASS_MAPPINGS["ZITOutputPathNode"] = ZITOutputPathNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITOutputPathNode"] = "📁 0. ZIT Master Output Render Path"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITOutputPathNode"] = "📁 0. Master Output Render Path"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITOutputPathNode: {e}")
 
 try:
     from .zit_prompt_override_switch_node import ZITPromptOverrideSwitchNode
     NODE_CLASS_MAPPINGS["ZITPromptOverrideSwitchNode"] = ZITPromptOverrideSwitchNode
-    NODE_DISPLAY_NAME_MAPPINGS["ZITPromptOverrideSwitchNode"] = "🔀 3b. ZIT Prompt Override Switch (Auto vs Custom)"
+    NODE_DISPLAY_NAME_MAPPINGS["ZITPromptOverrideSwitchNode"] = "🔀 3b. Prompt Override Switch (Auto vs Custom)"
 except Exception as e:
     print(f"\n❌ [ComfyUI-Vespera-ZIT] Failed loading ZITPromptOverrideSwitchNode: {e}")
 

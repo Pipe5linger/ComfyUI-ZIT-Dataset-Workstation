@@ -130,7 +130,7 @@ class ZITBiometricCullingGateNode:
     RETURN_TYPES = ("IMAGE", "STRING", "FLOAT", "FLOAT", "STRING", "FLOAT")
     RETURN_NAMES = ("image", "culling_status", "dermal_pore_score", "rg_color_ratio", "telemetry_json", "biometric_sim")
     FUNCTION = "evaluate_and_save"
-    CATEGORY = "ZIT Dataset Workstation/Core"
+    CATEGORY = "Dataset Workstation/Core"
     OUTPUT_NODE = True
 
     def _extract_face_crop(self, pil_img: Image.Image) -> Image.Image:

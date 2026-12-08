@@ -14,9 +14,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PACK_DIR = REPO_ROOT / "data" / "packs" / "adult"
-DEFAULT_OUTPUT_ZIP = REPO_ROOT / "dist" / "ComfyUI-ZIT-Adult-Pack-v2.0.0.zip"
+DEFAULT_OUTPUT_ZIP = REPO_ROOT / "dist" / "ComfyUI-Dataset-Workstation-Adult-Pack-v2.0.0.zip"
 
-INSTALL_INSTRUCTIONS_TXT = """ComfyUI-ZIT-Dataset-Workstation — Optional Adult Content Pack (v2.0.0)
+INSTALL_INSTRUCTIONS_TXT = """ComfyUI-Dataset-Workstation — Optional Adult Content Pack (v2.0.0)
 ======================================================================
 
 This optional companion pack restores the Adult / Boudoir / Tier-2 Raw Anatomy
@@ -24,7 +24,7 @@ and legacy Tier-5 vaults that are intentionally omitted from the SFW-by-default
 public GitHub repository.
 
 Quick Install (3 Steps):
-1. Extract this archive directly into your `ComfyUI-ZIT-Dataset-Workstation`
+1. Extract this archive directly into your `ComfyUI-Dataset-Workstation`
    root directory so the JSON files live under:
        data/packs/adult/
 
@@ -85,7 +85,7 @@ def build_pack_zip(pack_dir: Path, output_zip: Path) -> tuple[Path, int]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validate and export the optional ComfyUI-ZIT Adult Content Pack."
+        description="Validate and export the optional ComfyUI Dataset Workstation Adult Content Pack."
     )
     parser.add_argument(
         "--pack-dir",
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT_ZIP,
-        help="Output zip path (default: dist/ComfyUI-ZIT-Adult-Pack-v2.0.0.zip)",
+        help="Output zip path (default: dist/ComfyUI-Dataset-Workstation-Adult-Pack-v2.0.0.zip)",
     )
     parser.add_argument(
         "--verify",

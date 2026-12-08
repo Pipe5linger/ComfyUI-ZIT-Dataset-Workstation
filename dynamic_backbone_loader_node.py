@@ -83,7 +83,7 @@ class DynamicBackboneLoaderNode:
     RETURN_TYPES = ("MODEL", "CLIP", "STRING", "STRING")
     RETURN_NAMES = ("MODEL", "CLIP", "active_backbone_tag", "backbone_telemetry")
     FUNCTION = "load_backbone"
-    CATEGORY = "Vespera-ZIT/Evaluation"
+    CATEGORY = "Dataset Workstation/Evaluation"
 
     @classmethod
     def IS_CHANGED(s, **kwargs):

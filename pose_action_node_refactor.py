@@ -275,7 +275,7 @@ class RefactoredPoseActionNode:
 
     FUNCTION = "run"
 
-    CATEGORY = "ZIT/Dataset Workstation"
+    CATEGORY = "Dataset Workstation/Legacy"
 
     ROUND_MODULATIONS = {
 

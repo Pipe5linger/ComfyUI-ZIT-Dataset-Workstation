@@ -1,6 +1,6 @@
-# Evolution Chronicle — ComfyUI ZIT Dataset Workstation
+# Evolution Chronicle — ComfyUI Dataset Workstation
 
-> **Scope**: Chronological engineering record of `ComfyUI-ZIT-Dataset-Workstation` (`ComfyUI-Vespera-ZIT` v2.0.0) from initial commit (`2026-08-20`) through Phase 1 (`v1.0.0-phase1`), the **Phase 2 Gold Master (`3500`-step)** milestone, and **v2.0.0 public release hardening** (`2026-12-05`).
+> **Scope**: Chronological engineering record of `ComfyUI-Dataset-Workstation` from initial commit (`2026-08-20`) through Phase 1 (`v1.0.0-phase1`), the **Phase 2 Gold Master (`3500`-step)** milestone, and **v2.0.0 public release hardening** (`2026-12-05`).
 
 ---
 

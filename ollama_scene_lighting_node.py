@@ -180,7 +180,7 @@ class OllamaSceneLightingNode:
     RETURN_TYPES  = ("STRING", "STRING")
     RETURN_NAMES  = ("scene_lighting_prompt", "source")
     FUNCTION      = "run"
-    CATEGORY      = "ZIT/Dataset Workstation"
+    CATEGORY      = "Dataset Workstation/Legacy"
 
     def run(
         self,

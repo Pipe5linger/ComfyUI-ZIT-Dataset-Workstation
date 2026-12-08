@@ -1277,6 +1277,7 @@ class RefactoredPromptWorkstation:
     RETURN_NAMES  = ("fused_prompt", "negative_prompt", "face_detailer_prompt", "image_filename_prefix", "mask_filename_prefix", "upscale_filename_prefix", "telemetry")
     FUNCTION      = "run"
     CATEGORY      = "Vespera/ZIT"
+    CATEGORY      = "Dataset Workstation/Legacy"
 
     def _resolve_matrix_slot_cfg(self, active_tier_tag: str, master_seed: int):
         m = re.search(r'T([1-5])_(\d+)', active_tier_tag)

@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-> **Purpose**: An **ADR (Architecture Decision Record)** captures a high-impact technical decision alongside its context, rejected alternatives, and trade-offs. Each ADR below is grounded directly in the live `ComfyUI-ZIT-Dataset-Workstation` codebase and written from first principles.
+> **Purpose**: An **ADR (Architecture Decision Record)** captures a high-impact technical decision alongside its context, rejected alternatives, and trade-offs. Each ADR below is grounded directly in the live `ComfyUI-Dataset-Workstation` codebase and written from first principles.
 
 ---
 
@@ -115,7 +115,7 @@
   1. **Feature Flag & Pack Loader (`zit_content_packs.py`)**: Gate all adult/boudoir/explicit Tier-2 and legacy Tier-5 content behind `is_adult_pack_enabled()`, which requires *both* `ZIT_ENABLE_ADULT_PACK=1` (read from process environment or `<REPO_ROOT>/.env` without external dependencies) *and* the presence of `data/packs/adult/` (gitignored).
   2. **Schema-Preserving `COMBO` Fallback**: Keep ComfyUI node `INPUT_TYPES` `COMBO` option lists intact with SFW defaults (`"🍷 SFW Editorial & Haute Couture"` in `ZITMasterPromptWorkstation`), while routing explicit/NSFW selections (`ZITDynamicWardrobeEngine`, `ZITMasterPromptWorkstation`, `ZITMatrixSequencerNode` Boudoir spice filter) safely back to SFW editorial/couture pools whenever the adult pack is disabled or absent.
   3. **Dynamic Runtime Hydration (`zit_data.refresh_adult_content()`)**: Populate or clear `POSES_POOL_NSFW`, `EXPRESSIONS_POOL_NSFW`, `PHYSICS_POOL_NSFW`, `LORA_TIER5_EXPLICIT`, and `WARDROBE_DATA` in place so `ZIT_ENABLE_ADULT_PACK` toggles cleanly without mutating import bindings.
-  4. **Maintainer Packager (`scripts/export_adult_pack.py`)**: Validate `data/packs/adult/manifest.json` and export a standalone drop-in zip archive (`dist/ComfyUI-ZIT-Adult-Pack-v2.0.0.zip`) with `INSTALL_ADULT_PACK.txt` for companion distribution.
+  4. **Maintainer Packager (`scripts/export_adult_pack.py`)**: Validate `data/packs/adult/manifest.json` and export a standalone drop-in zip archive (`dist/ComfyUI-Dataset-Workstation-Adult-Pack-v2.0.0.zip`) with `INSTALL_ADULT_PACK.txt` for companion distribution.
 - **Alternatives Considered**:
   - *Removing NSFW `COMBO` choices from Python node schemas*: Rejected because ComfyUI rejects saved workflows whose `widgets_values` contain values absent from `INPUT_TYPES`.
   - *Shipping adult vaults directly inside the public Git tree*: Rejected to keep the public GitHub repository SFW-by-default and compliant with platform norms.

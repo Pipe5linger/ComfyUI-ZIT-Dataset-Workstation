@@ -367,7 +367,7 @@ class ZITHyperLoRALoaderNode:
     RETURN_TYPES = ("MODEL", "CLIP", "STRING", "STRING", "STRING")
     RETURN_NAMES = ("MODEL", "CLIP", "stack_report", "trigger_tags", "active_lora_stack")
     FUNCTION = "route_and_apply_loras"
-    CATEGORY = "ZIT Dataset Workstation/LoRA"
+    CATEGORY = "Dataset Workstation/LoRA"
 
     @classmethod
     def IS_CHANGED(cls, custom_recipe_path: str = "", live_recipe_json: str = "", phase_config=None, **kwargs):

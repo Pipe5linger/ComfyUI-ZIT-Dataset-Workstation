@@ -22,7 +22,7 @@ class ExecutionWatchdogNode:
     RETURN_TYPES = ("MODEL", "STRING")
     RETURN_NAMES = ("MODEL", "watchdog_status")
     FUNCTION = "apply_watchdog"
-    CATEGORY = "Vespera-ZIT/Evaluation"
+    CATEGORY = "Dataset Workstation/Evaluation"
 
     def apply_watchdog(self, model, enable_watchdog, max_render_seconds, abort_on_latent_explosion):
         if not enable_watchdog:

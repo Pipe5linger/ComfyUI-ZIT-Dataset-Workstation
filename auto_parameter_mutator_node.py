@@ -131,7 +131,7 @@ class AutoParameterMutatorNode:
     RETURN_TYPES = ("FLOAT", "FLOAT", "FLOAT", "INT", "FLOAT", "FLOAT", "FLOAT", "FLOAT", "STRING", "STRING")
     RETURN_NAMES = ("lora_strength", "pag_scale", "cfg", "steps", "denoise", "mutation_log", "optimal_matrix_text")
     FUNCTION = "mutate_parameters"
-    CATEGORY = "Vespera-ZIT/Evaluation"
+    CATEGORY = "Dataset Workstation/Evaluation"
 
     @classmethod
     def IS_CHANGED(s, **kwargs):

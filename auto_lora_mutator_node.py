@@ -25,7 +25,7 @@ class AutoLoRAMutatorNode:
     RETURN_TYPES = ("MODEL", "CLIP", "STRING")
     RETURN_NAMES = ("MODEL", "CLIP", "applied_log")
     FUNCTION = "run"
-    CATEGORY = "ZIT/Dataset Workstation"
+    CATEGORY = "Dataset Workstation/Legacy"
 
     def run(self, model, clip, critic_advice, active):
         if not active:

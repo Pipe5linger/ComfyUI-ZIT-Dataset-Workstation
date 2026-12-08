@@ -71,7 +71,7 @@ except ImportError:
 
 DEFAULT_DB = str(Path(__file__).resolve().parent / "data" / "sync_state.db")
 DB_PATH = get_env_flag("ZIT_SYNC_DB_PATH", DEFAULT_DB)
-UNIFIED_CATEGORY = "ZIT/Dataset Workstation"
+UNIFIED_CATEGORY = "Dataset Workstation/Legacy"
 
 def fetch_live_vespera_traits() -> str:
     try:
@@ -1190,10 +1190,10 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "ZITCharacterOverrideNode": "ZIT Character Override & Synthesizer",
-    "ZITBackgroundArchitectNode": "ZIT Background & Environment Architect",
+    "ZITCharacterOverrideNode": "Character Override & Synthesizer",
+    "ZITBackgroundArchitectNode": "Background & Environment Architect",
     "VesperaCharacterEncoder": "Vespera Character Prompt Encoder",
-    "ZITDynamicWardrobeEngine": "👗 ZIT Dynamic Wardrobe Engine",
-    "ZITMasterPromptWorkstation": "🍷 ZIT Master Prompt Workstation (All-In-One)",
-    "ZITPromptModeSwitch": "🔀 ZIT Prompt Mode Switch",
+    "ZITDynamicWardrobeEngine": "👗 Dynamic Wardrobe Engine",
+    "ZITMasterPromptWorkstation": "🍷 Master Prompt Workstation (All-In-One)",
+    "ZITPromptModeSwitch": "🔀 Prompt Mode Switch",
 }

@@ -52,7 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import recipe_core  # noqa: E402
 import vision_synthesis  # noqa: E402
 
-app = FastAPI(title="ZIT Dataset Balance & Curation Studio")
+app = FastAPI(title="Dataset Balance & Curation Studio")
 
 DATA_DIR = BASE_DIR / "data"
 CONFIG_PATH = DATA_DIR / "dataset_450_config.json"

@@ -27,7 +27,7 @@ class ZITOutputPathNode:
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("output_dir", "output_subfolder")
     FUNCTION = "resolve_output_path"
-    CATEGORY = "ZIT Dataset Workstation/Core"
+    CATEGORY = "Dataset Workstation/Core"
 
     def resolve_output_path(self, output_path: str = ""):
         raw = (output_path or "").strip()
